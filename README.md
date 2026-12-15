@@ -8,10 +8,13 @@ of which is deeper than the first.**
 
 CellGemma gets individual genes right -- 0.89 direction agreement over 230
 compounds against measured data, beating two null baselines. But asked *which
-measurement belongs to which drug*, it is near chance: a prediction correlates
-with its own compound's measured response at **+0.145** and with a different
-compound's at **+0.125**. **The predictions are almost entirely drug-agnostic.**
-The model has learned what a drug does to a cell, not what *this* drug does.
+measurement belongs to which drug*, it scores **0.585** where 0.5 is nothing
+drug-specific. **The crucial control is that a real L1000 experiment, asked to
+retrieve its own Tahoe measurement, scores 0.610 in A549 and 0.540 in HT-29.**
+A genuine experiment does no better than the model. So the defensible statement
+is not that the model is bad at this: **retrieving drug identity from a
+transcriptional response is near the limit of what the available measurements
+support at all, and the model sits at that limit.**
 
 Separately, the statistic that turns gene-level predictions into a ranked
 candidate list correlates with the same statistic computed from real experiments
@@ -757,31 +760,47 @@ measurements** and ask where its own lands.
 | Correlation with a *different* compound's measurement | **+0.125** |
 
 **The gap is 0.02.** Statistically real at p = 0.0016, and practically almost
-nothing. So the 89% per-gene direction agreement is overwhelmingly a
-**drug-agnostic component**: the model predicts what a drug does to a cell, not
-what this drug does.
+nothing on its own.
 
-### The obvious objection is false, and that is what makes this conclusive
+### The ceiling, which has to be quoted beside it
 
-The natural rebuttal is that drugs all move the same genes anyway, so no model
-could do better. **Measured: two random drugs' real responses correlate at
-+0.066.** Drugs genuinely differ, by considerably more than the model
-distinguishes them. **The information is in the data and the model does not have
-it.**
+Read alone, 0.585 looks like an indictment. It is not, and the control that
+shows why was run afterwards: **a real L1000 experiment, asked to retrieve its
+own Tahoe measurement of the same compound, scores 0.610 in A549 and 0.540 in
+HT-29.** CellGemma's 0.585 sits *inside the range set by actual experiments*.
 
-The compounds it *does* identify are panobinostat, belinostat, digitoxin,
-harringtonine and clobetasol -- HDAC inhibitors, a cardiac glycoside, a protein
-synthesis inhibitor, a corticosteroid. Exactly what you would expect from a model
-that has learned **drug classes rather than drugs**.
+That changes the claim materially. An earlier version of this README said "the
+information is in the data and the model does not have it". That overstated what
+these measurements can show, and it is retracted. The sharper version:
+
+> **Retrieving drug identity from a transcriptional response is near the limit
+> of what the available measurements support at all, and the model sits at that
+> limit.** Whether CellGemma is drug-specific is not answerable from this data,
+> because the measurement-to-measurement ceiling is itself close to the floor.
+
+Two things remain true and are not softened by the ceiling. **Two random drugs'
+real responses correlate at only +0.066**, so drugs genuinely do differ -- the
+difficulty is in recovering that difference across sources, not in its absence.
+And the compounds the model *does* retrieve are panobinostat, belinostat,
+digitoxin, harringtonine and clobetasol: HDAC inhibitors, a cardiac glycoside, a
+protein synthesis inhibitor, a corticosteroid. That is the profile of a model
+operating on **drug classes** more than on individual drugs, whatever the
+ceiling.
+
+This also lines up with the [measurement
+ceiling](#the-measurement-ceiling-and-what-it-does-to-the-generalisation-claim)
+result, and the two reinforce each other: Tahoe and L1000 agree about the same
+compound at chance gene-by-gene, and they can barely retrieve each other's
+identity either. The same limitation produces both.
 
 ### What this does to the one result that was holding up
 
 The scope table below used to call gene-level prediction "untouched and good".
-That needs qualifying rather than defending: the 0.89 is real and it beats its
-null baselines, but it is now shown to be mostly the generic component. A model
-that predicted the average drug response and ignored its input entirely would
-score much of that 0.89. **Any claim built on the gene-level number has to say
-which part of it is drug-specific, and the answer is: very little.**
+That needs qualifying rather than defending: a model that predicted the average
+drug response and ignored its input entirely would score much of that 0.89.
+**Any claim built on the gene-level number has to say how much of it is
+drug-specific** -- and the honest answer is that these measurements cannot
+separate the two, because a real experiment scores the same way.
 
 ### The rescue was tried and it failed
 
@@ -826,12 +845,25 @@ signature.
 ### Why: the statistic's weights land where the signature is uninformative
 
 **The gene sets are not disjoint, and the signature is not the problem at the
-set level.** Across 375 compounds, a median of **15 of the ~237 signature genes
-present in Tahoe's gene space** are significantly moved per compound, and
-signature genes are moved *slightly more often* than genes in general -- 7.4% of
-gene-compound pairs against 6.4%. An earlier version of this README said "about
-3 of 300", which is a different quantity (roughly, what survives after
-intersecting with the model's emitted genes) and was mislabelled. Corrected.
+set level.** The canonical counts, reconciled between two threads that measured
+this independently:
+
+| | |
+|---|---:|
+| Signature genes at k=150 | 300 |
+| Present in Tahoe's A549 gene space | **279** (21 absent entirely) |
+| Measured for any one compound | median **237**, range 207-258 |
+| Significantly moved per compound | median **15** |
+| Never moved by any of 375 compounds | **60** of the 279 present (81 of 300 counting the absent) |
+| Signature genes moved, as a share of gene-compound pairs | **7.4%** vs **6.4%** for genes generally |
+
+Signature genes are moved *slightly more often* than genes in general, so at the
+set level nothing is wrong. An earlier version of this README said "about 3 of
+300", which was a different quantity entirely; and the two threads briefly
+disagreed on the denominator because a per-compound median (237) was quoted where
+the gene-space count (279) belonged. Both are resolved above. The per-compound
+count varies because the cell-count filter drops different genes for different
+contrasts.
 
 The real mechanism is narrower and worse. **The weighted-KS statistic leans
 hardest on the signature's extremes**, and in a solid tumour the extremes are
@@ -847,19 +879,7 @@ tissue-identity genes:
 | SLC6A4 | 3 |
 
 What *does* move is generic proliferation: **TOP2A in 247-251 compounds**,
-CYP24A1 in 212-226, then RRM2 and CENPF. A large block of the signature moves
-for nobody: **60-81 of the signature genes were never significantly moved by
-anything.**
-
-> **Two threads measured this independently and the denominators do not
-> reconcile yet**, so both are given as ranges rather than one being picked. The
-> median is the same, 15 signature genes significant per compound, but one thread
-> reports it against **~237** signature genes present in Tahoe's gene space and
-> the other against **279**. The never-moved count differs with it, 81 against
-> 60. The disagreement is in how many signature genes exist in Tahoe's gene
-> space, not in the biology, and it does not touch the conclusion. It is flagged
-> rather than averaged, and the exact figures should be reconciled before any of
-> them go into a slide.
+CYP24A1 in 212-226, then RRM2 and CENPF.
 
 So the score rests on a handful of proliferation genes while **the genes that
 define the disease contribute noise at the heaviest weights**. The weighting is
