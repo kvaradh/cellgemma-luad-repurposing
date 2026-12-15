@@ -126,6 +126,7 @@ scripts/
   05_evidence.py            literature agent + decoy eval (CPU, login node)
   06_build_signature.py     TCGA signatures, optionally by genotype (CPU)
   07_budget_sweep.py        measures the cost of truncation and fewer draws
+  08_manifest.py            writes RESULTS.md from what has actually landed
   make_concept_figures.py   regenerates the two explainer figures
   dump_prompt.py            print assembled prompt bytes, for diffing
   make_validation_figure.py regenerates docs/selectivity_validation.svg
@@ -133,6 +134,8 @@ tests/
   test_pipeline.py          synthetic scoring check, no GPU needed
   test_agent.py             agent graph check, no API key or network needed
 slurm/
+  queue_arms.sh    submits the arms in priority order
+  run_arm.sbatch   one parameterised arm
   stage_assets.sh  run on a LOGIN node
   calibrate.sbatch measure tok/s before sizing the array
   screen.sbatch    60-task array
@@ -184,6 +187,34 @@ on a pilot before committing the rest of the budget.
 python scripts/07_budget_sweep.py --run-dir runs/pilot \
     --signature data/signatures/luad_all.csv
 ```
+
+### Run order: what the submission needs vs what keeps running
+
+The writeup is built from whatever has finished by Wednesday morning, and the
+screen keeps running afterwards so the repo grows into a complete project. So
+arms are queued smallest-and-most-decisive first, and the big one last:
+
+| Order | Arm | GPU-h | Safe to leave unfinished? |
+|---|---|---:|---|
+| 1 | benchmark | 1.8 | No -- it licenses every other claim |
+| 2 | genotype control | 0.7 | No -- it is the specificity evidence |
+| 3 | stage 1 coarse screen | 10.0 | **Yes** |
+| 4 | stage 2 precision | 1.8 | No, but it only needs stage 1 to have *ranked* |
+
+`bash slurm/queue_arms.sh` submits 1-3 in that order. Critical path to a
+writeable submission is about **4 GPU-hours plus however much of stage 1 you
+let run** -- the reordering does not change the totals, only which results
+exist first.
+
+**Partial results are valid results.** The library order is randomised with a
+fixed seed and shards are strided (`items[shard::n]`), so any subset of
+completed shards is a uniform sample of the library, not an alphabetical slice.
+A stage 1 that is 60% done is a 60% random sample and can be reported as one.
+
+**Nothing waits on a run finishing.** Every compound is checkpointed as it
+completes, and `04_score.py` scores whatever has landed. `08_manifest.py
+--write` regenerates `RESULTS.md` from the cache, so each commit states exactly
+which results it covers rather than what was planned.
 
 ### The genotype control
 

@@ -57,6 +57,8 @@ def main() -> None:
                          "scripts/07_truncation_sweep.py before using it, and "
                          "never cap the benchmark arm.")
     ap.add_argument("--limit", type=int, help="calibration runs only")
+    ap.add_argument("--only", help="file of compound names, one per line: run "
+                                   "just these (genotype arm, stage-2 re-runs)")
     ap.add_argument("--revision", help="pin the model revision")
     args = ap.parse_args()
 
@@ -67,6 +69,17 @@ def main() -> None:
         SmallMolecule(r.name_, r.smiles, args.concentration, args.unit)
         for r in lib.rename(columns={"name": "name_"}).itertuples()
     ]
+    if args.only:
+        wanted = {ln.strip().lower() for ln in Path(args.only).read_text().splitlines()
+                  if ln.strip()}
+        drugs = [d for d in drugs if d.name.lower() in wanted]
+        missing = wanted - {d.name.lower() for d in drugs}
+        if missing:
+            print(f"WARNING: {len(missing)} requested compounds are not in the "
+                  f"library: {sorted(missing)[:8]}")
+        if not drugs:
+            sys.exit("--only matched no compounds in the library")
+
     if args.limit:
         drugs = drugs[: args.limit]
     else:

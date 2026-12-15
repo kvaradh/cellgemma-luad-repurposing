@@ -83,6 +83,10 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--seen-compounds", help="newline-separated Tahoe/LINCS drug names")
     ap.add_argument("--out", default="data/library.parquet")
+    ap.add_argument("--shuffle-seed", type=int, default=0,
+                    help="library order is randomised so that any partial run, "
+                         "or any subset of completed shards, is an unbiased "
+                         "sample of the library rather than an alphabetical slice")
     args = ap.parse_args()
 
     print(f"fetching ChEMBL molecules with max_phase >= {args.min_phase} ...")
@@ -110,6 +114,12 @@ def main() -> None:
         print(f"WARNING: positives absent from the library: {', '.join(missing)}\n"
               "         Without them you cannot calibrate the hit threshold.\n"
               "         Add them by hand with their ChEMBL SMILES.")
+
+    # Shuffle before writing: 03 shards with items[shard::n], so a strided
+    # sample is already spread, but a randomised base order makes any prefix
+    # unbiased too. Fixed seed keeps it reproducible.
+    df = df.sample(frac=1.0, random_state=args.shuffle_seed).reset_index(drop=True)
+    df["order"] = range(len(df))
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
