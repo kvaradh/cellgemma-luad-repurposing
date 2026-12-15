@@ -93,27 +93,28 @@ def test_evidence_split_classes() -> None:
     from cellgemma_screen.chem import evidence_class
     K = "AAAAAAAAAAAAAA-BBBBBBBBBB-N"
     E = (set(), set())
-    full = {"tahoe": ({"Z"}, set()), "lincs_l1000": ({"Y"}, set()),
-            "sciplex3": ({"Q"}, set()), "emeraldbay": ({"R"}, set())}
+    from cellgemma_screen.chem import TRAINING_SETS
+    full = {n: ({f"Z{n}"}, set()) for n in TRAINING_SETS}
+    full["l1000"] = ({"Y"}, set())
 
     cls, _ = evidence_class(_cpd(K), {**full, "tahoe": ({K}, set())})
     assert cls == "A", cls
-    cls, _ = evidence_class(_cpd(K), {**full, "lincs_l1000": ({K}, set())})
+    cls, _ = evidence_class(_cpd(K), {**full, "l1000": ({K}, set())})
     assert cls == "B", cls
-    cls, _ = evidence_class(_cpd(K), {**full, "sciplex3": ({K}, set())})
+    cls, _ = evidence_class(_cpd(K), {**full, "sciplex": ({K}, set())})
     assert cls == "B", "seen in any non-Tahoe source is still class B"
     cls, _ = evidence_class(_cpd(K), full)
     assert cls == "C", cls
     print("  A / B / C assigned correctly")
 
     # A skeleton match is not honest novelty.
-    near = {**full, "lincs_l1000": ({"Y"}, {"AAAAAAAAAAAAAA"})}
+    near = {**full, "l1000": ({"Y"}, {"AAAAAAAAAAAAAA"})}
     cls, why = evidence_class(_cpd(K), near)
     assert cls == "B" and "skeleton" in why, (cls, why)
     print("  enantiomer of a training compound is not class C")
 
     # An unavailable source must degrade the class, not inflate it.
-    partial = {**full, "sciplex3": E, "emeraldbay": E}
+    partial = {**full, "sciplex": E, "emeraldbay": E}
     cls, why = evidence_class(_cpd(K), partial)
     assert cls == "C?" and "upper bound" in why, (cls, why)
     print("  unavailable source yields C?, not C")

@@ -209,8 +209,8 @@ single-card sweep.
 |---|---:|---:|
 | Discovery screen: 2,201 approved small molecules x 30 draws, A549 | 66,030 | 29.0 |
 | Benchmark: 376 Tier A compounds x 30 draws (full length, never truncated) | 11,280 | 5.0 |
-| Genotype control: 60 compounds x 2 lines x 24 draws | 2,880 | 1.3 |
-| **Total** | **80,190** | **35.3** |
+| Genotype control: 60 compounds x 2 lines x 30 draws | 3,600 | 1.6 |
+| **Total** | **80,910** | **35.6** |
 
 **The library is defined, not truncated.** "Approved small molecules" (3,311
 after dropping biologics, salts and mixtures; 2,201 unique by InChIKey) is a
@@ -252,16 +252,20 @@ arms are queued smallest-and-most-decisive first, and the big one last:
 | Order | Arm | Wall-h | Safe to leave unfinished? |
 |---|---|---:|---|
 | 1 | benchmark | 5.0 | No -- it licenses every other claim |
-| 2 | genotype control | 1.3 | No -- it is the specificity evidence |
+| 2 | genotype control | 1.6 | No -- it is the specificity evidence |
 | 3 | discovery screen | 29.0 | **Yes** |
 
-Critical path to a writeable submission is about **6 wall-hours plus however
+Critical path to a writeable submission is about **7 wall-hours plus however
 much of the discovery screen you let run**. The reordering does not change the
 totals, only which results exist first.
 
-**Partial results are valid results.** The library order is randomised with a
-fixed seed and shards are strided (`items[shard::n]`), so any subset of
-completed shards is a uniform sample of the library, not an alphabetical slice.
+**Partial results are valid results, and that took a deliberate shuffle.** The
+library order is randomised with a recorded seed and shards are strided
+(`items[shard::n]`), so any subset of completed shards is a uniform sample of
+the library. Without the shuffle it would not have been: ChEMBL returns
+compounds in roughly **drug registration order**, so a partial run would have
+been a biased sample of *older* drugs -- which on a repurposing screen is
+exactly the axis you would least want confounded with completeness.
 A discovery screen that is 60% done is a 60% random sample of the approved
 pharmacopoeia and can be reported as one. This matters more now that the
 discovery arm is the long pole.
@@ -285,6 +289,15 @@ and which line that is was decided by counting cells rather than by reputation.
 
 Of the three usable lines, **NCI-H2030 is KRAS G12C homozygous**; H1792 and H23
 retain a wild-type allele, which would blunt the contrast. So H2030 it is.
+
+Cells with at least 1,000 detected genes, counted across 12M (vehicle /
+adagrasib): NCI-H1792 4,949 / 2,311 - A549 4,871 / 2,500 - **NCI-H2030 4,497 /
+1,924** - NCI-H23 4,403 / 1,893 - NCI-H2122 12 / 3. With 4,497 vehicle cells
+available there is no scarcity to work around, so this arm runs at **10 cells x
+3 samples, the same depth as everything else**, one Slurm task per line so a
+failure cannot take out both halves of the contrast. An earlier version of this
+design ran it at 4 cells x 6 samples on the assumption that control cells were
+scarce; the count removed the need.
 Adagrasib binds the G12C cysteine covalently and does nothing to G12S, so:
 
 > Adagrasib should separate NCI-H2030 from A549. Trametinib, acting on MEK
@@ -422,10 +435,32 @@ and Tahoe" until they are folded in.
 result. `02_build_library.py` reports the three counts and flags any drug name
 that maps to more than one structure, which means a source has it wrong.
 
-**This needs all four fine-tuning sources, not just Tahoe.** CellGemma was
-fine-tuned on Tahoe-100M, LINCS L1000, SciPlex 3 and EmeraldBay. Pass each with
-`--training-smiles`; with Tahoe alone, compounds LINCS profiled would be
-mislabelled unseen and the generalisation claim would be inflated.
+**The fine-tuning list comes from the weights, not the paper.** The downloaded
+snapshot ships **one decoder per fine-tuning dataset**, and there are thirteen:
+`dong`, `emeraldbay`, `hepg2`, `jurkat`, `k562`, `l1000`, `norman`, `parse`,
+`rpe1`, `sciplex`, `tahoe`, `tisch`, `vcc`. That is the authoritative list, read
+off the model rather than inferred from the technical report, and
+`chem.decoder_sets()` reads it from the snapshot so it cannot drift from the
+weights in hand.
+
+It is also four more than the four this repo used to name, which matters:
+
+| Dataset | Compound overlap checked? |
+|---|---|
+| `tahoe`, `l1000` | **yes** -- measured, numbers above |
+| `sciplex`, `emeraldbay` | identities not yet fetched |
+| the other nine | **not checked** |
+
+So **class C is defined against all thirteen**, not against the checked subset,
+and any compound that clears only the checked sets is reported as `C?` rather
+than `C`. Several of the nine are genetic or cytokine perturbation sets and may
+contain no small molecules at all -- but "probably no compounds" is a guess, and
+it runs in the direction that inflates the headline claim, so it is declared as
+unchecked rather than assumed empty.
+
+One useful consequence: the SciPlex and EmeraldBay fetches are now needed only
+for **compound identities**. That they were training sources is already settled
+by the decoder being in the snapshot.
 
 ### What each class can actually be used to claim
 

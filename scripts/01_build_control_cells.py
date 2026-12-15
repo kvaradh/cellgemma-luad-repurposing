@@ -47,7 +47,19 @@ from pathlib import Path
 
 import numpy as np
 
-CELLOSAURUS = {"A549": "CVCL_0023", "NCIH2122": "CVCL_1531", "NCIH358": "CVCL_1559"}
+# Accessions for the lines actually present in Tahoe. NCI-H358 and Calu-1 are
+# NOT in the atlas at all (0 cells in 12M scanned), so they are deliberately
+# absent here rather than forgotten. NCI-H2030 and NCI-H1792 are easy to swap --
+# they were swapped in an earlier copy of this map -- so they are commented.
+CELLOSAURUS = {
+    "A549": "CVCL_0023",       # KRAS G12S, TP53 WT
+    "NCIH2030": "CVCL_1517",   # KRAS G12C homozygous -- the genotype arm's line
+    "NCIH1792": "CVCL_1495",   # KRAS G12C, retains a WT allele
+    # NCI-H23 is in the atlas with 4,403 usable vehicle cells but its accession
+    # is not recorded here because it has not been verified against Tahoe; pass
+    # --cell-id, or use --obs-metadata, which keys on cell_name and needs none.
+    "NCIH2122": "CVCL_1531",   # G12C, but only 12 usable vehicle cells in 12M
+}
 
 
 def top_genes(expr: np.ndarray, symbols: list[str], k: int = 1000) -> list[str]:
@@ -160,7 +172,7 @@ def pick_field(rec: dict, candidates: list[str], what: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cell-line", required=True, help="A549, NCIH2122, ...")
+    ap.add_argument("--cell-line", required=True, help="A549, NCIH2030, ...")
     ap.add_argument("--cell-id", help="Cellosaurus ID; inferred for known lines")
     ap.add_argument("--n-cells", type=int, default=20)
     ap.add_argument("--mean-delta", required=True,

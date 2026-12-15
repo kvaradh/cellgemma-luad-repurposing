@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Arms in the order the writeup needs them, smallest decisive ones first.
 ARMS = [
     ("benchmark", "runs/benchmark", "CellGemma vs measured Tahoe expression, A549"),
-    ("genotype", "runs/genotype", "adagrasib / trametinib, A549 (G12S) vs NCI-H2122 (G12C)"),
+    ("genotype", "runs/genotype", "adagrasib / trametinib, A549 (G12S) vs NCI-H2030 (G12C homozygous)"),
     ("stage1", "runs/stage1", "coarse screen, approved small molecules, A549"),
     ("stage2", "runs/stage2", "precision re-run of stage-1 survivors"),
 ]
