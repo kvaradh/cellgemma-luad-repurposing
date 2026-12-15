@@ -85,6 +85,76 @@ def parse_verdict(text: str) -> tuple[str, str]:
     return verdict, text
 
 
+def run_arms(arms: dict, panel, llm, key: str) -> list[dict]:
+    """Run each arm over the panel. Shared by the evaluation and the shortlist
+    pass so the two cannot drift into asking the model different things."""
+    records = []
+    for arm_name, fn in arms.items():
+        print(f"\n--- arm: {arm_name} ---")
+        for r in panel.itertuples():
+            res = fn(llm, r.drug)
+            cites = [c for c in res.get("citations", []) if c.verified]
+            verdict = res.get("verdict", "UNPARSEABLE")
+            records.append({
+                "arm": arm_name,
+                "drug": r.drug,
+                "label": int(getattr(r, "label", -1)),  # kept OUT of every prompt
+                "score": float(getattr(r, key, float("nan"))),
+                "moa": str(getattr(r, "moa", "")),
+                "verdict": verdict,
+                "verdict_num": VERDICT_SCORE.get(verdict, 0),
+                "n_citations": len(cites),
+                "n_dropped": res.get("n_dropped", 0),
+                "rounds": res.get("round", 1),
+                "rationale": res.get("rationale", ""),
+                "citations": [c.url for c in cites],
+                "trace": res.get("trace", []),
+            })
+            print(f"  {r.drug:<24} {verdict:<22} cites={len(cites)} "
+                  f"dropped={res.get('n_dropped', 0)} rounds={res.get('round', 1)}")
+    return records
+
+
+def write_dossier(records: list[dict], path: Path) -> None:
+    """Write the evidence itself, with the verdict as an annotation rather than
+    the headline.
+
+    The evaluation found the loop's weakness is *confidence*, not searching:
+    it finds the right papers and then over-commits on the label. So the
+    shortlist deliverable is the dossier -- what was found, with links -- and
+    the verdict is printed beside it for orientation, not in place of it. A
+    reader judging the degree from the citations is the intended use.
+    """
+    lines = ["# Evidence dossier for the selected candidates", "",
+             "Produced by the graph loop, not the single pass. The loop is the "
+             "worse classifier and the better evidence gatherer; a shortlist "
+             "needs the second. See the README.", "",
+             "**The verdict label is an annotation, not the finding.** The "
+             "evaluation showed the loop's weakness is confidence rather than "
+             "search: it surfaces the right papers and then over-commits on the "
+             "label. Read the citations and judge the degree yourself.", ""]
+    for rec in sorted(records, key=lambda r: -r["n_citations"]):
+        lines += [f"## {rec['drug']}", ""]
+        if rec.get("moa"):
+            lines.append(f"Mechanism class: {rec['moa']}")
+        lines += [f"Verdict (annotation only): **{rec['verdict']}** -- "
+                  f"{rec['n_citations']} verified citations, "
+                  f"{rec['n_dropped']} rejected by the verifier, "
+                  f"{rec['rounds']} retrieval round(s)", ""]
+        if rec["rationale"]:
+            lines += [rec["rationale"], ""]
+        if rec["citations"]:
+            lines.append("Verified sources:")
+            lines += [f"- {u}" for u in rec["citations"]]
+        else:
+            lines.append("No citation survived verification. That is a "
+                         "statement about what this search found, not about "
+                         "the compound.")
+        lines.append("")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
@@ -96,12 +166,45 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--arm", choices=["graph", "baseline", "both"], default="both",
                     help="both runs the graph AND the single-pass baseline it must beat")
+    # The shortlist pass is a different job from the evaluation and uses the
+    # graph loop on purpose. See the README: the loop is the worse CLASSIFIER
+    # and the better EVIDENCE GATHERER, and gathering is what a shortlist
+    # needs. Thin evidence is the right answer often enough to win a
+    # classification benchmark, and is exactly the wrong place to stop when
+    # the question is "what is there to find about this compound".
+    ap.add_argument("--candidates",
+                    help="results/candidates.csv from 22_select_candidates.py: "
+                         "run the final evidence pass over the selected set. "
+                         "Forces the graph arm and writes a dossier.")
+    ap.add_argument("--dossier", default="results/dossier.md",
+                    help="markdown evidence dossier, written in --candidates "
+                         "mode: the citations themselves rather than a label")
     args = ap.parse_args()
 
     if args.smoke:
         raise SystemExit(smoke())
-    if not args.hits:
-        raise SystemExit("--hits is required (or use --smoke)")
+    if args.candidates and args.hits:
+        raise SystemExit("pass --candidates or --hits, not both: one is the "
+                         "shortlist pass and the other is the evaluation")
+    if not args.hits and not args.candidates:
+        raise SystemExit("--hits or --candidates is required (or use --smoke)")
+
+    if args.candidates:
+        panel = pd.read_csv(args.candidates).assign(label=-1)
+        key = "connectivity"
+        print(f"shortlist pass over {len(panel)} selected candidates, graph arm "
+              f"only. Labels are -1: there is no ground truth here, this is "
+              f"evidence gathering, not classification.\n")
+        llm = lambda prompt: ask_llm(prompt, args.model)  # noqa: E731
+        records = run_arms({"graph": run_agent}, panel, llm, key)
+        write_dossier(records, Path(args.dossier))
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(records, indent=1))
+        print(f"\nwrote {out} and {args.dossier}")
+        print("No AUROC is reported for this pass, because a shortlist has no "
+              "labels to score against. Read the dossier.")
+        return
 
     df = pd.read_csv(args.hits)
     key = "selectivity" if "selectivity" in df and df["selectivity"].notna().any() else "connectivity"
@@ -128,29 +231,7 @@ def main() -> None:
         {"single_pass": run_single_pass} if args.arm == "baseline"
         else {"graph": run_agent, "single_pass": run_single_pass})
 
-    records = []
-    for arm_name, fn in arms.items():
-        print(f"\n--- arm: {arm_name} ---")
-        for r in panel.itertuples():
-            out = fn(llm, r.drug)
-            cites = [c for c in out.get("citations", []) if c.verified]
-            verdict = out.get("verdict", "UNPARSEABLE")
-            records.append({
-                "arm": arm_name,
-                "drug": r.drug,
-                "label": int(r.label),       # kept OUT of every prompt
-                "score": float(getattr(r, key)),
-                "verdict": verdict,
-                "verdict_num": VERDICT_SCORE.get(verdict, 0),
-                "n_citations": len(cites),
-                "n_dropped": out.get("n_dropped", 0),
-                "rounds": out.get("round", 1),
-                "rationale": out.get("rationale", ""),
-                "citations": [c.url for c in cites],
-                "trace": out.get("trace", []),
-            })
-            print(f"  {r.drug:<24} {verdict:<22} cites={len(cites)} "
-                  f"dropped={out.get('n_dropped', 0)} rounds={out.get('round', 1)}")
+    records = run_arms(arms, panel, llm, key)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

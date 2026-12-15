@@ -100,8 +100,64 @@ def main() -> int:
     if not ok4:
         print("  FAIL: off-topic citation was not dropped")
 
-    print("\nAll agent assertions passed." if all([ok1, ok2, ok3, ok4]) else "\nFAILURES above.")
-    return 0 if all([ok1, ok2, ok3, ok4]) else 1
+    ok5 = check_dossier()
+
+    oks = [ok1, ok2, ok3, ok4, ok5]
+    print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
+    return 0 if all(oks) else 1
+
+
+def check_dossier() -> bool:
+    """The shortlist deliverable is the evidence, with the verdict as an
+    annotation. Check the dossier says so and carries the citations, because
+    the whole point of the --candidates mode is that a reader judges the degree
+    from the sources rather than from a STRONG/PLAUSIBLE label."""
+    import importlib.util
+    import tempfile
+
+    import pandas as pd
+
+    spec = importlib.util.spec_from_file_location(
+        "ev", str(Path(__file__).resolve().parent.parent
+                  / "scripts" / "05_evidence.py"))
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+
+    class Cite:
+        def __init__(self, url, verified=True):
+            self.url, self.verified = url, verified
+
+    panel = pd.DataFrame([{"drug": "loratadine", "moa": "H1 antagonist",
+                           "connectivity": -0.4}]).assign(label=-1)
+
+    def stub(_llm, drug):
+        return {"verdict": "PLAUSIBLE", "n_dropped": 4, "round": 3,
+                "rationale": f"xenograft work for {drug}",
+                "citations": [Cite("https://europepmc.org/article/MED/1"),
+                              Cite("https://dropped/2", verified=False)],
+                "trace": []}
+
+    print("\n--- case: shortlist dossier ---")
+    recs = ev.run_arms({"graph": stub}, panel, lambda _p: "", "connectivity")
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / "dossier.md"
+        ev.write_dossier(recs, out)
+        text = out.read_text()
+
+    ok = True
+    if recs[0]["label"] != -1:
+        print("  FAIL: shortlist rows must carry no ground-truth label"); ok = False
+    if recs[0]["n_citations"] != 1:
+        print("  FAIL: unverified citations must not be counted"); ok = False
+    if "annotation, not the finding" not in text:
+        print("  FAIL: dossier must say the verdict is not the finding"); ok = False
+    if "https://europepmc.org/article/MED/1" not in text:
+        print("  FAIL: dossier must carry the verified sources"); ok = False
+    if "https://dropped/2" in text:
+        print("  FAIL: dossier must not list unverified sources"); ok = False
+    if ok:
+        print("  dossier leads with the evidence; verdict is an annotation")
+    return ok
 
 
 if __name__ == "__main__":
