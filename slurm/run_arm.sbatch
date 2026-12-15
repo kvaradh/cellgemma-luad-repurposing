@@ -10,7 +10,12 @@
 # One parameterised arm. The array size and %throttle are set at submit time by
 # queue_arms.sh, since the QOS caps concurrent GPUs at 8.
 #
-# Required env: ARM, CELLS, SAMPLES
+# Required env: ARM, CELLS, SAMPLES, NSHARDS
+#
+# NSHARDS must equal the array size and must NOT change between a run and any
+# repair resubmission: compounds are assigned items[task_id::n_shards], so a
+# different count repartitions everything silently. 03_run_screen.py stamps the
+# count in the output directory and refuses a mismatch.
 # Optional env: ONLY (file of compound names), MAXTOK, LIBRARY
 set -euo pipefail
 export HF_HOME="${SCRATCH}/hf"
@@ -23,6 +28,7 @@ ARGS=(
   --concentration "${CONC:-0.5}"
   --out "runs/${ARM}"
   --batch-size "${BATCH:-16}"
+  --n-shards "${NSHARDS:?set NSHARDS to the array size}"
 )
 [[ -n "${ONLY:-}" ]]   && ARGS+=(--only "${ONLY}")
 [[ -n "${MAXTOK:-}" ]] && ARGS+=(--max-new-tokens "${MAXTOK}")

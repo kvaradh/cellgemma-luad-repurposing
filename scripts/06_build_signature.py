@@ -189,6 +189,9 @@ def main() -> None:
                     help="use only patients with BOTH tumour and adjacent "
                          "normal (~60 in LUAD). Removes between-patient "
                          "variation; the stronger design.")
+    ap.add_argument("--cohort-prefix", default="luad",
+                    help="prefix for every output file, so a five-cohort panel "
+                         "does not need renaming afterwards")
     ap.add_argument("--primary-only", action="store_true",
                     help="exclude recurrent (-02) tumour samples")
     args = ap.parse_args()
@@ -254,7 +257,7 @@ def main() -> None:
 
     print("\nall-tumour signature ...")
     write(differential(counts, tumour, normal, args.paired),
-          "luad_all" + ("_paired" if args.paired else ""))
+          f"{args.cohort_prefix}_all" + ("_paired" if args.paired else ""))
 
     if args.by_genotype:
         snv = pd.read_csv(fetch("snv", cache, args.snv), sep="\t", low_memory=False)
@@ -274,12 +277,13 @@ def main() -> None:
                 continue
             print(f"\n{d}-mutant signature ({len(grp)} samples) ...")
             write(differential(counts, grp, normal, args.paired),
-                  f"luad_{d.lower()}_mut")
+                  f"{args.cohort_prefix}_{d.lower()}_mut")
 
         wt = [s for s in tumour if s not in assigned]
         if len(wt) >= args.min_samples:
             print(f"\ndriver-wild-type signature ({len(wt)} samples) ...")
-            write(differential(counts, wt, normal, args.paired), "luad_wt")
+            write(differential(counts, wt, normal, args.paired),
+                  f"{args.cohort_prefix}_wt")
 
     print("\nPass the target signature FIRST to 04_score.py, then the rest as\n"
           "the selectivity panel. Without a panel the ranking is led by generic\n"

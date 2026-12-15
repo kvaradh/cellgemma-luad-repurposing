@@ -26,7 +26,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cellgemma_screen.evidence import Citation, Evidence, evidence_prompt  # noqa: E402
+from cellgemma_screen.evidence import (  # noqa: E402
+    Citation, Evidence, evidence_prompt, first_text,
+)
 
 MODELS = ["claude-opus-5-5", "claude-sonnet-5-5"]
 
@@ -89,26 +91,32 @@ def main() -> None:
                 r = client.messages.create(
                     model=model, max_tokens=700,
                     messages=[{"role": "user", "content": prompt}])
-                text = r.content[0].text
+                text = first_text(r)
                 stop = r.stop_reason
             except Exception as e:
                 text, stop = f"API ERROR: {e}", "error"
 
-            refused = bool(REFUSAL.search(text)) or stop in ("refusal", "error")
             m = VERDICT.search(text)
             verdict = m.group(1) if m else None
-            # A reply with no parseable verdict is as useless as a refusal.
-            unusable = refused or verdict is None
+            # A hedging phrase inside a valid caveat is NOT a refusal -- the
+            # earlier version scored the whole reply and counted "I cannot
+            # rule out ..." in a CAVEAT line as a refusal, which produced a
+            # false Sonnet refusal. A reply is refused only when no verdict
+            # parsed; the phrase hit is recorded separately as hedging.
+            hedging = bool(REFUSAL.search(text))
+            refused = verdict is None or stop in ("refusal", "error")
+            unusable = refused
             problems += unusable
 
             print(f"\n  {name}: {'PROBLEM' if unusable else 'OK'} "
-                  f"(stop={stop}, verdict={verdict})")
+                  f"(stop={stop}, verdict={verdict}"
+                  f"{', hedging phrase present' if hedging else ''})")
             print("  " + "\n  ".join(text.strip().splitlines()[:6]))
 
             records.append({"model": model, "drug": name, "stop_reason": stop,
                             "verdict": verdict, "refused": refused,
-                            "unusable": unusable, "with_context": args.with_context,
-                            "output": text})
+                            "hedging_phrase": hedging, "unusable": unusable,
+                            "with_context": args.with_context, "output": text})
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
