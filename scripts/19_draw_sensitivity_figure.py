@@ -38,6 +38,9 @@ def main() -> None:
     ap.add_argument("--top100", required=True)
     ap.add_argument("--n", type=int, required=True, help="compounds resampled")
     ap.add_argument("--resamples", type=int, default=20)
+    ap.add_argument("--headline",
+                    help="one line stating the complete-arm endpoints, which "
+                         "come from a different run than the curve below")
     ap.add_argument("--out", default="docs/draw_sensitivity.svg")
     a = ap.parse_args()
 
@@ -56,14 +59,16 @@ def main() -> None:
          f'viewBox="0 0 {W} {H}" font-family="{FONT}">',
          f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          f'<text x="34" y="38" font-size="18" font-weight="600" fill="{INK}">'
-         'One draw is nearly enough, if you only need the ranking</text>',
+         'Depth buys ranking stability, not accuracy</text>',
          f'<text x="34" y="61" font-size="13" fill="{MUTED}">'
          f'Subsampling the 30 draws every benchmark compound already has. '
          f'{a.n} compounds, {a.resamples} resamples per point, no extra GPU '
          f'time.</text>',
          f'<text x="34" y="84" font-size="13" fill="{INK}">'
-         'Sampling shrinks the spread, as expected. It barely moves which '
-         'compounds reach the top, which is what a screen needs.</text>']
+         + (a.headline or 'Sampling shrinks the spread, as expected. It barely '
+            'moves which compounds reach the top, which is what a screen '
+            'needs.')
+         + '</text>']
 
     # Gridlines at 0, 0.5, 1.0 of the shared 0-1 axis.
     for frac, lab in [(0.0, "0"), (0.5, "0.5"), (1.0, "1.0")]:
