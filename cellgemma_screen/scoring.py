@@ -142,8 +142,13 @@ def connectivity(
     were moved by nothing at all. What moves is generic proliferation (TOP2A in
     251 of 396 contrasts). The ranking built on these scores correlates with
     the same statistic computed from measured data at r = +0.161. Do not read a
-    connectivity score here as validated; the gene-level predictions behind it
-    are.
+    connectivity score here as validated. The gene-level predictions behind it
+    beat their null baselines, but a retrieval test showed them to be almost
+    entirely drug-AGNOSTIC: a prediction matches its own compound's measured
+    response at +0.145 and another compound's at +0.125, while two real drug
+    responses differ far more than that. So the model has learned what a drug
+    does to a cell rather than what a given drug does, and no scoring choice
+    downstream can recover information the predictions do not carry.
 
     A half of the signature with no overlap at all still contributes 0.0, which
     is correct: the total overlap gate has already established that the model

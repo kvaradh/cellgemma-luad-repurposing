@@ -3,17 +3,25 @@
 Scoring every approved drug against lung adenocarcinoma with CellGemma, and
 measuring whether the oracle actually carries the information the method needs.
 
-**The headline answer is no, and the reason is diagnosed.** CellGemma predicts
-individual genes well -- 0.89 direction agreement over 230 compounds against
-measured data, beating two null baselines. But the step that turns those
-predictions into a ranked candidate list, which is the step a repurposing screen
-rests on, correlates with the same statistic computed from real experiments at
-**r = +0.161**, and its top 20 recovers 2 of the 20 a perfect predictor would
-pick. The cause is in the **statistic**, not the model: the weighted-KS score
-leans hardest on the signature's extremes, and in a solid tumour those are
-tissue-identity genes that drugs in a cell line never touch. See [the central
-negative result](#the-central-negative-result-the-ranking-step-does-not-work)
-before reading any hit list here.
+**The headline answer is no, and there are two independent reasons, the second
+of which is deeper than the first.**
+
+CellGemma gets individual genes right -- 0.89 direction agreement over 230
+compounds against measured data, beating two null baselines. But asked *which
+measurement belongs to which drug*, it is near chance: a prediction correlates
+with its own compound's measured response at **+0.145** and with a different
+compound's at **+0.125**. **The predictions are almost entirely drug-agnostic.**
+The model has learned what a drug does to a cell, not what *this* drug does.
+
+Separately, the statistic that turns gene-level predictions into a ranked
+candidate list correlates with the same statistic computed from real experiments
+at **r = +0.161**, with its top 20 recovering 2 of the 20 a perfect predictor
+would pick.
+
+Start with [the predictions are
+drug-agnostic](#the-deepest-result-the-predictions-are-drug-agnostic), then [the
+ranking step](#the-central-negative-result-the-ranking-step-does-not-work).
+Do not read any hit list in this repository before both.
 
 > **Status: the pipeline runs and is validated at the gene level; the ranking
 > layer is not supported.** All steps are written, the scoring path is covered
@@ -729,6 +737,61 @@ is cheap here and simpler to explain**, which is what it actually is.
 > 5 percentage points per compound missed, so 0.80 and 0.90 are one or two
 > compounds apart, not meaningfully different. A rerun at 376 is queued.
 
+## The deepest result: the predictions are drug-agnostic
+
+Nothing else in this project asked this question, and it explains the
+chance-level ranking **without needing a signature, a threshold, or any scoring
+choice at all**. That is why it goes first.
+
+Every other metric here compares a prediction to the measurement *for the same
+compound*. That cannot distinguish real drug-specific knowledge from a plausible
+generic drug response. So: correlate each prediction against **all 229
+measurements** and ask where its own lands.
+
+| | |
+|---|---:|
+| Retrieval score (0.5 = nothing drug-specific) | **0.585** |
+| Own measurement ranked **first** | **3%** of compounds |
+| Own measurement in the **top 10%** | **22%** of compounds |
+| Correlation with its own compound's measurement | **+0.145** |
+| Correlation with a *different* compound's measurement | **+0.125** |
+
+**The gap is 0.02.** Statistically real at p = 0.0016, and practically almost
+nothing. So the 89% per-gene direction agreement is overwhelmingly a
+**drug-agnostic component**: the model predicts what a drug does to a cell, not
+what this drug does.
+
+### The obvious objection is false, and that is what makes this conclusive
+
+The natural rebuttal is that drugs all move the same genes anyway, so no model
+could do better. **Measured: two random drugs' real responses correlate at
++0.066.** Drugs genuinely differ, by considerably more than the model
+distinguishes them. **The information is in the data and the model does not have
+it.**
+
+The compounds it *does* identify are panobinostat, belinostat, digitoxin,
+harringtonine and clobetasol -- HDAC inhibitors, a cardiac glycoside, a protein
+synthesis inhibitor, a corticosteroid. Exactly what you would expect from a model
+that has learned **drug classes rather than drugs**.
+
+### What this does to the one result that was holding up
+
+The scope table below used to call gene-level prediction "untouched and good".
+That needs qualifying rather than defending: the 0.89 is real and it beats its
+null baselines, but it is now shown to be mostly the generic component. A model
+that predicted the average drug response and ignored its input entirely would
+score much of that 0.89. **Any claim built on the gene-level number has to say
+which part of it is drug-specific, and the answer is: very little.**
+
+### The rescue was tried and it failed
+
+Rebuilding the disease signature from drug-responsive genes rather than
+tumour-versus-normal extremes -- the fix the weighting diagnosis points to --
+**made things worse**: tested on held-out compounds it went from **+0.19 to
+-0.02**, below doing nothing at all. Reported here rather than dropped, because
+a failed rescue that is not reported is how a method survives longer than it
+should.
+
 ## The central negative result: the ranking step does not work
 
 This is the most important finding in the project and it is a negative one, so
@@ -753,7 +816,7 @@ and are easy to conflate.
 
 | Layer | Status |
 |---|---|
-| **Gene-level prediction** -- does the model get the direction of individual genes right? | **Untouched and good.** 0.89 direction agreement over 230 compounds, beating two independent null baselines |
+| **Gene-level prediction** -- does the model get the direction of individual genes right? | **Real, but mostly not drug-specific.** 0.89 direction agreement over 230 compounds, beating two null baselines -- yet a prediction matches its own compound's measurement barely better than another compound's (+0.145 vs +0.125). See above |
 | **The ranking step** -- converting gene-level predictions into a ranked candidate list | **No support.** r = +0.16, top-20 recall at chance |
 
 The second is the step a repurposing screen rests on. The model works; the
@@ -778,13 +841,25 @@ tissue-identity genes:
 |---|---:|
 | SFTPC -- the most tumour-depleted gene in LUAD | **0** |
 | ITLN2 | 0 |
+| FABP4 | 0 |
 | MMP11 | 1 |
 | CLDN18 | 3 |
 | SLC6A4 | 3 |
 
-**81 of the 300 signature genes were never significantly moved by anything.**
-What *does* move is generic proliferation: **TOP2A in 251 of 396 contrasts**,
-CYP24A1 in 226, then RRM2 and CENPF.
+What *does* move is generic proliferation: **TOP2A in 247-251 compounds**,
+CYP24A1 in 212-226, then RRM2 and CENPF. A large block of the signature moves
+for nobody: **60-81 of the signature genes were never significantly moved by
+anything.**
+
+> **Two threads measured this independently and the denominators do not
+> reconcile yet**, so both are given as ranges rather than one being picked. The
+> median is the same, 15 signature genes significant per compound, but one thread
+> reports it against **~237** signature genes present in Tahoe's gene space and
+> the other against **279**. The never-moved count differs with it, 81 against
+> 60. The disagreement is in how many signature genes exist in Tahoe's gene
+> space, not in the biology, and it does not touch the conclusion. It is flagged
+> rather than averaged, and the exact figures should be reconciled before any of
+> them go into a slide.
 
 So the score rests on a handful of proliferation genes while **the genes that
 define the disease contribute noise at the heaviest weights**. The weighting is
