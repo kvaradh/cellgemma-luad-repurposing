@@ -118,6 +118,8 @@ cellgemma_screen/
   prompts.py     prompt construction + output parsing
   inference.py   batched generation, checkpointed per compound
   scoring.py     connectivity, selectivity, dose gate  (no GPU, no LLM)
+  l1000.py       measured L1000 Level 5 access + the classical baseline's data
+  compare.py     agreement, hit-overlap and coverage metrics
 scripts/
   00_check_tahoe_lines.py   gate check: is a LUAD line in Tahoe?
   01_build_control_cells.py Source: + Mean Global prediction: blocks
@@ -132,9 +134,16 @@ scripts/
   make_concept_figures.py   regenerates the two explainer figures
   dump_prompt.py            print assembled prompt bytes, for diffing
   make_validation_figure.py regenerates docs/selectivity_validation.svg
+  10_fetch_l1000.py         pull measured A549 signatures from CMap (no GPU)
+  11_baseline_l1000.py      classical signature reversal over measured profiles
+  12_compare_methods.py     the three CellGemma-vs-L1000 comparisons
+  13_repurposing_hub_library.py  approved-drug library with curated mechanisms
+  14_measurement_ceiling.py how well L1000 agrees with itself
+  make_comparison_figure.py regenerates docs/method_comparison.svg
 tests/
   test_pipeline.py          synthetic scoring check, no GPU needed
   test_agent.py             agent graph check, no API key or network needed
+  test_l1000.py             baseline + comparison metric checks, no network
   test_chem.py              compound identity across sources
 slurm/
   queue_arms.sh    submits the arms in priority order
@@ -403,3 +412,143 @@ a biological result. The model's accuracy is a separate question, measured in
 Part 1 against Tahoe ground truth. The value of this check is that it runs
 anywhere, in seconds, with no GPU and no data, so a failure in the scoring layer
 can never be mistaken for a finding about the model.
+
+## Part 3 — does predicting a response beat looking it up?
+
+![What the measured catalogue can and cannot answer](docs/method_comparison.svg)
+
+Signature reversal against measured profiles is twenty years old. If CellGemma's
+rankings merely reproduce it where both exist, and are unverifiable where they
+do not, this repo is a reimplementation with extra steps. So the classical
+method is implemented here as a first-class arm, not described as a strawman,
+and the two are compared on three questions.
+
+The baseline uses **CMap / LINCS 2020 Level 5** profiles — 9,294 measured A549
+compound signatures, pulled straight from the published GCTX — scored with the
+**same** disease signature, the **same** weighted-KS connectivity statistic and
+the **same** cell line as the CellGemma arm. The only thing that differs between
+the arms is where the expression estimate comes from.
+
+```
+python scripts/10_fetch_l1000.py --cell A549          # ~30 s, no GPU
+python scripts/13_repurposing_hub_library.py          # approved-drug library
+python scripts/11_baseline_l1000.py --self-test vorinostat --library data/library_hub_all.parquet
+python scripts/14_measurement_ceiling.py --library data/library_hub.parquet
+python scripts/12_compare_methods.py --library data/library_hub.parquet \
+    --siginfo data/lincs/siginfo_beta.txt
+```
+
+`10_fetch_l1000.py` does not download the 35.5 GB Level 5 matrix. It reads the
+GCTX's byte offset, works out where each wanted signature lives, and pulls those
+rows with HTTP range requests — 9,294 signatures in about twelve seconds.
+
+### The baseline works, and that is checked on real data
+
+A synthetic test proves arithmetic; it cannot prove the pulled matrix is
+oriented correctly or that the gene symbols line up. So the baseline's positive
+control inverts one compound's **real measured profile** and asks which compound
+best reverses it. The answer must be that compound.
+
+| Seed | Its own rank | Of the next 20 hits | Library base rate |
+|---|---|---|---|
+| vorinostat (HDAC inhibitor) | **1 / 3,078** | 5 of 6 annotated are HDAC inhibitors | 0.7% |
+| bortezomib (proteasome inhibitor) | **1 / 3,078** | — | 0.6% |
+
+Recovering the seed itself shows the cache is wired up. Recovering its
+*mechanism class* from independent molecules — ricolinostat, resminostat,
+abexinostat, droxinostat — shows the measured profiles carry real pharmacology.
+
+### 1. Agreement — not yet, and it needs two things
+
+Pending the CellGemma screen cache and the TCGA signature. Two numbers are
+computed when they land: Spearman over compound-level connectivity, and the
+stricter one, Spearman between the predicted and measured **gene** rankings of
+the same molecule. A method can order compounds correctly while getting the
+genes wrong, and only the second number separates prediction from a lucky
+summary statistic.
+
+### 2. Hit overlap — not yet
+
+Also pending both caches. When it runs, overlap is measured only over compounds
+both methods score, so a coverage difference cannot masquerade as disagreement,
+and the compounds each method finds alone are classified against a fixed,
+auditable list of mechanism classes with a prior in lung adenocarcinoma. An LLM
+is deliberately not asked which hit is more plausible: it will write a convincing
+lung-cancer rationale for almost any molecule, so prose is not evidence.
+
+### 3. Coverage — measured, and it is the real argument
+
+Of **2,427 launched drugs** with a structure in the Broad Drug Repurposing Hub:
+
+| Catalogue | Can be scored by reversal | Cannot |
+|---|---:|---:|
+| A549, any dose/time/QC | 1,201 (49%) | **1,226 (51%)** |
+| any L1000 cell line | 1,548 (64%) | 879 (36%) |
+| A549, the strict exemplar cache scored here | 917 (38%) | 1,510 (62%) |
+
+**Half the approved pharmacopoeia has never been profiled in a lung
+adenocarcinoma line.** 88 of those compounds are in a mechanism class with a
+LUAD prior. The widest row is a bound the baseline cannot actually reach — a
+profile in MCF7 is not an answer about lung adenocarcinoma — and is reported so
+the claim cannot be accused of resting on a narrow slice of the catalogue.
+
+### The ceiling, which makes every agreement number readable
+
+An agreement number is meaningless without knowing how well the measurement
+agrees with *itself*. Over 45,120 replicate pairs in A549:
+
+| Replicate pairs | Median Spearman |
+|---|---:|
+| all pairs | 0.09 |
+| active compounds only (TAS ≥ 0.2) | 0.36 |
+| same dose and timepoint | 0.45 |
+| **active, same dose and timepoint** | **0.70** |
+
+Read the first row before the last. Pooled across doses and timepoints, two
+measurements of the same compound in the same cell line correlate at **0.09** —
+because most L1000 signatures are of a compound that did nothing at that dose,
+and two measurements of nothing agree only by chance. Under matched conditions
+on active compounds the ceiling is 0.70, not 1.0.
+
+This cuts both ways and the writeup should say so. It means a modest
+predicted-vs-measured correlation is not evidence the model failed. It also
+means the "ground truth" this project benchmarks against is itself noisy, so
+*any* claim resting on a single measured profile — the baseline's hits
+included — is weaker than it looks.
+
+### What this does not yet show
+
+Comparisons 1 and 2 are **not run**. Everything they need is written, tested and
+waiting on two inputs: the CellGemma screen cache from the cluster, and a TCGA
+LUAD disease signature. Until those land the honest summary is that the
+coverage argument is established and the accuracy argument is not. If the
+agreement numbers come back poor against the 0.70 ceiling, that belongs in the
+README in the same plain terms as this paragraph.
+
+## Next steps
+
+Ordered by what would most change the conclusion, not by effort.
+
+1. **Run comparisons 1 and 2.** They are one command each once the screen cache
+   exists. Nothing else on this list matters if CellGemma cannot predict a
+   measured profile at all.
+2. **Fix the TCGA signature source.** `06_build_signature.py` points at a Xena
+   S3 bucket that refuses anonymous reads, so the LUAD signature has to be built
+   from a host that serves it — the screen is scored, not run, against the
+   signature, so this blocks the comparison but not the GPU job.
+3. **Match dose, or admit it cannot be matched.** A549 L1000 is 4–10 µM; the
+   CellGemma arm runs at 0.5 µM because that is a dose Tahoe profiled. The
+   comparison is matched on cell line and signature but not on dose. A fuller
+   version would score CellGemma at 5 µM as well and report whether the
+   agreement moves, which separates a dose artefact from a model failure.
+4. **Compare against a stronger baseline than one profile.** The honest
+   classical method consolidates replicates and weights by transcriptional
+   activity rather than trusting a single exemplar — the 0.09 figure above is
+   why. Beating a noisy lookup is a weaker claim than beating a careful one.
+5. **Extend coverage past name matching.** Library and catalogue are matched on
+   compound name, which undercounts: the same molecule under two names reads as
+   uncovered. Matching on InChIKey of the parent would tighten the 51% figure in
+   whichever direction is true.
+6. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
+   the comparison in a G12C line would show whether agreement is a property of
+   the model or of one well-profiled line.
