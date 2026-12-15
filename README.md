@@ -274,20 +274,36 @@ which results it covers rather than what was planned.
 ### The genotype control
 
 Tahoe has **adagrasib** at all three doses (18 samples) and **trametinib**;
-sotorasib is absent. A549 is KRAS **G12S**, NCI-H2122 is **G12C** and is the
-closest match to A549 in the panel (both homozygous KRAS, STK11 loss,
-CDKN2A/B deletion). Adagrasib binds the G12C cysteine covalently and does
-nothing to G12S, so:
+sotorasib is absent. A549 is KRAS **G12S**. The G12C line is **NCI-H2030**,
+and which line that is was decided by counting cells rather than by reputation.
 
-> Adagrasib should separate NCI-H2122 from A549. Trametinib, acting on MEK
+| Candidate | Vehicle control cells in 12M scanned | Verdict |
+|---|---|---|
+| NCI-H358, Calu-1 | **absent from Tahoe entirely** | the field-standard G12C lines are simply not in the atlas |
+| NCI-H2122 | 12 | too shallow to build a control pool from |
+| NCI-H1792, NCI-H2030, NCI-H23 | thousands each | usable |
+
+Of the three usable lines, **NCI-H2030 is KRAS G12C homozygous**; H1792 and H23
+retain a wild-type allele, which would blunt the contrast. So H2030 it is.
+Adagrasib binds the G12C cysteine covalently and does nothing to G12S, so:
+
+> Adagrasib should separate NCI-H2030 from A549. Trametinib, acting on MEK
 > downstream of KRAS, should hit both.
 
+This recommendation changed twice, both times because a count contradicted the
+prior. NCI-H2122 was picked first for genotype similarity, then NCI-H358 as the
+field standard; neither survived being counted in the atlas. The check costs
+minutes and the arm would have produced nothing without it.
+
 Trametinib is not decoration -- it is the confounder control. **TP53 is
-wild-type in A549 and mutated in every G12C lung line in the panel**, so an
-adagrasib-only difference could be a TP53 effect. If adagrasib separates the
-lines and trametinib does not, the separation tracks the KRAS allele rather
-than TP53. State the confounder in the writeup rather than have it found in
-review.
+wild-type in A549 and mutated in every G12C lung line in the panel**, so TP53
+status rides along with KRAS allele and *this design cannot separate them*. An
+adagrasib-only difference is consistent with either. Trametinib narrows it: if
+adagrasib separates the lines and trametinib does not, the separation tracks
+something KRAS-allele-specific rather than a general difference between the
+lines. It does not prove the allele. State that limitation in the writeup
+rather than have it found in review -- there is no line in the atlas that would
+let the project do better, so the honest move is to name the confound.
 
 Dose: **0.5 µM** throughout. Tahoe profiled only 0.05, 0.5 and 5 µM, so any
 other value is off-distribution and breaks the ground-truth comparison.
@@ -743,6 +759,35 @@ statistic and still move a quarter of the hits at the top of the list, which is
 the only part anybody reads. Both signatures are kept and both arms are scored
 against each, so the writeup can state hit stability rather than assume it.
 
+### 0. What has the model already seen?
+
+Both datasets available as ground truth are datasets CellGemma was fine-tuned
+on. That is not a detail to put in limitations; it decides what any accuracy
+number can mean, so the comparison reports it first. Of 2,427 launched drugs:
+
+| Category | Compounds | What a comparison there measures |
+|---|---:|---|
+| A — in Tahoe | 225 (9%) | recall of training data: a floor, not an accuracy |
+| B — in L1000, not Tahoe | 1,410 (58%) | seen on another platform, under other conditions: the nearest measurable thing to generalisation |
+| C — in neither | 792 (33%) | nothing — no ground truth exists for these by construction |
+
+Category B is where the interesting number lives. It asks whether the model
+learned transferable biology or per-dataset artefacts, which is as close to
+generalisation as anything here can get. Category C is the part the screen is
+actually *for*, and it is precisely the part that cannot be validated against a
+measurement — only against the genotype controls, mechanism coherence and
+retrospective clinical history.
+
+**What was checked, and what was not.** CellGemma ships thirteen decoders, one
+per fine-tuning dataset: `dong`, `emeraldbay`, `hepg2`, `jurkat`, `k562`,
+`l1000`, `norman`, `parse`, `rpe1`, `sciplex`, `tahoe`, `tisch`, `vcc`. Taken
+from the weights, not the paper. Compound lists were obtained for `tahoe` and
+`l1000` only. `sciplex` and `emeraldbay` are compound datasets that were not
+reachable from here; the remaining nine are genetic-perturbation or atlas
+datasets. So **category C means "not found in the two sources that could be
+checked"** and is an upper bound on what is genuinely unseen. Saying 33% unseen
+without that sentence would be overclaiming.
+
 ### 1. Agreement — not yet, and it needs two things
 
 Pending the CellGemma screen cache and the TCGA signature. Two numbers are
@@ -841,6 +886,9 @@ Ordered by what would most change the conclusion, not by effort.
    compound name, which undercounts: the same molecule under two names reads as
    uncovered. Matching on InChIKey of the parent would tighten the 51% figure in
    whichever direction is true.
-7. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
+7. **Check the remaining fine-tuning sources.** SciPlex 3 and EmeraldBay
+   compound lists would tighten category C; the nine genetic-perturbation and
+   atlas decoders should be checked rather than assumed compound-free.
+8. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
    the comparison in a G12C line would show whether agreement is a property of
    the model or of one well-profiled line.
