@@ -81,7 +81,7 @@ def main() -> None:
     ap.add_argument("--hits", help="results/hits.csv from 04_score.py")
     ap.add_argument("--n-hits", type=int, default=20)
     ap.add_argument("--n-decoys", type=int, default=20)
-    ap.add_argument("--model", default="claude-opus-4-5")
+    ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--out", default="results/evidence.json")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--arm", choices=["graph", "baseline", "both"], default="both",
