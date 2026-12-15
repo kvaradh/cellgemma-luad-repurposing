@@ -148,6 +148,29 @@ not evidence.
 
 ### How the agent is evaluated
 
+**The evaluation panel is fixed and external, not taken from the hit ranking.**
+An earlier version of `05_evidence.py` labelled the top of `04_score.py`'s
+ranking as positives and the middle as decoys. That is circular on its own
+terms, and this project went on to *measure* that the ranking carries no
+information -- so a high AUROC off that panel would have shown only that the
+agent can reproduce a ranking nobody can defend. The panel is now
+`assets/evidence_panel.csv`: **24 drugs with an approved NSCLC indication**,
+each with the basis recorded, against **two decoy strata of 15**.
+
+Two strata rather than one, because a single pool of random approved drugs
+makes the task trivial: the agent would only have to recognise *is this an
+oncology drug*. So the decoys are **other-cancer** (imatinib, palbociclib,
+abiraterone, venetoclax, olaparib, vemurafenib and so on -- approved oncology
+with no NSCLC indication) and **non-oncology** (metformin, atorvastatin,
+loratadine and so on). AUROC is reported against each separately. Positives
+versus non-oncology is the easy number; **positives versus other-cancer is the
+one that means something**, and if the second collapses while the first looks
+strong, that is the result and it gets reported as such.
+
+The agent is also barred from using trial status as evidence. "Already in trials
+for lung cancer" cannot be both a filter inside the agent and the validation
+signal, and it is being used here as validation.
+
 This is the part that decides whether the agent is a contribution or decoration.
 
 **Decoy discrimination.** The top hits are mixed with matched compounds from the

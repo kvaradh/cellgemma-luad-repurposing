@@ -5,6 +5,16 @@ Two modes.
 
   --smoke    exercise Europe PMC and Open Targets, no LLM. Run this first.
   (default)  retrieve evidence for the top hits PLUS matched decoys, shuffled
+
+!! THE --hits PANEL IS CIRCULAR AND MUST NOT BE USED FOR THE HEADLINE NUMBER !!
+Labelling the top of 04_score.py's ranking as positives assumes that ranking is
+right, and this project MEASURED that it is not: the connectivity statistic
+correlates with the same statistic from a real experiment at r = +0.16 and its
+top 20 recovers 2 of 20 at chance. So "top hits" are not known positives, and a
+high AUROC off this panel would only show the agent reproducing a ranking
+nobody can defend. Use a fixed panel with externally defined labels:
+assets/evidence_panel.csv, 24 drugs with an approved NSCLC indication against
+two decoy strata. The --hits path is kept for the smoke test only.
              and unlabelled, ask the model for a verdict on each, then score
              whether it separated them.
 

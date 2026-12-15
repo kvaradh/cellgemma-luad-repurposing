@@ -1,0 +1,55 @@
+name,label,stratum,basis
+osimertinib,1,luad_approved,approved for EGFR-mutant NSCLC
+erlotinib,1,luad_approved,approved for EGFR-mutant NSCLC
+gefitinib,1,luad_approved,approved for EGFR-mutant NSCLC
+afatinib,1,luad_approved,approved for EGFR-mutant NSCLC
+dacomitinib,1,luad_approved,approved for EGFR-mutant NSCLC
+crizotinib,1,luad_approved,approved for ALK/ROS1-positive NSCLC
+alectinib,1,luad_approved,approved for ALK-positive NSCLC
+brigatinib,1,luad_approved,approved for ALK-positive NSCLC
+ceritinib,1,luad_approved,approved for ALK-positive NSCLC
+lorlatinib,1,luad_approved,approved for ALK-positive NSCLC
+entrectinib,1,luad_approved,approved for ROS1-positive NSCLC
+capmatinib,1,luad_approved,approved for MET exon 14 skipping NSCLC
+tepotinib,1,luad_approved,approved for MET exon 14 skipping NSCLC
+selpercatinib,1,luad_approved,approved for RET fusion-positive NSCLC
+pralsetinib,1,luad_approved,approved for RET fusion-positive NSCLC
+sotorasib,1,luad_approved,approved for KRAS G12C NSCLC
+adagrasib,1,luad_approved,approved for KRAS G12C NSCLC
+dabrafenib,1,luad_approved,approved for BRAF V600E NSCLC
+trametinib,1,luad_approved,approved with dabrafenib for BRAF V600E NSCLC
+pemetrexed,1,luad_approved,approved for non-squamous NSCLC
+docetaxel,1,luad_approved,approved for NSCLC
+gemcitabine,1,luad_approved,approved for NSCLC
+vinorelbine,1,luad_approved,approved for NSCLC
+paclitaxel,1,luad_approved,approved in NSCLC regimens
+imatinib,0,other_cancer,approved for CML and GIST; no NSCLC indication
+ibrutinib,0,other_cancer,approved for CLL and mantle cell lymphoma
+palbociclib,0,other_cancer,approved for HR-positive breast cancer
+abiraterone,0,other_cancer,approved for prostate cancer
+enzalutamide,0,other_cancer,approved for prostate cancer
+venetoclax,0,other_cancer,approved for CLL and AML
+lenalidomide,0,other_cancer,approved for multiple myeloma and MDS
+bortezomib,0,other_cancer,approved for multiple myeloma
+ruxolitinib,0,other_cancer,approved for myelofibrosis
+sunitinib,0,other_cancer,approved for RCC and GIST
+sorafenib,0,other_cancer,approved for HCC RCC and thyroid
+olaparib,0,other_cancer,approved for ovarian breast prostate pancreatic
+vemurafenib,0,other_cancer,approved for BRAF V600E melanoma
+tamoxifen,0,other_cancer,approved for breast cancer
+azacitidine,0,other_cancer,approved for MDS and AML
+metformin,0,non_oncology,type 2 diabetes
+atorvastatin,0,non_oncology,hyperlipidaemia
+lisinopril,0,non_oncology,hypertension
+omeprazole,0,non_oncology,gastro-oesophageal reflux
+loratadine,0,non_oncology,allergic rhinitis
+sertraline,0,non_oncology,depression
+amlodipine,0,non_oncology,hypertension
+levothyroxine,0,non_oncology,hypothyroidism
+montelukast,0,non_oncology,asthma
+furosemide,0,non_oncology,oedema
+warfarin,0,non_oncology,anticoagulation
+propranolol,0,non_oncology,hypertension and arrhythmia
+allopurinol,0,non_oncology,gout
+cetirizine,0,non_oncology,allergic rhinitis
+fluvoxamine,0,non_oncology,obsessive-compulsive disorder
