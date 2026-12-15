@@ -195,41 +195,51 @@ scales almost linearly with batch size, and the QOS ceiling of 8 concurrent GPUs
 is the hard limit.
 
 The original plan -- 15,000 compounds x 10 cells x 3 samples -- is 450,000
-generations, about **14 days**. The budget is ~48 hours. The cut is 24x, so it
-has to be principled rather than a truncation.
+generations, about **14 days**. The budget is ~48 hours. The cut is a smaller
+*library*, not a shallower one: every compound in it is predicted at the same
+depth the benchmark was validated at.
+
+Throughput is measured from completing shards rather than extrapolated from a
+sweep, and the cluster's cards are not uniform -- 14 at 48 GB and 20 at ~95 GB
+-- so the screen picks its batch size from the card it lands on. The effective
+rate is **~12.6 s per generation per GPU**, against 21.9 s from the original
+single-card sweep.
 
 | Arm | Generations | Wall-h on 8 GPUs |
-|---|---|---|
-| Stage 1 coarse screen: approved small molecules x 4 draws, A549 | 13,200 | 10.0 |
-| Stage 2 precision: top 200 x 12 draws | 2,400 | 1.8 |
-| Benchmark: 300 Tier A compounds x 8 draws (full length) | 2,400 | 1.8 |
-| Genotype control: 60 compounds x 2 lines x 8 draws | 960 | 0.7 |
-| **Total** | **18,960** | **14.4** |
+|---|---:|---:|
+| Discovery screen: 2,201 approved small molecules x 30 draws, A549 | 66,030 | 29.0 |
+| Benchmark: 376 Tier A compounds x 30 draws (full length, never truncated) | 11,280 | 5.0 |
+| Genotype control: 60 compounds x 2 lines x 24 draws | 2,880 | 1.3 |
+| **Total** | **80,190** | **35.3** |
 
-**The library is defined, not truncated.** "Approved small molecules" (~3,300
-after dropping biologics, salts and mixtures) is a complete, nameable population
-and it is exactly what repurposing means. "The first 3,300 of 15,000" is not.
+**The library is defined, not truncated.** "Approved small molecules" (3,311
+after dropping biologics, salts and mixtures; 2,201 unique by InChIKey) is a
+complete, nameable population and it is exactly what repurposing means. "The
+first 3,300 of 15,000" is not.
 
-**Two stages, because the two stages need different things to be true.** Stage 1
-only needs its *ranking* good enough that real hits reach the top 200. Stage 2
-needs a stable median and IQR, because those numbers are reported and the hit
-criteria test them. Spending uniform precision across 3,300 compounds to report
-200 wastes it.
+**One depth everywhere, which is the point.** Every compound is predicted at 10
+control cells x 3 samples -- the same depth as the benchmark arm. That is what
+makes the benchmark's error bars apply to the reported hits *directly*, with no
+argument that accuracy holds at lower depth and no compounds lost at a
+selection step. An earlier design screened shallow and re-ran the top few
+hundred deep; measured throughput made that unnecessary, so it was dropped.
 
-**Replication is not optional, but it need not come from `n_samples`.** Four
-control cells at one sample each is four independent draws, and both the cell
-and the sampling variance are in them. One cell at one sample is not
-replication. The quantity to protect at stage 1 is **recall**, not score
-stability: a compound dropped there is never looked at again, so
-under-sampling costs a missed hit rather than a noisy number.
+**Replication comes from both axes.** Ten control cells at three samples each is
+thirty draws carrying both the cell variance and the sampling variance.
+Generation is stochastic at temperature 0.7, so a single draw is not a
+prediction, and the hit criteria test a median and an IQR rather than a point
+estimate.
 
-**Both cuts are measured, not assumed.** `scripts/07_budget_sweep.py` re-scores
-cached full-length runs under every truncation and draw count and reports
-Spearman correlation and top-K recall against the full-precision answer. Run it
-on a pilot before committing the rest of the budget.
+**The draw count is measured, not assumed.** `scripts/07_budget_sweep.py`
+re-scores cached full-length runs under every truncation and draw count and
+reports Spearman correlation and top-K overlap against the full-precision
+answer. Nothing now depends on it -- the screen runs at full depth -- but run it
+on the finished benchmark anyway: how fast the ranking degrades with fewer draws
+is a free robustness result, and it tells anyone reusing this pipeline on a
+smaller allocation what it costs them.
 
 ```
-python scripts/07_budget_sweep.py --run-dir runs/pilot \
+python scripts/07_budget_sweep.py --run-dir runs/benchmark \
     --signature data/signatures/luad_all.csv
 ```
 
@@ -239,22 +249,22 @@ The writeup is built from whatever has finished by Wednesday morning, and the
 screen keeps running afterwards so the repo grows into a complete project. So
 arms are queued smallest-and-most-decisive first, and the big one last:
 
-| Order | Arm | GPU-h | Safe to leave unfinished? |
+| Order | Arm | Wall-h | Safe to leave unfinished? |
 |---|---|---:|---|
-| 1 | benchmark | 1.8 | No -- it licenses every other claim |
-| 2 | genotype control | 0.7 | No -- it is the specificity evidence |
-| 3 | stage 1 coarse screen | 10.0 | **Yes** |
-| 4 | stage 2 precision | 1.8 | No, but it only needs stage 1 to have *ranked* |
+| 1 | benchmark | 5.0 | No -- it licenses every other claim |
+| 2 | genotype control | 1.3 | No -- it is the specificity evidence |
+| 3 | discovery screen | 29.0 | **Yes** |
 
-`bash slurm/queue_arms.sh` submits 1-3 in that order. Critical path to a
-writeable submission is about **4 GPU-hours plus however much of stage 1 you
-let run** -- the reordering does not change the totals, only which results
-exist first.
+Critical path to a writeable submission is about **6 wall-hours plus however
+much of the discovery screen you let run**. The reordering does not change the
+totals, only which results exist first.
 
 **Partial results are valid results.** The library order is randomised with a
 fixed seed and shards are strided (`items[shard::n]`), so any subset of
 completed shards is a uniform sample of the library, not an alphabetical slice.
-A stage 1 that is 60% done is a 60% random sample and can be reported as one.
+A discovery screen that is 60% done is a 60% random sample of the approved
+pharmacopoeia and can be reported as one. This matters more now that the
+discovery arm is the long pole.
 
 **Nothing waits on a run finishing.** Every compound is checkpointed as it
 completes, and `04_score.py` scores whatever has landed. `08_manifest.py
@@ -556,12 +566,72 @@ Recovering the seed itself shows the cache is wired up. Recovering its
 *mechanism class* from independent molecules — ricolinostat, resminostat,
 abexinostat, droxinostat — shows the measured profiles carry real pharmacology.
 
+### Choosing the baseline's configuration without cheating
+
+The classical arm has knobs — how many genes make the signature, which quality
+gates a measured profile must pass, how a compound's several profiles are
+consolidated. Setting them by watching where the known lung-cancer drugs land
+would be fitting to the comparison's own outcome measure, by a slower route.
+
+So `scripts/15_baseline_sweep.py` sweeps 40 configurations and selects on two
+criteria fixed in advance, **neither of which can be gamed by the known drugs
+climbing**: agreement between the hit lists built from the paired and the
+unpaired TCGA signature, and whether the top 100 shares curated mechanisms more
+often than a random draw of the same size. The known-drug list lives in the
+same file but is never read during selection.
+
+**One of the two criteria misbehaved, and that is reported rather than
+quietly dropped.** With the selectivity panel switched on, mechanism coherence
+goes sharply *negative* — around z = −5. That is not a bug, it is the filter
+working: selectivity exists to demote the compound classes that dominate an
+oncology screen, and those classes — HDAC inhibitors, proteasome inhibitors,
+topoisomerase poisons — are exactly the mechanistically coherent ones. A
+criterion that rewards coherence therefore punishes the filter. The
+configuration was chosen on stability alone, and that decision was made from
+this mechanism, not from where any drug ranked.
+
+What actually moved the ranking:
+
+| Knob | Effect on hit-list stability |
+|---|---|
+| signature gene count | **large** — mean Jaccard 0.53 at k=50 vs 0.75 at k=500 (no panel) |
+| the selectivity panel | **large** — stability falls from 0.49–0.80 to 0.44–0.63 |
+| `qc_pass` filter | small (0.66 vs 0.68) |
+| minimum TAS | small (0.65 vs 0.68) |
+| median vs consensus consolidation | negligible (0.668 vs 0.666) |
+
+Two of these are worth carrying into the writeup. A short signature is unstable,
+so k=500 rather than the conventional 150. And **selectivity costs stability**:
+the filter the repo argues is the method also makes the hit list more sensitive
+to which patients built the signature, because it is a difference of two noisy
+scores rather than one.
+
+Chosen configuration: **k = 500, no `qc_pass` requirement, minimum TAS 0.2,
+consensus consolidation**, five-cohort selectivity panel (BRCA, KIRC, LIHC,
+PRAD, THCA, each paired primary-only from the same Xena source as the LUAD
+signature). The CellGemma arm inherits every one of these identically. The one
+choice that cannot be shared is dose, and it is stated wherever results appear.
+
 ### The baseline's own hit list, and an honest negative
 
 Scored against the paired TCGA-LUAD signature (58 patients, each contributing
 their own adjacent normal), over the 3,078 compounds with a QC-passing A549
 profile, **classical reversal does not recover the drugs that treat this
 disease**:
+
+At the configuration above — selectivity filter on, panel of five, every knob
+chosen by the criteria rather than by outcome — the known drugs sit at a
+**median 38th percentile of 2,564 compounds**. Chance is the 50th. Vinorelbine
+at 66 is the one real hit; afatinib is at 1,702, gemcitabine 1,268, pemetrexed
+963, etoposide 970, docetaxel 424. Erlotinib, gefitinib, osimertinib,
+crizotinib, carboplatin and cisplatin drop out entirely at this TAS threshold.
+
+So the fair, filtered, best-configured classical baseline is **very slightly
+better than random at finding the drugs that treat this disease**. That is the
+bar, and it was not lowered to make a point: the unfiltered run below, scored
+before the panel existed, is reported too so the two can be compared.
+
+Unfiltered, against the paired signature, over 3,078 QC-passing compounds:
 
 | Compound | Rank of 3,078 |
 |---|---:|
@@ -688,11 +758,10 @@ Ordered by what would most change the conclusion, not by effort.
    comparison is matched on cell line and signature but not on dose. A fuller
    version would score CellGemma at 5 µM as well and report whether the
    agreement moves, which separates a dose artefact from a model failure.
-4. **Give the baseline a selectivity panel.** It is currently scored without
-   one, which the repo argues elsewhere is the method and not a refinement. The
-   panel needs tumour-vs-normal signatures for other cancers from the same Xena
-   route; until it exists, the baseline's hit list is the unfiltered one and
-   should be labelled as such.
+4. **Find a selection criterion that survives the selectivity filter.**
+   Mechanism coherence inverts once the panel is on, for a good reason, which
+   leaves hit-list stability as the only usable criterion here. A second
+   independent one would make the configuration choice less fragile.
 5. **Compare against a stronger baseline than one profile.** The honest
    classical method consolidates replicates and weights by transcriptional
    activity rather than trusting a single exemplar — the 0.09 figure above is
