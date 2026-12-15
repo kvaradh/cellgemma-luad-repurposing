@@ -14,7 +14,21 @@ measuring whether the oracle actually carries the information the method needs.
 > model snapshot. `python scripts/dump_prompt.py --hash` prints a digest; two
 > checkouts showing the same digest have not diverged.
 
-![What a repurposing candidate looks like](docs/reversal_concept.svg)
+## The approach
+
+![How the screen works end to end](docs/pipeline_overview.svg)
+
+Six stages, two of them on GPU. Everything downstream of the cached
+predictions is deterministic arithmetic and re-runs on a laptop. The band
+underneath is the part that decides whether any of it means anything: two
+baselines the method has to beat -- classical L1000 reversal over measured
+profiles, and a single-pass retrieval control for the agent -- and two
+controls that say whether the predictions are real.
+
+`python scripts/make_concept_figures.py` regenerates this figure. The counts
+on it are the ones the pipeline computed; none of them are typed in by hand
+anywhere except in that script's copy, which `scripts/08_manifest.py`
+cross-checks against the cache.
 
 ## The gap
 
@@ -22,6 +36,8 @@ Signature reversal is twenty years old: find a drug whose transcriptional effect
 is the mirror image of a disease's, and it may push sick cells back toward
 healthy. It has always been capped by the **size of the measured perturbation
 catalogue** — you can only score drug–cell combinations somebody physically ran.
+
+![What a repurposing candidate looks like](docs/reversal_concept.svg)
 
 CellGemma (released 1 Dec 2026) takes a **SMILES string**, so in principle it
 scores any compound with a structure. That removes the cap. Whether it actually

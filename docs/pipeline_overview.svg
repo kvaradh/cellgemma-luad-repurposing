@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="732" viewBox="0 0 1020 732" font-family="system-ui,-apple-system,Segoe UI,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1020" height="732" fill="#ffffff"/>
+<text x="24" y="36" font-size="18" font-weight="600" fill="#191919">Predicting a drug screen instead of running one</text>
+<text x="24" y="59" font-size="13" fill="#666666">Every approved small molecule is asked of CellGemma in silico, scored for reversing the lung adenocarcinoma signature,</text>
+<text x="24" y="78" font-size="13" fill="#666666">then argued for against the literature.</text>
+<defs><marker id="pa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#c9c9c9"/></marker></defs>
+<rect x="24" y="104" width="11" height="11" rx="2.5" fill="#257de0"/>
+<text x="41" y="114" font-size="12.5" fill="#666666">Deterministic arithmetic</text>
+<rect x="224" y="104" width="11" height="11" rx="2.5" fill="#f47230"/>
+<text x="241" y="114" font-size="12.5" fill="#666666">Learned model</text>
+<rect x="34" y="164" width="142" height="112" rx="7" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<rect x="34" y="164" width="142" height="4" rx="2" fill="#257de0"/>
+<text x="105.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Build prompt</text>
+<text x="105.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">2,201 approved ChEMBL</text>
+<text x="105.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">small molecules x</text>
+<text x="105.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">A549 vehicle controls</text>
+<text x="105.0" y="254" font-size="10.5" text-anchor="middle" fill="#666666">from Tahoe-100M, 0.5</text>
+<text x="105.0" y="268" font-size="10.5" text-anchor="middle" fill="#666666">uM</text>
+<text x="43" y="267" font-size="10" font-weight="600" fill="#257de0">1</text>
+<line x1="178" y1="220.0" x2="192" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
+<rect x="196" y="164" width="142" height="112" rx="7" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="196" y="164" width="142" height="4" rx="2" fill="#f47230"/>
+<text x="267.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">CellGemma e4b</text>
+<text x="267.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">predicts the ranked</text>
+<text x="267.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">+/- gene response; 4</text>
+<text x="267.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">stochastic draws per</text>
+<text x="267.0" y="254" font-size="10.5" text-anchor="middle" fill="#666666">compound</text>
+<text x="205" y="267" font-size="10" font-weight="600" fill="#f47230">2</text>
+<line x1="340" y1="220.0" x2="354" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
+<rect x="358" y="164" width="142" height="112" rx="7" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<rect x="358" y="164" width="142" height="4" rx="2" fill="#257de0"/>
+<text x="429.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Connectivity</text>
+<text x="429.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">re-sign the ranking,</text>
+<text x="429.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">weighted KS against</text>
+<text x="429.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">the TCGA-LUAD tumour</text>
+<text x="429.0" y="254" font-size="10.5" text-anchor="middle" fill="#666666">signature</text>
+<text x="367" y="267" font-size="10" font-weight="600" fill="#257de0">3</text>
+<line x1="502" y1="220.0" x2="516" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
+<rect x="520" y="164" width="142" height="112" rx="7" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<rect x="520" y="164" width="142" height="4" rx="2" fill="#257de0"/>
+<text x="591.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Filters</text>
+<text x="591.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">reachable dose vs</text>
+<text x="591.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">human Cmax; selective</text>
+<text x="591.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">vs generic</text>
+<text x="591.0" y="254" font-size="10.5" text-anchor="middle" fill="#666666">cytotoxicity</text>
+<text x="529" y="267" font-size="10" font-weight="600" fill="#257de0">4</text>
+<line x1="664" y1="220.0" x2="678" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
+<rect x="682" y="164" width="142" height="112" rx="7" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="682" y="164" width="142" height="4" rx="2" fill="#f47230"/>
+<text x="753.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Evidence agent</text>
+<text x="753.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">LangGraph retrieval</text>
+<text x="753.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">loop over Europe PMC;</text>
+<text x="753.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">every citation</text>
+<text x="753.0" y="254" font-size="10.5" text-anchor="middle" fill="#666666">re-fetched and</text>
+<text x="753.0" y="268" font-size="10.5" text-anchor="middle" fill="#666666">checked</text>
+<text x="691" y="267" font-size="10" font-weight="600" fill="#f47230">5</text>
+<line x1="826" y1="220.0" x2="840" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
+<rect x="844" y="164" width="142" height="112" rx="7" fill="#f4f8fd" stroke="#257de0" stroke-width="2"/>
+<rect x="844" y="164" width="142" height="4" rx="2" fill="#257de0"/>
+<text x="915.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Candidates</text>
+<text x="915.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">ranked hits with a</text>
+<text x="915.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">cited rationale and</text>
+<text x="915.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">stated confounders</text>
+<text x="853" y="267" font-size="10" font-weight="600" fill="#257de0">6</text>
+<text x="34" y="310" font-size="12.5" fill="#666666">Stages 1 and 2 run on GPU (~13 wall-hours on 8 L40S at 21.9 s per generation). Stages 3 to 5 are CPU-only and</text>
+<text x="34" y="328" font-size="12.5" fill="#666666">can be re-run freely, because the disease signature enters at scoring time and never at prompting time: one</text>
+<text x="34" y="346" font-size="12.5" fill="#666666">overnight cache can be re-scored against any signature.</text>
+<line x1="34" y1="360" x2="986" y2="360" stroke="#e6e6e6" stroke-width="1.5"/>
+<text x="34" y="386" font-size="14" font-weight="600" fill="#191919">What licenses the claim: two baselines to beat, two controls</text>
+<rect x="34" y="404" width="480" height="118" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
+<rect x="34" y="404" width="4" height="118" rx="2" fill="#257de0"/>
+<text x="52" y="426" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">BASELINE</text>
+<text x="52" y="446" font-size="13" font-weight="600" fill="#191919">Classical L1000 reversal</text>
+<text x="52" y="466" font-size="11.5" fill="#666666">The same screen run by looking up measured A549 profiles instead of</text>
+<text x="52" y="483" font-size="11.5" fill="#666666">predicting them. It can score only 19% of launched drugs at CMap's own</text>
+<text x="52" y="500" font-size="11.5" fill="#666666">QC, and against the paired TCGA signature it ranks bortezomib 237th of</text>
+<text x="52" y="517" font-size="11.5" fill="#666666">3,078 and erlotinib not at all. Coverage is the argument for predicting.</text>
+<rect x="536" y="404" width="480" height="118" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
+<rect x="536" y="404" width="4" height="118" rx="2" fill="#f47230"/>
+<text x="554" y="426" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#f47230">BASELINE</text>
+<text x="554" y="446" font-size="13" font-weight="600" fill="#191919">Single-pass retrieval</text>
+<text x="554" y="466" font-size="11.5" fill="#666666">The graph against one non-iterative LLM pass over the same retrieved</text>
+<text x="554" y="483" font-size="11.5" fill="#666666">papers, measured as decoy-discrimination AUROC and citation</text>
+<text x="554" y="500" font-size="11.5" fill="#666666">hallucination rate. A negative result here is still a result.</text>
+<rect x="34" y="540" width="480" height="118" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
+<rect x="34" y="540" width="4" height="118" rx="2" fill="#257de0"/>
+<text x="52" y="562" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">CONTROL</text>
+<text x="52" y="582" font-size="13" font-weight="600" fill="#191919">Does the model predict at all?</text>
+<text x="52" y="602" font-size="11.5" fill="#666666">Predictions scored against the measured Tahoe-100M A549 response, split</text>
+<text x="52" y="619" font-size="11.5" fill="#666666">by drugs seen and unseen in LINCS L1000 (1,171 seen / 224 near / 806</text>
+<text x="52" y="636" font-size="11.5" fill="#666666">unseen). That split has not been published.</text>
+<rect x="536" y="540" width="480" height="118" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
+<rect x="536" y="540" width="4" height="118" rx="2" fill="#257de0"/>
+<text x="554" y="562" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">CONTROL</text>
+<text x="554" y="582" font-size="13" font-weight="600" fill="#191919">Is the effect the allele?</text>
+<text x="554" y="602" font-size="11.5" fill="#666666">Adagrasib binds the G12C cysteine covalently, so it should separate</text>
+<text x="554" y="619" font-size="11.5" fill="#666666">NCI-H358 (G12C) from A549 (G12S). Trametinib acts downstream at MEK and</text>
+<text x="554" y="636" font-size="11.5" fill="#666666">should hit both, which also controls the TP53 difference.</text>
+<text x="34" y="694" font-size="11.5" fill="#666666">Counts are computed by the repository, not quoted: scripts/08_manifest.py regenerates RESULTS.md from the</text>
+<text x="34" y="711" font-size="11.5" fill="#666666">cache, so every commit states what has actually been run.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmZDJmYWUwZi02OGI4LTRiYzktYjZkMC02ODM5MmVhNWMyNjYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAKYyOycxjNO+xIWwxMFpCYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2OWU3M2JkYy00ZTg0LTRmNWYtODNhMC1hYjYyY2M3MmJhYjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo728mPIGUuBAkPEjEKDHYdQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggghH1CGJtYZCAll6KvjOHeibZ00s6NtDHVickuONbxXCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAhK2vRSzShs/pnGYlH1IDkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFSZILSUcKJVaqdilb8Iee0grUmaTidLuP9QAiBoQrQ3ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSj7Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmZkMmZhZTBmLTY4YjgtNGJjOS1iNmQwLTY4MzkyZWE1YzI2Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjlmMDg4ZGVlLWMxNTgtNGU4MS05NjhkLTVkNWI1Y2U3NDQ3ZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCCEfUIYm1hkICWXoq+M4d6JtnTSzo20MdWJyS441vFcKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggcuCpVpDRIC2MsA+bjVFkhijIHHQ5qKcDwANGwN54tauiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggNMEiHay/gFpzh3OhB/lVlhfySEnFGNYTGNpAVnbfn3N0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKKGjT/8D4R5l4Tm+sM3XLpRiAJOSEk91i1jGsGoyIx8G7PMQdGuI6LFSfyddhvLkjz/JAxzM/NhXInhHM7ZpUc=</c2pa:manifest></metadata></svg>

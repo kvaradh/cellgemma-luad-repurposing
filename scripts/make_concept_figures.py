@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Render the two explainer figures into docs/.
+"""Render the explainer figures into docs/.
 
   docs/reversal_concept.svg   what a successful reversal looks like
   docs/agent_architecture.svg the LangGraph evidence agent
+  docs/pipeline_overview.svg   the whole approach on one line
 
 Both are written as plain SVG so the repo needs no plotting dependency and the
 figures render inline on GitHub.
@@ -163,7 +164,155 @@ def agent_architecture() -> None:
     print("wrote docs/agent_architecture.svg")
 
 
+def _wrap(text: str, max_chars: int) -> list[str]:
+    """Greedy wrap. max_chars is calibrated against the box width, not guessed
+    per string, so editing the copy below cannot silently overflow the box."""
+    lines, cur = [], ""
+    for word in text.split():
+        trial = word if not cur else cur + " " + word
+        if len(trial) <= max_chars:
+            cur = trial
+        else:
+            if cur:
+                lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def pipeline_overview() -> None:
+    """The one figure the writeup leads with: the whole approach on one line,
+    with the validation arms that license each claim underneath."""
+    W = 1020
+    X0, BW, GAP, BY, BH = 34, 142, 20, 164, 112
+
+    # (title, body, is_learned_model, is_terminal)
+    STAGES = [
+        ("Build prompt",
+         "2,201 approved ChEMBL small molecules x A549 vehicle controls "
+         "from Tahoe-100M, 0.5 uM", False, False),
+        ("CellGemma e4b",
+         "predicts the ranked +/- gene response; 4 stochastic draws per "
+         "compound", True, False),
+        ("Connectivity",
+         "re-sign the ranking, weighted KS against the TCGA-LUAD tumour "
+         "signature", False, False),
+        ("Filters",
+         "reachable dose vs human Cmax; selective vs generic cytotoxicity",
+         False, False),
+        ("Evidence agent",
+         "LangGraph retrieval loop over Europe PMC; every citation "
+         "re-fetched and checked", True, False),
+        ("Candidates",
+         "ranked hits with a cited rationale and stated confounders",
+         False, True),
+    ]
+
+    # (kind, title, body, accent). Two baselines the method has to beat and
+    # two controls that say whether the prediction means anything.
+    CARDS = [
+        ("Baseline", "Classical L1000 reversal",
+         "The same screen run by looking up measured A549 profiles instead of "
+         "predicting them. It can score only 19% of launched drugs at CMap's own "
+         "QC, and against the paired TCGA signature it ranks bortezomib 237th of "
+         "3,078 and erlotinib not at all. Coverage is the argument for predicting.",
+         S1),
+        ("Baseline", "Single-pass retrieval",
+         "The graph against one non-iterative LLM pass over the same retrieved "
+         "papers, measured as decoy-discrimination AUROC and citation "
+         "hallucination rate. A negative result here is still a result.", S2),
+        ("Control", "Does the model predict at all?",
+         "Predictions scored against the measured Tahoe-100M A549 response, split "
+         "by drugs seen and unseen in LINCS L1000 (1,171 seen / 224 near / 806 "
+         "unseen). That split has not been published.", S1),
+        ("Control", "Is the effect the allele?",
+         "Adagrasib binds the G12C cysteine covalently, so it should separate "
+         "NCI-H358 (G12C) from A549 (G12S). Trametinib acts downstream at MEK and "
+         "should hit both, which also controls the TP53 difference.", S1),
+    ]
+
+    CW, CGAP, CX0 = 480, 22, 34
+    CY, CH, CROW = 404, 118, 18
+    H = CY + 2 * CH + CROW + 74
+
+    p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+         f'viewBox="0 0 {W} {H}" font-family="{FONT}">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         f'<text x="24" y="36" font-size="18" font-weight="600" fill="{INK}">'
+         'Predicting a drug screen instead of running one</text>',
+         *[f'<text x="24" y="{59 + k * 19}" font-size="13" fill="{MUTED}">{ln}</text>'
+           for k, ln in enumerate(_wrap(
+               'Every approved small molecule is asked of CellGemma in silico, '
+               'scored for reversing the lung adenocarcinoma signature, then '
+               'argued for against the literature.', 118))],
+         f'<defs><marker id="pa" markerWidth="8" markerHeight="6" refX="7" refY="3" '
+         f'orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="{LINE}"/></marker></defs>']
+
+    for i, (lab, col) in enumerate([("Deterministic arithmetic", S1),
+                                    ("Learned model", S2)]):
+        lx = 24 + i * 200
+        p += [f'<rect x="{lx}" y="104" width="11" height="11" rx="2.5" fill="{col}"/>',
+              f'<text x="{lx + 17}" y="114" font-size="12.5" fill="{MUTED}">{lab}</text>']
+
+    for i, (title, body, learned, terminal) in enumerate(STAGES):
+        x = X0 + i * (BW + GAP)
+        col = S2 if learned else S1
+        fill = "#f4f8fd" if terminal else "#ffffff"
+        p += [f'<rect x="{x}" y="{BY}" width="{BW}" height="{BH}" rx="7" '
+              f'fill="{fill}" stroke="{col}" stroke-width="2"/>',
+              f'<rect x="{x}" y="{BY}" width="{BW}" height="4" rx="2" fill="{col}"/>',
+              f'<text x="{x + BW / 2}" y="{BY + 28}" font-size="12.5" font-weight="600" '
+              f'text-anchor="middle" fill="{INK}">{title}</text>']
+        for j, line in enumerate(_wrap(body, 21)):
+            p.append(f'<text x="{x + BW / 2}" y="{BY + 48 + j * 14}" font-size="10.5" '
+                     f'text-anchor="middle" fill="{MUTED}">{line}</text>')
+        p.append(f'<text x="{x + 9}" y="{BY + BH - 9}" font-size="10" '
+                 f'font-weight="600" fill="{col}">{i + 1}</text>')
+        if i < len(STAGES) - 1:
+            p.append(f'<line x1="{x + BW + 2}" y1="{BY + BH / 2}" '
+                     f'x2="{x + BW + GAP - 4}" y2="{BY + BH / 2}" stroke="{LINE}" '
+                     f'stroke-width="2" marker-end="url(#pa)"/>')
+
+    dy = BY + BH + 34
+    note = ('Stages 1 and 2 run on GPU (~13 wall-hours on 8 L40S at 21.9 s per '
+            'generation). Stages 3 to 5 are CPU-only and can be re-run freely, '
+            'because the disease signature enters at scoring time and never at '
+            'prompting time: one overnight cache can be re-scored against any '
+            'signature.')
+    p += [*[f'<text x="{X0}" y="{dy + k * 18}" font-size="12.5" fill="{MUTED}">'
+            f'{ln}</text>' for k, ln in enumerate(_wrap(note, 112))],
+          f'<line x1="{X0}" y1="{CY - 44}" x2="{W - 34}" y2="{CY - 44}" '
+          f'stroke="{GRID}" stroke-width="1.5"/>',
+          f'<text x="{X0}" y="{CY - 18}" font-size="14" font-weight="600" fill="{INK}">'
+          'What licenses the claim: two baselines to beat, two controls</text>']
+
+    for i, (kind, title, body, col) in enumerate(CARDS):
+        x = CX0 + (i % 2) * (CW + CGAP)
+        y = CY + (i // 2) * (CH + CROW)
+        p += [f'<rect x="{x}" y="{y}" width="{CW}" height="{CH}" rx="7" '
+              f'fill="#ffffff" stroke="{GRID}" stroke-width="1.5"/>',
+              f'<rect x="{x}" y="{y}" width="4" height="{CH}" rx="2" fill="{col}"/>',
+              f'<text x="{x + 18}" y="{y + 22}" font-size="9.5" font-weight="700" '
+              f'letter-spacing="0.8" fill="{col}">{kind.upper()}</text>',
+              f'<text x="{x + 18}" y="{y + 42}" font-size="13" font-weight="600" '
+              f'fill="{INK}">{title}</text>']
+        for j, line in enumerate(_wrap(body, 72)):
+            p.append(f'<text x="{x + 18}" y="{y + 62 + j * 17}" font-size="11.5" '
+                     f'fill="{MUTED}">{line}</text>')
+
+    foot = ("Counts are computed by the repository, not quoted: "
+            "scripts/08_manifest.py regenerates RESULTS.md from the cache, so "
+            "every commit states what has actually been run.")
+    flines = _wrap(foot, 108)
+    p += [*[f'<text x="{X0}" y="{H - 38 + k * 17}" font-size="11.5" '
+            f'fill="{MUTED}">{ln}</text>' for k, ln in enumerate(flines)], '</svg>']
+    (DOCS / "pipeline_overview.svg").write_text("\n".join(p))
+    print("wrote docs/pipeline_overview.svg")
+
+
 if __name__ == "__main__":
     DOCS.mkdir(exist_ok=True)
     reversal_concept()
     agent_architecture()
+    pipeline_overview()
