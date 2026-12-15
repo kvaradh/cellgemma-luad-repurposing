@@ -217,12 +217,15 @@ after dropping biologics, salts and mixtures; 2,201 unique by InChIKey) is a
 complete, nameable population and it is exactly what repurposing means. "The
 first 3,300 of 15,000" is not.
 
-**One depth everywhere, which is the point.** Every compound is predicted at 10
-control cells x 3 samples -- the same depth as the benchmark arm. That is what
-makes the benchmark's error bars apply to the reported hits *directly*, with no
-argument that accuracy holds at lower depth and no compounds lost at a
-selection step. An earlier design screened shallow and re-ran the top few
-hundred deep; measured throughput made that unnecessary, so it was dropped.
+**One depth everywhere, because it is cheap and simpler to explain.** Every
+compound is predicted at 10 control cells x 3 samples, the same depth as the
+benchmark arm, so the benchmark's error bars apply to the reported hits
+directly and there is no argument to have about depth transfer. Note that this
+is a *convenience*, not a necessity: the draw-sensitivity result below shows a
+4-draw pass would recover 98% of the top 100 anyway. Matched depth costs 29
+wall-hours, which fits, and it removes a paragraph of explanation from the
+writeup. That is the whole justification, and it is weaker than the one this
+README used to give.
 
 **Replication comes from both axes.** Ten control cells at three samples each is
 thirty draws carrying both the cell variance and the sampling variance.
@@ -624,19 +627,19 @@ numbers are `C?`.
 
 ![CellGemma against measured Tahoe responses in A549](docs/benchmark_results.svg)
 
-96 of the benchmark arm's compounds scored against Tahoe's own measured fold
-changes in A549. **375 of the 376 benchmark compounds have measured data
-available**, so this is an early slice of a nearly complete arm rather than a
-convenience sample.
+**189** of the benchmark arm's compounds scored against Tahoe's own measured
+fold changes in A549. **375 of the 376 benchmark compounds have measured data
+available**, so this is a partial but representative slice of a nearly complete
+arm. The numbers are stable: at 96 compounds they were 0.873 / 0.890 / 0.510 /
+0.912, so doubling the sample moved nothing by more than 0.023.
 
 | Metric | Measured | Baseline |
 |---|---:|---|
-| Direction agreement | **0.873** | 0.601 always guessing the dominant direction; 0.519 a coin flip |
-| AUROC, up vs down | **0.890** | 0.500 |
-| Spearman, gene ranking | **0.510** | 0.000 |
-| Top-100 gene agreement | **0.912** | - |
-| Compounds beating their own shuffled baseline | **96%** | - |
-| Compounds beating the majority-direction baseline | **89%** | - |
+| Direction agreement | **0.890** | 0.601 always guessing the dominant direction; 0.519 a coin flip |
+| AUROC, up vs down | **0.894** | 0.500 |
+| Spearman, gene ranking | **0.533** | 0.000 |
+| Top-100 gene agreement | **0.915** | - |
+| Compounds beating the majority-direction baseline | **88%**, median margin **+0.246** | - |
 
 **Quote the margin, not the headline.** 0.873 direction agreement is not a
 meaningful number on its own, because a fold-change direction is not a coin
@@ -657,20 +660,60 @@ generalisation. The transfer question is class B and is a separate number.
 only predicts compounds that do something dramatic, which would be useless on a
 screening library made mostly of weak perturbagens. By potency quartile --
 potency measured as genes actually moved -- direction agreement runs **0.846,
-0.848, 0.927, 0.864** from weakest to strongest. The correlation between a
-compound's score and how many genes it moved is **+0.16** for direction
-agreement and **+0.29** for gene-level correlation: weak, not absent. Accuracy
+0.848, 0.927, 0.864** from weakest to strongest (measured on the 96-compound
+slice; not yet recomputed at 189). The correlation between a compound's score
+and how many genes it moved is **+0.16** for direction agreement and **+0.29**
+for gene-level correlation: weak, not absent. Accuracy
 is mildly potency-dependent and does not collapse on the quiet compounds.
 
 **The tail is longer than the median suggests, and the median is not the
-result.** The model fails to beat the majority-direction baseline on **11 of 96
-compounds**, worst case **-0.546**. That is more than one compound in ten at or
+result.** The model fails to beat the majority-direction baseline on **12% of
+compounds** -- 11 of 96 in the first slice, worst case **-0.546**, and 88%
+beating it at 189. That is more than one compound in ten at or
 below zero, and no median is an effect size under those conditions. The figure
 shows one dot per compound for exactly this reason -- a summary statistic lets a
 reader skim past a tail that a dot strip does not.
 
 Both numbers are reported because both are the kind of thing that gets found in
 review if it is not stated first.
+
+### How many draws a generative perturbation model actually needs
+
+![One draw is nearly enough, if you only need the ranking](docs/draw_sensitivity.svg)
+
+This is a result in its own right rather than a methods note, and it is the kind
+of thing every user of a generative perturbation model needs and almost nobody
+publishes. It also falls straight out of the benchmark design at **zero GPU
+cost**: every benchmark compound already has 30 draws, so subsampling them
+answers the question (`scripts/13_draw_sensitivity.py`, 20 resamples per point,
+186 compounds).
+
+| Draws | Mean score | Spread | Bias vs 30 | Top-20 recall | Top-100 recall |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.815 | 0.045 | -0.010 | 0.80 | 0.97 |
+| 2 | 0.817 | 0.032 | -0.008 | 0.85 | 0.96 |
+| 4 | 0.822 | 0.023 | -0.003 | 0.90 | 0.98 |
+| 8 | 0.823 | 0.014 | -0.002 | 0.90 | 0.99 |
+| 15 | 0.825 | 0.009 | -0.000 | 0.95 | 0.99 |
+| 30 | 0.825 | - | +0.000 | 1.00 | 1.00 |
+
+**A single draw lands within 0.010 of the 30-draw score.** Four draws give 90%
+top-20 and 98% top-100 recall. Sampling reduces the spread as expected -- 0.045
+down to 0.009 -- but it barely moves the central estimate, because the
+draw-to-draw variance is in *which genes get named*, not in whether the
+aggregate direction is right.
+
+**This contradicts the premise of an argument made earlier in this project.**
+The case for matched depth over a shallow-then-deep screen rested on a shallow
+selection pass losing true hits. For ranking purposes that is roughly false: a
+4-draw pass recovers 98% of the top 100. The run is deliberately **not** being
+rebuilt -- 29 wall-hours fits the deadline -- but the justification in this
+README has been corrected from *matched depth is necessary* to **matched depth
+is cheap here and simpler to explain**, which is what it actually is.
+
+> **Read the recall figures as coarse.** Top-20 recall over 186 compounds moves
+> 5 percentage points per compound missed, so 0.80 and 0.90 are one or two
+> compounds apart, not meaningfully different. A rerun at 376 is queued.
 
 ### The measurement ceiling, and what it does to the generalisation claim
 

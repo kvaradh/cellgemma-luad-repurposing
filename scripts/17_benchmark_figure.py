@@ -40,7 +40,7 @@ def main() -> None:
     ap.add_argument("--auroc", type=float, required=True)
     ap.add_argument("--spearman", type=float, required=True)
     ap.add_argument("--top100", type=float, required=True)
-    ap.add_argument("--beat-shuffled", type=float, required=True)
+    ap.add_argument("--beat-shuffled", type=float, default=None)
     ap.add_argument("--beat-majority", type=float, required=True)
     ap.add_argument("--fail-count", type=int,
                     help="compounds NOT beating the majority baseline")
@@ -49,6 +49,8 @@ def main() -> None:
                     help="direction agreement by potency quartile, comma separated")
     ap.add_argument("--potency-r-direction", type=float)
     ap.add_argument("--potency-r-gene", type=float)
+    ap.add_argument("--potency-n", type=int,
+                    help="compounds behind the potency panel, if not --n")
     ap.add_argument("--ceiling", type=float,
                     help="Tahoe-vs-L1000 agreement on the same compound, once known")
     ap.add_argument("--as-of", default="")
@@ -144,8 +146,9 @@ def main() -> None:
         p += [f'<text x="{LEFT}" y="{ty + 14}" font-size="14" font-weight="600" '
               f'fill="{INK}">It is not just strong perturbagens</text>',
               f'<text x="{LEFT}" y="{ty + 35}" font-size="12.5" fill="{MUTED}">'
-              f'Direction agreement by potency quartile, measured as genes '
-              f'actually moved. The screening library is mostly weak perturbagens.</text>']
+              f'Direction agreement by potency quartile over '
+              f'{a.potency_n or a.n} compounds. The library is mostly weak '
+              f'perturbagens.</text>']
         qw, qgap = 150, 14
         lo = min(q) - 0.06
         for k, v in enumerate(q):
@@ -170,10 +173,11 @@ def main() -> None:
 
     fy = ty + 10
     lines = [
-        f"Per compound: {a.beat_shuffled:.0%} beat their own shuffled baseline, "
-        f"and {a.beat_majority:.0%} beat the majority-direction baseline.",
-        f"The margin over majority-direction is +{a.direction - a.direction_majority:.3f}. "
-        f"That is the number to quote, not 0.873 on its own.",
+        f"Per compound: {a.beat_majority:.0%} beat the majority-direction "
+        f"baseline.",
+        f"The median margin over majority-direction is "
+        f"+{a.direction - a.direction_majority:.3f}. That is the number to "
+        f"quote, not {a.direction:.3f} on its own.",
     ]
     if a.n_available:
         lines.append(f"{a.n_available} of 376 benchmark compounds have measured "
