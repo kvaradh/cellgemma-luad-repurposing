@@ -22,6 +22,20 @@ you do:
    "Trametinib (DMSO_TF solvate)", so a substring test for DMSO_TF pulls
    MEK-inhibited cells into the control pool and nothing complains.
 
+4. Tahoe ships an `obs_metadata` config (cell_name, drug, gene_count, phase,
+   pass_filter, no expression vectors). Pass --obs-metadata to choose the
+   cells from it FIRST and then fetch only those: it is a fraction of the
+   bandwidth, it gives cell_name directly so no Cellosaurus mapping is needed,
+   and it exposes pass_filter and cell-cycle phase, so cells can be chosen on
+   quality instead of first-come order. It also fixes the depth bias: rather
+   than take the deepest cells, the selection spans the gene_count
+   distribution above the 1000-gene floor and balances across phase.
+
+   The join is by ROW INDEX, which is an assumption about the two configs
+   being row-aligned. It is checked on every fetched cell, not trusted: if
+   cell_name or drug disagrees with the metadata row, the run aborts. Do not
+   replace that check with a warning.
+
 Run on a login node: network and CPU, no GPU.
 """
 from __future__ import annotations
@@ -60,6 +74,83 @@ def load_token_map(path: Path) -> dict[int, str]:
     return {int(k): str(v) for k, v in raw.items()}            # id -> symbol
 
 
+def select_from_obs(
+    rows: "pd.DataFrame", cell_line: str, vehicle: str, n: int,
+    min_genes: int = 1000, seed: int = 0,
+) -> tuple[list[int], list[str]]:
+    """Choose control-cell row indices from obs_metadata.
+
+    Returns (row indices, notes). Three deliberate choices:
+
+    * ``pass_filter`` and ``gene_count >= min_genes`` are hard gates. The
+      prompt needs 1000 detected genes, so a cell below that is not a
+      borderline case, it is unusable.
+    * Within the eligible set the cells are taken ACROSS the gene_count
+      distribution, not from its top. Taking the deepest cells is what biases
+      baseline states toward high-depth cells -- the limitation this repo
+      already has to declare. Spanning the distribution narrows it.
+    * The selection is balanced across cell-cycle ``phase``. Phase dominates
+      transcriptional variance, so a pool that is accidentally all cycling
+      cells makes every prediction a prediction about cycling cells.
+    """
+    import pandas as pd  # local: this path is optional
+
+    notes: list[str] = []
+    need = {"cell_name", "drug", "gene_count", "pass_filter"}
+    missing = need - set(rows.columns)
+    if missing:
+        sys.exit(f"--obs-metadata is missing columns: {sorted(missing)}")
+
+    key = cell_line.replace("-", "").upper()
+    sel = rows[rows["cell_name"].astype(str).str.replace("-", "").str.upper() == key]
+    if sel.empty:
+        sys.exit(f"no rows for {cell_line}; cell_name values look like "
+                 f"{rows['cell_name'].dropna().unique()[:5]}")
+    # EXACT match, for the same reason as the streaming path.
+    sel = sel[sel["drug"].astype(str).str.strip() == vehicle]
+    if sel.empty:
+        sys.exit(f"no {vehicle!r} rows for {cell_line}")
+    total = len(sel)
+
+    failed = int((~sel["pass_filter"].astype(bool)).sum())
+    sel = sel[sel["pass_filter"].astype(bool)]
+    shallow = int((sel["gene_count"].astype(int) < min_genes).sum())
+    sel = sel[sel["gene_count"].astype(int) >= min_genes]
+    notes.append(f"{total} vehicle cells: {failed} fail pass_filter, "
+                 f"{shallow} under {min_genes} genes, {len(sel)} eligible")
+    if sel.empty:
+        sys.exit(f"no eligible control cells for {cell_line}")
+
+    if "phase" in sel.columns:
+        groups = [g for _, g in sel.groupby(sel["phase"].astype(str))]
+        notes.append("phase mix available: " + ", ".join(
+            f"{k}={v}" for k, v in
+            sel["phase"].astype(str).value_counts().items()))
+    else:
+        groups = [sel]
+        notes.append("no phase column; selection not phase-balanced")
+
+    # Round-robin over phases, each phase contributing cells spread evenly
+    # through its own depth distribution.
+    spans: list[list[int]] = []
+    for g in groups:
+        g = g.sort_values("gene_count")
+        take = min(len(g), n)
+        picks = np.linspace(0, len(g) - 1, num=take).round().astype(int)
+        spans.append([int(g.index[i]) for i in dict.fromkeys(picks.tolist())])
+    chosen: list[int] = []
+    for i in range(max(len(sp) for sp in spans)):
+        for sp in spans:
+            if i < len(sp) and len(chosen) < n:
+                chosen.append(sp[i])
+    if len(chosen) < n:
+        notes.append(f"only {len(chosen)} eligible cells, wanted {n}")
+    depths = rows.loc[chosen, "gene_count"].astype(int)
+    notes.append(f"selected depth: min {depths.min():,}, median "
+                 f"{int(depths.median()):,}, max {depths.max():,}")
+    return sorted(chosen), notes
+
+
 def pick_field(rec: dict, candidates: list[str], what: str) -> str:
     for c in candidates:
         if c in rec:
@@ -79,6 +170,9 @@ def main() -> None:
     ap.add_argument("--dataset", default="tahoebio/Tahoe-100M")
     ap.add_argument("--vehicle", default="DMSO_TF",
                     help="matched EXACTLY, never as a substring")
+    ap.add_argument("--obs-metadata",
+                    help="Tahoe obs_metadata table (parquet/csv). Selects the\ncells before fetching any expression, on quality rather than arrival order.")
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out")
     args = ap.parse_args()
 
@@ -96,13 +190,27 @@ def main() -> None:
         sys.exit("mean_delta_global and the token map share no gene symbols -- "
                  "one of them is in the wrong key space")
 
+    wanted: set[int] | None = None
+    obs = None
+    if args.obs_metadata:
+        import pandas as pd
+        op = Path(args.obs_metadata)
+        obs = (pd.read_parquet(op) if op.suffix == ".parquet" else pd.read_csv(op))
+        idx, notes = select_from_obs(obs, args.cell_line, args.vehicle,
+                                     args.n_cells, seed=args.seed)
+        for n in notes:
+            print(f"  obs_metadata: {n}")
+        wanted = set(idx)
+        print(f"  selected {len(wanted)} cells by row index from obs_metadata; "
+              f"last wanted row {max(wanted):,}")
+
     print(f"streaming {args.dataset} for {args.vehicle} cells in "
           f"{args.cell_line} ({cell_id}) ...")
     ds = load_dataset(args.dataset, split="train", streaming=True)
 
     cells, seen, rejected, matched = [], 0, 0, 0
     f_cell = f_drug = None
-    for rec in ds:
+    for row, rec in enumerate(ds):
         if f_cell is None:
             f_cell = pick_field(rec, ["cell_line_id", "cell_id", "cellosaurus_id",
                                       "cell_line", "cell_name"], "cell line")
@@ -110,6 +218,25 @@ def main() -> None:
             print(f"  schema: cell field {f_cell!r}, drug field {f_drug!r}")
 
         seen += 1
+        if wanted is not None:
+            if row not in wanted:
+                if row > max(wanted):
+                    break
+                continue
+            # The join to obs_metadata is by row index, which assumes the two
+            # configs are row-aligned. Check it on every cell rather than
+            # trusting it: a silent misalignment would build the control pool
+            # out of the wrong cells, and nothing downstream could tell.
+            meta = obs.loc[row]
+            got_name = str(meta.get("cell_name", "")).replace("-", "").upper()
+            want_name = args.cell_line.replace("-", "").upper()
+            if got_name != want_name or str(meta.get("drug", "")).strip() != args.vehicle:
+                sys.exit(
+                    f"obs_metadata row {row} says cell_name={meta.get('cell_name')!r} "
+                    f"drug={meta.get('drug')!r}, but the dataset row says "
+                    f"{rec[f_cell]!r} / {rec[f_drug]!r}. The two configs are NOT "
+                    f"row-aligned, so the index join is invalid. Re-run without "
+                    f"--obs-metadata, or join on a shared id instead.")
         if str(rec[f_cell]) != cell_id:
             continue
         # EXACT match. A substring test for DMSO_TF also matches
@@ -136,6 +263,7 @@ def main() -> None:
             "cell_line": args.cell_line,
             "cellosaurus_id": cell_id,
             "n_nonzero": int((expr > 0).sum()),
+            "phase": (str(obs.loc[row].get("phase", "")) if obs is not None else ""),
             "source_genes": source_genes,
             "mean_global_genes": mean_global_genes,
         })

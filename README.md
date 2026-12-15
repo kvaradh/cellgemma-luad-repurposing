@@ -411,6 +411,72 @@ fine-tuned on Tahoe-100M, LINCS L1000, SciPlex 3 and EmeraldBay. Pass each with
 `--training-smiles`; with Tahoe alone, compounds LINCS profiled would be
 mislabelled unseen and the generalisation claim would be inflated.
 
+### What each class can actually be used to claim
+
+This is the part a reviewer attacks first, so it is stated first. **Neither
+comparator is independent of the model.** Tahoe-100M and LINCS L1000 are both
+in CellGemma's fine-tuning mix, so every measured accuracy number in this repo
+is measured against data the model was trained on. Compounds are therefore
+reported in three classes and never pooled into one headline figure.
+
+| Class | Definition | Comparator | What a correlation there means |
+|---|---|---|---|
+| **A** | in Tahoe | Tahoe pseudobulk DESeq2, same line, same dose | **Recall of training data.** A floor, not a result: failing here sinks everything, passing proves only that the fine-tuning took |
+| **B** | in LINCS L1000 but not Tahoe | measured L1000 A549 signatures | **The nearest thing to measurable generalisation.** Still seen, but reproducing it requires transfer across assay, dose and protocol |
+| **C** | in none of Tahoe, LINCS, SciPlex 3, EmeraldBay | **none exists** | nothing. No correlation can ever be reported for class C |
+
+**Class C is the class this project most wants to make a claim about, and it is
+the one with no measurement.** That is not an oversight in the experiment; it is
+structural. A compound nobody has ever profiled has nothing to be compared
+against, and running more GPU hours cannot change that. So the claim about class
+C rests on three things that are not correlations, and it is worded that way:
+
+1. the **genotype controls** -- adagrasib separating G12C from G12S, trametinib
+   hitting both -- which test whether predictions track biology the model was
+   not told about at prompt time;
+2. **mechanism coherence** of the hit list, which is a consistency check, not
+   an accuracy measurement;
+3. **retrospective clinical validation** -- whether compounds already in lung
+   cancer trials surface near the top without being filtered on that fact.
+
+`cellgemma_screen/chem.py` computes the split (`evidence_class`,
+`evidence_split`). It raises rather than guesses if a fine-tuning set is not
+supplied, and returns `C?` rather than `C` when one was declared unavailable, so
+an incomplete subtraction shows up in the output instead of inflating class C.
+As of 15 Dec, SciPlex 3 and EmeraldBay are not yet subtracted, so the current
+numbers are `C?`.
+
+## What the stability finding changes in this arm
+
+The baseline sweep established two things about the scoring that apply to the
+CellGemma arm identically, because both arms score the same way against the same
+signatures. The measurements and the reasoning are in [Choosing the baseline's
+configuration without cheating](#choosing-the-baselines-configuration-without-cheating);
+what follows is what this arm does about them.
+
+**Signatures are 500 genes per direction, not 150.** `Signature.from_lfc`
+defaults to `k=500`. The conventional 150 comes from L1000's 978 landmark genes,
+which is not the space either arm works in, and short signatures measured
+unstable under cohort resampling.
+
+**Selectivity is reported as a distribution, not a number.** The filter is the
+core of the method and it is also the least stable thing in it, because it is a
+difference of two noisy connectivity scores and so inherits the patient-sampling
+noise of both. `scoring.stable_selectivity` takes one score dict per resampled
+signature and returns a median, an IQR and a **sign consistency** -- the
+fraction of resamples in which the compound is selective at all. Sign
+consistency is what decides a hit. A compound whose selectivity flips sign
+depending on which patients were drawn is not selective for this disease however
+good its median, and the value is reported beside the compound rather than used
+as an internal threshold.
+
+**The filter will make the hit list look mechanistically worse, and that is
+correct.** Selectivity demotes HDAC and proteasome inhibitors, which are the
+most mechanistically coherent compounds in the catalogue precisely because they
+perturb everything. Any criterion that rewards coherence therefore punishes the
+filter, so a pipeline tuned to look tidy has quietly turned the filter off.
+Configuration is chosen on stability alone for this reason.
+
 ## Working in this tree
 
 Several sessions write to this checkout at once. Two consequences:
@@ -419,6 +485,11 @@ Several sessions write to this checkout at once. Two consequences:
   session's in-flight files into your commit, so the message no longer
   describes the change. Some of the early commits here did that; the files are
   correct, the attribution is not.
+- **Regenerated SVGs always look modified.** Files written here get a C2PA
+  provenance manifest appended, and it differs on every write. So
+  `make_concept_figures.py` produces byte-different output from identical
+  source. Compare the markup, not the file hash, and do not commit a figure
+  whose only change is that trailing `<metadata>` blob.
 - **Re-read a file before editing it.** It may have changed since you last
   looked.
 
