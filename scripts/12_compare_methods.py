@@ -144,13 +144,13 @@ def training_tiers(lib: pd.DataFrame, tahoe: str | None,
     for name in lib["name"].astype(str):
         n = normalise_name(name)
         if n in tah or n in tisch_named:
-            out[name] = "A"
+            out[n] = "A"
         elif smiles.get(name, "") in lin_s or n in lin_n:
-            out[name] = "B"
+            out[n] = "B"
         elif n in tisch_unres:
-            out[name] = "U"
+            out[n] = "U"
         else:
-            out[name] = "C"
+            out[n] = "C"
     return out
 
 
@@ -165,7 +165,16 @@ def load_scores(path: str | None, label: str) -> dict[str, float] | None:
     col = "connectivity"
     if col not in df.columns:
         sys.exit(f"{p} has no '{col}' column; is it a hit table?")
-    d = dict(zip(df["drug"].astype(str), df[col].astype(float)))
+    # The two arms come from two catalogues that name compounds differently:
+    # Tahoe writes "Crizotinib (hydrochloride)", CMap writes "crizotinib". Left
+    # unnormalised the intersection collapses to a handful of compounds and the
+    # comparison silently reports agreement over almost nothing -- which is
+    # exactly what happened the first time this was run.
+    d: dict[str, float] = {}
+    for name, v in zip(df["drug"].astype(str), df[col].astype(float)):
+        k = normalise_name(name)
+        if k and k not in d:
+            d[k] = float(v)
     print(f"  {label}: {len(d)} compounds from {p}")
     return d
 

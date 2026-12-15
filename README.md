@@ -2124,7 +2124,70 @@ was expected. There is no meaningful cross-platform ceiling to hit, because the
 platforms do not agree. Quoting 0.51 without that context invites the question
 in review instead of answering it.
 
-### 1. Agreement — not yet, and it needs two things
+### 1. Agreement — run, on a partial cache
+
+**First result, n = 46.** The benchmark arm has scored 206 compounds, 46 of
+which also have a QC-passing measured A549 profile at the baseline's chosen
+configuration. Over those:
+
+| | value |
+|---|---:|
+| Spearman | **+0.154** |
+| 95% CI (bootstrap, 2,000 resamples) | −0.129 to +0.416 |
+| Kendall tau | +0.100 |
+
+**The interval includes zero.** The two methods agree no better than chance on
+the evidence so far, and this is exactly what was predicted and written down
+before the comparison ran — the platform CellGemma learned from and the platform
+it is scored against agree at 0.01 with each other, so there is little room for
+their derived rankings to agree.
+
+**n = 46 is underpowered and that is not a complaint, it is a number**:
+detecting a correlation of this size at 80% power needs **n ≈ 328**. The
+discovery screen will supply more. Reporting the point estimate without the
+interval would be the mistake here.
+
+Every compound in this comparison is category A — Tahoe-seen. Categories B and C
+are both empty so far, because the benchmark arm deliberately ran the training
+compounds first. **The interesting comparison is still ahead**: category B, seen
+on L1000 but not Tahoe, is where the question of transferable biology actually
+lives.
+
+### 2. Hit overlap — run, and it is chance
+
+| top k | in both | expected by chance | Jaccard |
+|---:|---:|---:|---:|
+| 5 | 1 | 0.5 | 0.11 |
+| 10 | 1 | 2.2 | 0.05 |
+| 15 | 6 | 4.9 | 0.25 |
+| 25 | 15 | 13.6 | 0.43 |
+
+Overlap tracks chance at every cut-off. The top-25 row looks impressive at a
+Jaccard of 0.43 and is not: 25 of 46 shared compounds is more than half the
+list, so most of the agreement is arithmetic rather than biology. **A top-k
+comparison needs roughly 10k shared compounds to mean anything**, so k = 25
+needs about 250 and k = 10 needs about 100. Neither is available yet.
+
+### What each comparison needs before it is quotable
+
+| comparison | needs | have | status |
+|---|---|---|---|
+| 3 — coverage | library + L1000 only | — | **done**, no screen needed |
+| 1 — rank agreement | ≈328 shared compounds | 46 | underpowered, interval includes zero |
+| 2 — hit overlap | ≈10× the top-k cut | 46 | chance at every k |
+| 1b — gene-level agreement | the raw run cache (`--cellgemma-run-dir`), not the hit table | — | **not possible yet** |
+
+The last row is the one that matters most and the one the hit table cannot
+supply. Comparing predicted against measured *gene* rankings is the only
+comparison that tests whether the model predicts a response rather than ranks
+one, and it needs the per-compound JSONL rather than a summary score. If one
+thing comes off the cluster next, it should be that.
+
+Nothing here needs the *full* library to mean something. The library order was
+shuffled with a recorded seed, so any prefix is an unbiased random sample, and
+every number above is reported with its n.
+
+### Superseded: what this section said before the cache landed
 
 Pending the CellGemma screen cache and the TCGA signature. Two numbers are
 computed when they land: Spearman over compound-level connectivity, and the
@@ -2133,9 +2196,7 @@ the same molecule. A method can order compounds correctly while getting the
 genes wrong, and only the second number separates prediction from a lucky
 summary statistic.
 
-### 2. Hit overlap — not yet
-
-Also pending both caches. When it runs, overlap is measured only over compounds
+**Hit overlap, as originally planned.** Pending the fuller cache. When it runs, overlap is measured only over compounds
 both methods score, so a coverage difference cannot masquerade as disagreement,
 and the compounds each method finds alone are classified against a fixed,
 auditable list of mechanism classes with a prior in lung adenocarcinoma. An LLM
