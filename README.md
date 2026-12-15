@@ -8,12 +8,12 @@ individual genes well -- 0.89 direction agreement over 230 compounds against
 measured data, beating two null baselines. But the step that turns those
 predictions into a ranked candidate list, which is the step a repurposing screen
 rests on, correlates with the same statistic computed from real experiments at
-**r = +0.16**, and its top 20 recovers 2 of the 20 a perfect predictor would
-pick. The cause is a near-disjoint gene-set problem that no model quality fixes:
-for a typical compound only ~3 of the 300 signature genes are significantly
-moved in A549. See [the central negative
-result](#the-central-negative-result-the-ranking-step-does-not-work) before
-reading any hit list here.
+**r = +0.161**, and its top 20 recovers 2 of the 20 a perfect predictor would
+pick. The cause is in the **statistic**, not the model: the weighted-KS score
+leans hardest on the signature's extremes, and in a solid tumour those are
+tissue-identity genes that drugs in a cell line never touch. See [the central
+negative result](#the-central-negative-result-the-ranking-step-does-not-work)
+before reading any hit list here.
 
 > **Status: the pipeline runs and is validated at the gene level; the ranking
 > layer is not supported.** All steps are written, the scoring path is covered
@@ -740,7 +740,7 @@ output and once from the experimental data. They do not agree.
 
 | | |
 |---|---|
-| Correlation between predicted and measured hit score | **+0.16** |
+| Correlation between predicted and measured hit score | **+0.161** |
 | Of the 20 compounds a perfect predictor would pick, the model's top 20 recovers | **2** |
 
 Two of twenty is chance. **The hit score carries essentially no information
@@ -760,23 +760,55 @@ The second is the step a repurposing screen rests on. The model works; the
 *method built on top of it* does not, at least for this disease and this
 signature.
 
-### Why, and it is not the model's fault
+### Why: the statistic's weights land where the signature is uninformative
 
-For a typical compound, **only about 3 of the 300 signature genes are
-significantly moved in A549 at all.**
+**The gene sets are not disjoint, and the signature is not the problem at the
+set level.** Across 375 compounds, a median of **15 of the ~237 signature genes
+present in Tahoe's gene space** are significantly moved per compound, and
+signature genes are moved *slightly more often* than genes in general -- 7.4% of
+gene-compound pairs against 6.4%. An earlier version of this README said "about
+3 of 300", which is a different quantity (roughly, what survives after
+intersecting with the model's emitted genes) and was mislabelled. Corrected.
 
-The signature's strongest genes are **lung-identity genes** -- surfactant
-proteins, alveolar markers -- because that is what separates lung tumour from
-normal lung. What drugs move in A549 are **proliferation and stress genes**.
-The two sets are nearly disjoint. So the statistic is not measuring a weak
-signal, it is summarising about three genes, and **no model placed in that slot
-would do better**. The failure is in the construction of the comparison, not in
-the predictor.
+The real mechanism is narrower and worse. **The weighted-KS statistic leans
+hardest on the signature's extremes**, and in a solid tumour the extremes are
+tissue-identity genes:
 
-This also reframes the overlap gate added above. That gate requires the model to
-*name* five signature genes. Passing it does not mean the drug *moved* them --
-and typically it moved three. The gate was necessary and is nowhere near
-sufficient, and `connectivity()` now says so in as many words.
+| Signature gene | Significantly moved, of 375 compounds |
+|---|---:|
+| SFTPC -- the most tumour-depleted gene in LUAD | **0** |
+| ITLN2 | 0 |
+| MMP11 | 1 |
+| CLDN18 | 3 |
+| SLC6A4 | 3 |
+
+**81 of the 300 signature genes were never significantly moved by anything.**
+What *does* move is generic proliferation: **TOP2A in 251 of 396 contrasts**,
+CYP24A1 in 226, then RRM2 and CENPF.
+
+So the score rests on a handful of proliferation genes while **the genes that
+define the disease contribute noise at the heaviest weights**. The weighting is
+standard CMap practice and it is exactly wrong here, which is why no amount of
+model quality fixes it.
+
+### It is the same failure in both arms
+
+This unifies two results that looked separate, which is the strongest reason to
+believe it:
+
+- the classical L1000 baseline putting known LUAD drugs at the **38th
+  percentile**, and
+- CellGemma's predicted-versus-measured hit-score correlation of **+0.161**
+
+are **the same failure**. It also predicts the thing signature reversal has
+always done in oncology: cytotoxic-dominated hit lists, because proliferation
+genes are the only part of the signature that anything moves.
+
+> **Neither CellGemma nor L1000 is failing. Connectivity scoring of a bulk
+> tumour signature against a cell-line response is failing.** That is the
+> sentence to defend, and it is supported by both arms independently.
+
+Measured by `scripts/18_signature_responsiveness.py`.
 
 ### The wrong diagnosis, recorded because it was convincing
 
