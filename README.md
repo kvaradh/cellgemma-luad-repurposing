@@ -971,6 +971,41 @@ So **category C means "not found in the two sources that could be checked"** and
 is an upper bound on what is genuinely unseen. Saying 33% unseen without that
 sentence would be overclaiming.
 
+### Checking the Tahoe benchmark for the two obvious attacks
+
+The Tahoe arm reports direction agreement 0.873 against a shuffled baseline of
+0.519 and an always-guess-the-majority-direction baseline of 0.601. Two
+confounds would make that number mean less than it looks, and both are checked
+against the per-compound table rather than argued away
+(`scripts/17_benchmark_confounds.py`, n = 96):
+
+**Does accuracy just track how much the drug did?** Mostly no. Correlation
+between the number of genes a compound actually moved and its score is weak —
+Spearman +0.16 for direction agreement, +0.29 for the gene-level correlation.
+By quartile of potency, direction agreement runs 0.846, 0.848, 0.927, 0.864.
+That matters for the screen: the library is mostly weak perturbagens, and the
+benchmark does not appear to be a statement about strong ones only.
+
+**How long is the tail?** The model fails to beat the majority-direction
+baseline on **11 of 96 compounds**, worst case −0.546. The median margin of
++0.234 is real, but a median is not an effect size when a tenth of compounds are
+at or below zero, so both go in the writeup.
+
+### The missing number: how well do two *measurements* agree?
+
+CellGemma reproduces Tahoe at a median Spearman of 0.51 — on data it was trained
+on. Whether 0.51 is good cannot be answered until the same question is asked of
+two real experiments. Within L1000, two replicate profiles of the same compound
+agree at 0.70 under matched conditions. Across platforms, Tahoe against L1000,
+is not yet computed; `scripts/16_platform_agreement.py` does it and needs the
+extracted Tahoe table.
+
+If cross-platform agreement lands near 0.51, the model reproduces Tahoe about as
+well as another real experiment does, and the benchmark has hit the resolution
+of the measurements rather than the limit of the model. If it lands well above,
+the gap is the model's. Quoting 0.51 without that comparator invites the
+question in review instead of answering it.
+
 ### 1. Agreement — not yet, and it needs two things
 
 Pending the CellGemma screen cache and the TCGA signature. Two numbers are
