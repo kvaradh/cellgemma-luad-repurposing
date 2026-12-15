@@ -1,0 +1,282 @@
+"""Pick a diversified candidate set, deliberately NOT a top-N by reversal score.
+
+Why this module exists
+----------------------
+The measured result in this repository is that ranking compounds by signature
+reversal is at chance: the model's hit statistic correlates with the same
+statistic computed from a real experiment at r = +0.16, and a real L1000
+experiment put through the same scoring fails the same way. Sorting the library
+by `connectivity` and taking the top 20 is therefore not a weak selection rule,
+it is a *measured* non-selection rule.
+
+The response is not to abandon the screen. It is to stop using one unreliable
+scalar as the sort key and to build the shortlist the way a screening group
+actually would: spread across mechanism-of-action classes and chemical
+scaffolds, so that the set is a hypothesis-diverse panel rather than twenty
+versions of whichever compound the statistic liked. A diverse panel is also
+robust to the ranking being uninformative -- that is the point.
+
+What goes into a candidate's priority *within* its class:
+
+  coherence         does the predicted response look like the drug's own target
+                    pathway, rather than the generic stress programme that every
+                    cytotoxic produces?  This is the input that the ranking
+                    statistic throws away, because connectivity weights the
+                    signature's extremes, which are tissue-identity genes.
+  genotype          does the predicted response track KRAS allele the way the
+                    measured adagrasib contrast does?  Measured per compound in
+                    the genotype arm; None when that arm has not run.
+  stability         does the prediction survive resampling the draws (sign
+                    consistency, IQR)?  An unstable prediction is not evidence
+                    whatever its value.
+  connectivity      the reversal score. Deliberately capped at a small weight,
+                    because of the result above. It is an input, not the key.
+
+The cap is enforced, not documented: `CONNECTIVITY_WEIGHT_CAP`. A future
+caller cannot quietly turn this back into a top-N list by passing
+`{"connectivity": 1.0}` -- `select()` raises.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+# The reversal score may contribute at most this much of the within-class
+# priority. Raising it re-introduces the one selection rule this project
+# measured to be at chance; see README, "the ranking step does not work".
+CONNECTIVITY_WEIGHT_CAP = 0.25
+
+DEFAULT_WEIGHTS = {
+    "coherence": 0.40,
+    "genotype": 0.25,
+    "stability": 0.20,
+    "connectivity": 0.15,
+}
+
+# Genes that move in almost every compound in this cell line, measured: TOP2A in
+# 247-251 of 375 compounds, CYP24A1 in 212-226. A predicted response made mostly
+# of these says "something cytotoxic happened", not "this target was hit", and a
+# panel built on them is the cytotoxic-dominated hit list oncology screens
+# always produce.
+GENERIC_PROGRAMME = frozenset({
+    "TOP2A", "MKI67", "CCNB1", "CDK1", "PLK1", "AURKA", "AURKB", "BIRC5",
+    "RRM2", "TYMS", "PCNA", "MCM2", "MCM3", "MCM7", "CENPF", "UBE2C",
+    "HIST1H1C", "HSPA5", "DDIT3", "ATF3", "HSPA1A", "JUN", "FOS", "EGR1",
+    "CDKN1A", "GDF15", "CYP24A1",
+})
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """One compound, with everything selection is allowed to look at."""
+
+    name: str
+    skeleton: str                    # InChIKey block 1, the scaffold key
+    moa: str                         # curated mechanism of action, Hub
+    target: str = ""                 # curated protein target, Hub
+    connectivity: float = float("nan")
+    sign_consistency: float = 0.0    # fraction of draws agreeing in sign
+    iqr: float = float("nan")
+    scorable: bool = False
+    coherence: float = 0.0           # 0..1, see coherence()
+    generic_fraction: float = 0.0    # 0..1, share of the generic programme
+    genotype_delta: float | None = None   # None when the arm has not run
+    evidence_class: str = "C?"
+
+
+@dataclass
+class Selection:
+    picked: list[Candidate] = field(default_factory=list)
+    reasons: dict[str, str] = field(default_factory=dict)
+    rejected: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def moa_classes(self) -> int:
+        return len({c.moa for c in self.picked})
+
+    @property
+    def scaffolds(self) -> int:
+        return len({c.skeleton for c in self.picked})
+
+    def coverage(self) -> dict[str, float]:
+        """How spread the set is. Entropy is over MoA classes, normalised so
+        1.0 means every pick is a different class."""
+        n = len(self.picked)
+        if not n:
+            return {"n": 0, "moa_classes": 0, "scaffolds": 0, "moa_entropy": 0.0}
+        counts = defaultdict(int)
+        for c in self.picked:
+            counts[c.moa] += 1
+        h = -sum((k / n) * math.log(k / n) for k in counts.values())
+        return {
+            "n": n,
+            "moa_classes": len(counts),
+            "scaffolds": self.scaffolds,
+            "moa_entropy": h / math.log(n) if n > 1 else 0.0,
+        }
+
+
+def coherence(ranked_genes: list[str], expected_down: set[str],
+              expected_up: set[str] = frozenset()) -> float:
+    """Does the predicted response look like this drug's own target pathway?
+
+    `ranked_genes` is a signed ranking (`+GENE` / `-GENE` as the model emits
+    it, or plain names with sign carried by position -- pass the output of
+    `scoring.signed_ranking` names and signs). Returns the fraction of the
+    drug's expected genes that appear with the expected direction, which is 0.0
+    when the pathway is not mentioned at all and 1.0 when all of it moves the
+    right way. Compounds with no curated target get 0.0 and are selected on the
+    other inputs, not penalised into oblivion -- see `select`.
+    """
+    expected = {g: -1 for g in expected_down}
+    expected.update({g: +1 for g in expected_up})
+    if not expected:
+        return 0.0
+    hit = 0
+    for entry in ranked_genes:
+        sign = -1 if entry.startswith("-") else +1
+        gene = entry.lstrip("+-")
+        if expected.get(gene) == sign:
+            hit += 1
+    return hit / len(expected)
+
+
+def generic_fraction(ranked_genes: list[str], top: int = 100) -> float:
+    """Share of the strongest part of the predicted response that is the
+    generic stress/proliferation programme. High means the prediction says
+    'something cytotoxic happened' rather than 'this target was hit'."""
+    head = [g.lstrip("+-") for g in ranked_genes[:top]]
+    if not head:
+        return 0.0
+    return sum(1 for g in head if g in GENERIC_PROGRAMME) / len(head)
+
+
+def _stability(c: Candidate) -> float:
+    """0..1. Sign consistency, penalised by a wide IQR."""
+    s = max(0.0, min(1.0, c.sign_consistency))
+    if c.iqr == c.iqr and c.iqr > 0:          # not NaN
+        s *= 1.0 / (1.0 + c.iqr)
+    return s
+
+
+def _normalise(values: list[float]) -> list[float]:
+    """Min-max to 0..1. A flat column becomes all 0.5, so it cannot decide
+    anything -- which is the correct behaviour for an input that carries no
+    information in this batch."""
+    finite = [v for v in values if v == v]
+    if not finite:
+        return [0.5] * len(values)
+    lo, hi = min(finite), max(finite)
+    if hi - lo < 1e-12:
+        return [0.5] * len(values)
+    return [0.5 if v != v else (v - lo) / (hi - lo) for v in values]
+
+
+def priority(cands: list[Candidate], weights: dict[str, float] | None = None
+             ) -> dict[str, float]:
+    """Within-class priority per compound. Not a ranking of the library: this
+    orders compounds *inside* a mechanism class, after diversification has
+    already decided how many each class may contribute."""
+    w = dict(DEFAULT_WEIGHTS if weights is None else weights)
+    if w.get("connectivity", 0.0) > CONNECTIVITY_WEIGHT_CAP:
+        raise ValueError(
+            f"connectivity weight {w['connectivity']} exceeds "
+            f"{CONNECTIVITY_WEIGHT_CAP}. Ranking compounds by reversal score is "
+            "the selection rule this project measured to be at chance "
+            "(r = +0.16 against the same statistic from a real experiment). "
+            "If you mean to reproduce that negative result, call the baseline "
+            "in 04_score.py, which is kept for exactly that purpose."
+        )
+    total = sum(w.values()) or 1.0
+
+    # Connectivity enters as reversal *strength*: a candidate reverses the
+    # disease signature when the score is negative, so more negative is better.
+    conn = _normalise([-c.connectivity for c in cands])
+    coh = _normalise([c.coherence for c in cands])
+    geno = _normalise([c.genotype_delta if c.genotype_delta is not None
+                       else float("nan") for c in cands])
+    stab = _normalise([_stability(c) for c in cands])
+
+    out = {}
+    for i, c in enumerate(cands):
+        score = (w.get("coherence", 0.0) * coh[i]
+                 + w.get("genotype", 0.0) * geno[i]
+                 + w.get("stability", 0.0) * stab[i]
+                 + w.get("connectivity", 0.0) * conn[i])
+        # A prediction that is mostly the generic programme is discounted
+        # rather than dropped: it may still be a real cytotoxic, but it should
+        # not take a slot from a mechanistically specific candidate.
+        out[c.name] = (score / total) * (1.0 - 0.5 * c.generic_fraction)
+    return out
+
+
+def select(cands: list[Candidate], n: int = 24, per_moa: int = 2,
+           per_scaffold: int = 1, weights: dict[str, float] | None = None,
+           max_generic: float = 0.60) -> Selection:
+    """Pick `n` compounds spread across mechanism classes and scaffolds.
+
+    Round-robin, not top-N: pass one takes the best candidate from every
+    mechanism class, pass two the second-best, and so on, so a class cannot
+    occupy the shortlist however good its members look. `per_moa` caps a class
+    and `per_scaffold` caps a chemical series, which is what stops four salts
+    or four analogues of one drug filling the panel.
+
+    Compounds that cannot be scored, or whose predicted response is mostly the
+    generic stress programme, are rejected with a reason rather than ranked
+    low, so the shortlist never contains something the pipeline itself could
+    not evaluate.
+    """
+    sel = Selection()
+    pool: list[Candidate] = []
+    for c in cands:
+        if not c.scorable:
+            sel.rejected[c.name] = "not scorable: too few signature genes named"
+        elif c.generic_fraction > max_generic:
+            sel.rejected[c.name] = (
+                f"predicted response is {c.generic_fraction:.0%} generic "
+                "stress/proliferation programme")
+        else:
+            pool.append(c)
+
+    if not pool:
+        return sel
+
+    prio = priority(pool, weights)
+    by_class: dict[str, list[Candidate]] = defaultdict(list)
+    for c in pool:
+        by_class[c.moa or "unannotated"].append(c)
+    for members in by_class.values():
+        members.sort(key=lambda c: (-prio[c.name], c.name))
+
+    # Classes are visited in a fixed order -- best member first, then by name --
+    # so the result is deterministic and does not depend on dict order.
+    order = sorted(by_class, key=lambda k: (-prio[by_class[k][0].name], k))
+    taken_scaffold: dict[str, int] = defaultdict(int)
+    taken_class: dict[str, int] = defaultdict(int)
+
+    for depth in range(per_moa):
+        for cls in order:
+            if len(sel.picked) >= n:
+                break
+            members = by_class[cls]
+            if depth >= len(members) or taken_class[cls] >= per_moa:
+                continue
+            for c in members[depth:]:
+                if taken_scaffold[c.skeleton] >= per_scaffold:
+                    sel.rejected.setdefault(
+                        c.name, f"scaffold {c.skeleton} already represented")
+                    continue
+                sel.picked.append(c)
+                taken_class[cls] += 1
+                taken_scaffold[c.skeleton] += 1
+                sel.reasons[c.name] = (
+                    f"{cls}, pick {taken_class[cls]} of at most {per_moa}; "
+                    f"coherence {c.coherence:.2f}, "
+                    f"generic {c.generic_fraction:.0%}, "
+                    f"priority {prio[c.name]:.3f}")
+                break
+        if len(sel.picked) >= n:
+            break
+    return sel
