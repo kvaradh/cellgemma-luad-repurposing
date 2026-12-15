@@ -498,6 +498,52 @@ Recovering the seed itself shows the cache is wired up. Recovering its
 *mechanism class* from independent molecules — ricolinostat, resminostat,
 abexinostat, droxinostat — shows the measured profiles carry real pharmacology.
 
+### The baseline's own hit list, and an honest negative
+
+Scored against the paired TCGA-LUAD signature (58 patients, each contributing
+their own adjacent normal), over the 3,078 compounds with a QC-passing A549
+profile, **classical reversal does not recover the drugs that treat this
+disease**:
+
+| Compound | Rank of 3,078 |
+|---|---:|
+| bortezomib | 237 |
+| docetaxel | 511 |
+| paclitaxel | 732 |
+| pemetrexed | 828 |
+| vorinostat | 1,488 |
+| afatinib | 1,635 |
+| methotrexate | 1,695 |
+| erlotinib, gefitinib, sirolimus | profiled, but fail CMap's QC |
+
+The top of the list is instead uncharacterised BRD screening compounds, a
+glucagon receptor antagonist, a serotonin partial agonist and two
+corticosteroids. Two entries are mechanistically coherent — idasanutlin
+(RG-7388, MDM2 inhibitor; A549 is TP53 wild-type) and NCH-51 (HDAC inhibitor) —
+but they sit among noise.
+
+Part of this is correct behaviour, not failure: afatinib ranking low in A549 is
+*right*, because A549 is KRAS G12S and EGFR-wild-type, so an EGFR inhibitor
+should do little. The chemotherapies landing mid-pack is the harder result.
+This is also run without a selectivity panel, which the repo argues elsewhere is
+the method rather than a refinement, so it is the unfiltered baseline.
+
+**This is the number CellGemma has to beat, and it is a low bar.** Saying so
+plainly is more useful than tuning the baseline until it looks respectable: the
+comparison is only meaningful if the classical arm is run the way the field
+actually runs it, and then reported as it came out.
+
+### How much does the signature choice matter?
+
+The paired and unpaired signatures correlate at Spearman 0.967 over all 20,530
+genes — but their top-20 hit lists share only 16 compounds, and their top-100
+only 85.
+
+That gap is worth internalising. A signature can look robust by every global
+statistic and still move a quarter of the hits at the top of the list, which is
+the only part anybody reads. Both signatures are kept and both arms are scored
+against each, so the writeup can state hit stability rather than assume it.
+
 ### 1. Agreement — not yet, and it needs two things
 
 Pending the CellGemma screen cache and the TCGA signature. Two numbers are
@@ -525,9 +571,12 @@ Of **2,427 launched drugs** with a structure in the Broad Drug Repurposing Hub:
 | A549, any dose/time/QC | 1,201 (49%) | **1,226 (51%)** |
 | any L1000 cell line | 1,548 (64%) | 879 (36%) |
 | A549, the strict exemplar cache scored here | 917 (38%) | 1,510 (62%) |
+| A549, exemplar **and** passing CMap's own QC | 457 (19%) | **1,970 (81%)** |
 
 **Half the approved pharmacopoeia has never been profiled in a lung
-adenocarcinoma line.** 88 of those compounds are in a mechanism class with a
+adenocarcinoma line, and only one drug in five has a profile the catalogue's own
+quality control passes** — 3,126 of the 9,294 A549 exemplar signatures survive
+`qc_pass`, so the usable catalogue is a third of its nominal size. 88 of those compounds are in a mechanism class with a
 LUAD prior. The widest row is a bound the baseline cannot actually reach — a
 profile in MCF7 is not an answer about lung adenocarcinoma — and is reported so
 the claim cannot be accused of resting on a narrow slice of the catalogue.
@@ -581,14 +630,19 @@ Ordered by what would most change the conclusion, not by effort.
    comparison is matched on cell line and signature but not on dose. A fuller
    version would score CellGemma at 5 µM as well and report whether the
    agreement moves, which separates a dose artefact from a model failure.
-4. **Compare against a stronger baseline than one profile.** The honest
+4. **Give the baseline a selectivity panel.** It is currently scored without
+   one, which the repo argues elsewhere is the method and not a refinement. The
+   panel needs tumour-vs-normal signatures for other cancers from the same Xena
+   route; until it exists, the baseline's hit list is the unfiltered one and
+   should be labelled as such.
+5. **Compare against a stronger baseline than one profile.** The honest
    classical method consolidates replicates and weights by transcriptional
    activity rather than trusting a single exemplar — the 0.09 figure above is
    why. Beating a noisy lookup is a weaker claim than beating a careful one.
-5. **Extend coverage past name matching.** Library and catalogue are matched on
+6. **Extend coverage past name matching.** Library and catalogue are matched on
    compound name, which undercounts: the same molecule under two names reads as
    uncovered. Matching on InChIKey of the parent would tighten the 51% figure in
    whichever direction is true.
-6. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
+7. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
    the comparison in a G12C line would show whether agreement is a property of
    the model or of one well-profiled line.
