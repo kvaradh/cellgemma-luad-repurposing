@@ -14,6 +14,8 @@ measuring whether the oracle actually carries the information the method needs.
 > model snapshot. `python scripts/dump_prompt.py --hash` prints a digest; two
 > checkouts showing the same digest have not diverged.
 
+![What a repurposing candidate looks like](docs/reversal_concept.svg)
+
 ## The gap
 
 Signature reversal is twenty years old: find a drug whose transcriptional effect
@@ -40,6 +42,58 @@ rank by reversal of the LUAD signature, and validate retrospectively.
 
 Part 1 is what makes Part 2 believable.
 
+## The agent layer
+
+![Evidence agent architecture](docs/agent_architecture.svg)
+
+A ranked list of 15,000 compounds is not usable by a human. The agent turns the
+top of it into cited, checkable assessments -- and it is built so that its own
+usefulness is measured rather than asserted.
+
+**Why this part is a graph and the screen is not.** An agent loop earns its keep
+through adaptive sampling: deciding where to spend an expensive call. Every
+CellGemma prediction is precomputed, so looping over the screen would save
+nothing and `04_score.py` is deliberately a plain function. The *query* space is
+different -- you cannot precompute every literature search -- so choosing the
+next search given what the last one returned is real adaptive sampling. That is
+the only loop in the project, and it sits where a loop belongs.
+
+**Two guards against plausible prose.** An LLM will write a convincing
+lung-cancer mechanism for almost any molecule, so a well-written rationale is
+not evidence.
+
+1. `verify` re-fetches every citation and checks the record exists and mentions
+   the drug (or its target) *and* lung biology, before the model is allowed to
+   see it. The model can only cite sources returned by a search it actually ran.
+   Unverifiable citations are stripped and **counted**.
+2. `critique` checks each claim against its cited abstract and can send the
+   graph back for more evidence rather than accept an unsupported verdict.
+
+### How the agent is evaluated
+
+This is the part that decides whether the agent is a contribution or decoration.
+
+**Decoy discrimination.** The top hits are mixed with matched compounds from the
+middle of the score distribution, shuffled and unlabelled. The label never
+enters a prompt. If the agent cannot separate them, its rationales carry no
+information -- reported as AUROC.
+
+**Hallucination rate.** The fraction of citations stripped as unverifiable.
+
+**A baseline it has to beat.** `--arm both` also runs `run_single_pass`: retrieve
+once, assess once, no loop, no critique. The graph has to beat that, not a
+strawman, and the comparison is reported with the retrieval-round count so the
+extra cost is visible.
+
+```
+python scripts/05_evidence.py --smoke                    # check the APIs first
+python scripts/05_evidence.py --hits results/hits.csv --arm both
+```
+
+If the loop does not beat the single pass, the README should say so. A clean
+negative result about agent architectures, with a fair baseline, is worth more
+than a positive one nobody can reproduce.
+
 ## What is deliberately *not* an LLM
 
 The two filters that carry the most weight are arithmetic, not judgment:
@@ -59,6 +113,7 @@ layer, and what baselines any agent component has to beat.
 
 ```
 cellgemma_screen/
+  agent.py       LangGraph evidence agent + single-pass baseline
   prompts.py     prompt construction + output parsing
   inference.py   batched generation, checkpointed per compound
   scoring.py     connectivity, selectivity, dose gate  (no GPU, no LLM)
@@ -70,10 +125,12 @@ scripts/
   04_score.py               ranking + controls (CPU)
   05_evidence.py            literature agent + decoy eval (CPU, login node)
   06_build_signature.py     TCGA signatures, optionally by genotype (CPU)
+  make_concept_figures.py   regenerates the two explainer figures
   dump_prompt.py            print assembled prompt bytes, for diffing
   make_validation_figure.py regenerates docs/selectivity_validation.svg
 tests/
-  test_pipeline.py          synthetic end-to-end check, no GPU needed
+  test_pipeline.py          synthetic scoring check, no GPU needed
+  test_agent.py             agent graph check, no API key or network needed
 slurm/
   stage_assets.sh  run on a LOGIN node
   calibrate.sbatch measure tok/s before sizing the array
@@ -113,7 +170,8 @@ The GPU is needed **once**. Scoring and controls run on the cached rankings.
 ![Selectivity separates a real hit from a cell-killer](docs/selectivity_validation.svg)
 
 ```
-python tests/test_pipeline.py          # assertions
+python tests/test_pipeline.py          # scoring assertions
+python tests/test_agent.py             # agent graph assertions
 python scripts/make_validation_figure.py   # regenerates the figure above
 ```
 
