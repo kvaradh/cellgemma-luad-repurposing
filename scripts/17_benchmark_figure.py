@@ -45,12 +45,20 @@ def main() -> None:
     ap.add_argument("--fail-count", type=int,
                     help="compounds NOT beating the majority baseline")
     ap.add_argument("--worst", type=float, help="worst per-compound margin")
-    ap.add_argument("--potency-quartiles",
-                    help="direction agreement by potency quartile, comma separated")
-    ap.add_argument("--potency-r-direction", type=float)
-    ap.add_argument("--potency-r-gene", type=float)
-    ap.add_argument("--potency-n", type=int,
-                    help="compounds behind the potency panel, if not --n")
+    # Named for response magnitude, not potency. The partition is by how many
+    # genes the compound actually moved in the measurement; "potency" invites a
+    # pharmacology reading the data does not support. The two partitions were
+    # built independently and agree to three decimals, so they are the same
+    # partition under two names, and this is the honest one.
+    ap.add_argument("--magnitude-quartiles",
+                    help="direction agreement by quartile of genes actually "
+                         "moved, comma separated")
+    ap.add_argument("--magnitude-margins",
+                    help="margin over the majority baseline per quartile")
+    ap.add_argument("--magnitude-r-direction", type=float)
+    ap.add_argument("--magnitude-r-gene", type=float)
+    ap.add_argument("--magnitude-n", type=int,
+                    help="compounds behind the magnitude panel, if not --n")
     ap.add_argument("--ceiling", type=float,
                     help="Tahoe-vs-L1000 agreement on the same compound, once known")
     ap.add_argument("--as-of", default="")
@@ -76,8 +84,8 @@ def main() -> None:
     H = Y0 + len(rows) * ROWH + 150
     if a.fail_count is not None:
         H += 54 + ((a.n + 31) // 32) * 19
-    if a.potency_quartiles:
-        H += 172
+    if a.magnitude_quartiles:
+        H += 215
 
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" font-family="{FONT}">',
@@ -140,15 +148,18 @@ def main() -> None:
               f'does not ({a.fail_count})</text>']
         ty += 40 + rows_n * 19 + 14
 
-    # --- potency: the obvious objection, answered --------------------------
-    if a.potency_quartiles:
-        q = [float(v) for v in a.potency_quartiles.split(",")]
+    # --- response magnitude: the obvious objection, answered ---------------
+    if a.magnitude_quartiles:
+        q = [float(v) for v in a.magnitude_quartiles.split(",")]
+        m = ([float(v) for v in a.magnitude_margins.split(",")]
+             if a.magnitude_margins else [None] * len(q))
         p += [f'<text x="{LEFT}" y="{ty + 14}" font-size="14" font-weight="600" '
-              f'fill="{INK}">It is not just strong perturbagens</text>',
+              f'fill="{INK}">Accuracy rises with how much the drug moved the '
+              f'transcriptome</text>',
               f'<text x="{LEFT}" y="{ty + 35}" font-size="12.5" fill="{MUTED}">'
-              f'Direction agreement by potency quartile over '
-              f'{a.potency_n or a.n} compounds. The library is mostly weak '
-              f'perturbagens.</text>']
+              f'Direction agreement by quartile of genes actually moved, over '
+              f'{a.magnitude_n or a.n} compounds. Not a potency effect: the '
+              f'partition is by measured response.</text>']
         qw, qgap = 150, 14
         lo = min(q) - 0.06
         for k, v in enumerate(q):
@@ -161,15 +172,22 @@ def main() -> None:
                   f'font-weight="600" text-anchor="middle" fill="{INK}">{v:.3f}</text>',
                   f'<text x="{x + qw / 2}" y="{ty + 128}" font-size="12" '
                   f'text-anchor="middle" fill="{MUTED}">'
-                  f'{"weakest" if k == 0 else "strongest" if k == 3 else f"Q{k + 1}"}'
+                  f'{"fewest moved" if k == 0 else "most moved" if k == 3 else f"Q{k + 1}"}'
                   f'</text>']
-        ty += 148
-        if a.potency_r_direction is not None:
-            p.append(f'<text x="{LEFT}" y="{ty}" font-size="12.5" fill="{MUTED}">'
-                     f"Score vs genes moved: r = {a.potency_r_direction:+.2f} for "
-                     f"direction agreement, {a.potency_r_gene:+.2f} for gene-level "
-                     f"correlation. Weak, not absent.</text>")
-            ty += 24
+            if m[k] is not None:
+                p.append(f'<text x="{x + qw / 2}" y="{ty + 145}" font-size="12" '
+                         f'text-anchor="middle" fill="{MUTED}">'
+                         f'margin {m[k]:+.3f}</text>')
+        ty += 166
+        if a.magnitude_r_direction is not None:
+            p += [f'<text x="{LEFT}" y="{ty}" font-size="12.5" fill="{MUTED}">'
+                  f"Score vs genes moved: r = {a.magnitude_r_direction:+.2f} for "
+                  f"direction agreement, {a.magnitude_r_gene:+.2f} gene-level."
+                  f"</text>",
+                  f'<text x="{LEFT}" y="{ty + 19}" font-size="12.5" fill="{MUTED}">'
+                  f"The margins rise with it, so this is not the majority "
+                  f"baseline getting easier on lopsided responses.</text>"]
+            ty += 43
 
     fy = ty + 10
     lines = [
