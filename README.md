@@ -114,6 +114,7 @@ layer, and what baselines any agent component has to beat.
 ```
 cellgemma_screen/
   agent.py       LangGraph evidence agent + single-pass baseline
+  chem.py        one canonicalisation path; InChIKey identity
   prompts.py     prompt construction + output parsing
   inference.py   batched generation, checkpointed per compound
   scoring.py     connectivity, selectivity, dose gate  (no GPU, no LLM)
@@ -133,6 +134,7 @@ scripts/
 tests/
   test_pipeline.py          synthetic scoring check, no GPU needed
   test_agent.py             agent graph check, no API key or network needed
+  test_chem.py              compound identity across sources
 slurm/
   queue_arms.sh    submits the arms in priority order
   run_arm.sbatch   one parameterised arm
@@ -265,6 +267,47 @@ where it stopped.
 
 The GPU is needed **once**. Scoring and controls run on the cached rankings.
 
+## Compound identity across sources
+
+The benchmark library comes from Tahoe's own SMILES; the discovery library comes
+from ChEMBL. Those are not guaranteed to be the same strings for the same drug,
+and two failures follow if they diverge:
+
+- a drug entering the screen twice under two structures **double-counts** in the
+  ranking and can look like a reproducible hit;
+- the **seen-vs-unseen split breaks**, and that split is the project's central
+  claim.
+
+So every SMILES goes through one RDKit path regardless of source -- largest
+fragment (desalt), uncharge, normalise -- and compounds are keyed on the
+**InChIKey of the parent**, never on name and never on a raw SMILES string.
+Erlotinib hydrochloride from ChEMBL and erlotinib from Tahoe collapse to one
+record.
+
+**One rule that is easy to get backwards:** match on the canonical key, but
+*prompt with the source's original SMILES* for the benchmark arm. The benchmark
+compares predictions against Tahoe's measurements, so the prompt must carry the
+exact string the model was trained on. Canonicalising the prompt would quietly
+change the input being compared. `Compound` keeps both.
+
+### Three match classes, not two
+
+| Class | Tier | Meaning |
+|---|---|---|
+| `seen` | A | Full InChIKey is in a fine-tuning set |
+| `near_seen` | A* | Skeleton matches, stereochemistry or protonation differs |
+| `unseen` | B | Skeleton absent from every fine-tuning set |
+
+`near_seen` exists because an enantiomer of a training compound is not honestly
+"unseen chemistry". Counting it as unseen would overstate the generalisation
+result. `02_build_library.py` reports the three counts and flags any drug name
+that maps to more than one structure, which means a source has it wrong.
+
+**This needs all four fine-tuning sources, not just Tahoe.** CellGemma was
+fine-tuned on Tahoe-100M, LINCS L1000, SciPlex 3 and EmeraldBay. Pass each with
+`--training-smiles`; with Tahoe alone, compounds LINCS profiled would be
+mislabelled unseen and the generalisation claim would be inflated.
+
 ## Limitations, stated up front
 
 Things a reviewer would find; better to have named them first.
@@ -305,6 +348,7 @@ extrapolation however it is dressed up.
 ```
 python tests/test_pipeline.py          # scoring assertions
 python tests/test_agent.py             # agent graph assertions
+python tests/test_chem.py              # compound identity assertions
 python scripts/make_validation_figure.py   # regenerates the figure above
 ```
 
