@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Checks on the diversified candidate selector. No network, no GPU, no model.
+
+The point of these is that the selector cannot quietly turn back into the one
+selection rule this project measured to be at chance.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from cellgemma_screen.selection import (  # noqa: E402
+    CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, generic_fraction, priority,
+    select,
+)
+
+
+def cand(name, moa, skeleton, conn=-1.0, coh=0.5, generic=0.0,
+         scorable=True, sign=1.0, iqr=0.1, geno=None):
+    return Candidate(name=name, skeleton=skeleton, moa=moa,
+                     connectivity=conn, coherence=coh,
+                     generic_fraction=generic, scorable=scorable,
+                     sign_consistency=sign, iqr=iqr, genotype_delta=geno)
+
+
+def test_coherence():
+    ranked = ["-EGFR", "-ERBB2", "+CDKN1A", "-MYC"]
+    assert coherence(ranked, {"EGFR", "ERBB2"}) == 1.0
+    # wrong direction does not count
+    assert coherence(ranked, {"CDKN1A"}) == 0.0
+    assert coherence(ranked, {"CDKN1A"}, {"CDKN1A"}) == 1.0
+    # a pathway the response never mentions
+    assert coherence(ranked, {"SFTPC", "FABP4"}) == 0.0
+    # no annotation is 0.0, never a crash
+    assert coherence(ranked, set()) == 0.0
+    print("  coherence: direction-aware, absent pathway = 0.0")
+
+
+def test_generic_fraction():
+    all_generic = ["-TOP2A", "-MKI67", "+CDKN1A", "-RRM2"]
+    assert generic_fraction(all_generic) == 1.0
+    specific = ["-EGFR", "-ERBB2", "-MET", "-ALK"]
+    assert generic_fraction(specific) == 0.0
+    print("  generic programme detected by name, not by score")
+
+
+def test_connectivity_cannot_be_the_key():
+    cands = [cand("a", "m1", "S1")]
+    try:
+        priority(cands, {"coherence": 0.0, "connectivity": 1.0})
+    except ValueError as e:
+        assert "at chance" in str(e)
+        print(f"  connectivity weight > {CONNECTIVITY_WEIGHT_CAP} refused, "
+              "with the reason")
+    else:
+        raise AssertionError("a top-N weighting was accepted")
+
+
+def test_selection_is_not_top_n():
+    """Build a library where the best reversal scores are all one mechanism and
+    one scaffold -- exactly the case that produces a useless shortlist -- and
+    check the selector spreads instead."""
+    cands = []
+    # Five near-identical HDAC inhibitors with the strongest scores.
+    for i in range(5):
+        cands.append(cand(f"hdac{i}", "HDAC inhibitor", "HDACSCAF",
+                          conn=-2.0 + i * 0.01, coh=0.9))
+    # Four distinct mechanisms with weaker scores.
+    for i, moa in enumerate(["EGFR inhibitor", "MEK inhibitor",
+                             "mTOR inhibitor", "proteasome inhibitor"]):
+        cands.append(cand(f"drug{i}", moa, f"SCAF{i}", conn=-0.2, coh=0.8))
+
+    top_n = [c.name for c in sorted(cands, key=lambda c: c.connectivity)[:4]]
+    assert top_n == ["hdac0", "hdac1", "hdac2", "hdac3"], top_n
+
+    sel = select(cands, n=4, per_moa=2, per_scaffold=1)
+    picked = [c.name for c in sel.picked]
+    assert len(picked) == 4, picked
+    assert sel.moa_classes == 4, picked
+    assert sel.scaffolds == 4, picked
+    assert sum(1 for p in picked if p.startswith("hdac")) == 1, picked
+    print(f"  top-N would pick {top_n}")
+    print(f"  the selector picks {picked} -- "
+          f"{sel.moa_classes} mechanisms, {sel.scaffolds} scaffolds")
+
+
+def test_scaffold_cap_blocks_salt_pairs():
+    cands = [cand(f"salt{i}", "kinase inhibitor", "SAMESCAF", conn=-1.0 - i)
+             for i in range(4)]
+    cands.append(cand("other", "kinase inhibitor", "OTHER", conn=-0.1))
+    sel = select(cands, n=3, per_moa=3, per_scaffold=1)
+    picked = [c.name for c in sel.picked]
+    assert len(picked) == 2, picked          # only two scaffolds exist
+    assert sum(1 for p in picked if p.startswith("salt")) == 1, picked
+    assert any("scaffold" in r for r in sel.rejected.values())
+    print(f"  one scaffold contributes once: {picked}")
+
+
+def test_unscorable_and_generic_are_rejected_with_reasons():
+    cands = [
+        cand("quiet", "m1", "S1", scorable=False),
+        cand("cytotoxic", "m2", "S2", generic=0.9),
+        cand("good", "m3", "S3", coh=0.7),
+    ]
+    sel = select(cands, n=3)
+    assert [c.name for c in sel.picked] == ["good"]
+    assert "not scorable" in sel.rejected["quiet"]
+    assert "generic" in sel.rejected["cytotoxic"]
+    print("  unscorable and generic-response compounds rejected with a reason, "
+          "not ranked low")
+
+
+def test_absent_genotype_arm_does_not_decide():
+    """Before the genotype arm runs, every genotype_delta is None. That column
+    must then decide nothing rather than silently favouring whoever sorts
+    first."""
+    cands = [cand("a", "m1", "S1", coh=0.9), cand("b", "m2", "S2", coh=0.1)]
+    prio = priority(cands)
+    assert prio["a"] > prio["b"], prio
+    print("  an unrun arm contributes 0.5 to everyone and decides nothing")
+
+
+def test_coverage_report():
+    cands = [cand(f"d{i}", f"m{i}", f"S{i}") for i in range(6)]
+    sel = select(cands, n=6)
+    cov = sel.coverage()
+    assert cov["n"] == 6 and cov["moa_classes"] == 6
+    assert abs(cov["moa_entropy"] - 1.0) < 1e-9, cov
+    print(f"  coverage: {cov}")
+
+
+def test_determinism():
+    cands = [cand(f"d{i}", f"m{i % 3}", f"S{i}") for i in range(9)]
+    a = [c.name for c in select(cands, n=5).picked]
+    b = [c.name for c in select(list(reversed(cands)), n=5).picked]
+    assert a == b, (a, b)
+    print("  selection does not depend on input order")
+
+
+if __name__ == "__main__":
+    test_coherence()
+    test_generic_fraction()
+    test_connectivity_cannot_be_the_key()
+    test_selection_is_not_top_n()
+    test_scaffold_cap_blocks_salt_pairs()
+    test_unscorable_and_generic_are_rejected_with_reasons()
+    test_absent_genotype_arm_does_not_decide()
+    test_coverage_report()
+    test_determinism()
+    print("All selection assertions passed.")

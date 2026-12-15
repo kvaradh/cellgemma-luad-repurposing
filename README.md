@@ -189,6 +189,7 @@ cellgemma_screen/
   agent.py       LangGraph evidence agent + single-pass baseline
   chem.py        one canonicalisation path; InChIKey identity
   prompts.py     prompt construction + output parsing
+  selection.py   the diversified candidate set -- NOT a top-N by hit score
   inference.py   batched generation, checkpointed per compound
   scoring.py     connectivity, selectivity, dose gate  (no GPU, no LLM)
   l1000.py       measured L1000 Level 5 access + the classical baseline's data
@@ -213,12 +214,14 @@ scripts/
   12_compare_methods.py     the three CellGemma-vs-L1000 comparisons
   13_repurposing_hub_library.py  approved-drug library with curated mechanisms
   14_measurement_ceiling.py how well L1000 agrees with itself
+  22_select_candidates.py   builds the shortlist the agent evaluates
   make_comparison_figure.py regenerates docs/method_comparison.svg
 tests/
   test_pipeline.py          synthetic scoring check, no GPU needed
   test_agent.py             agent graph check, no API key or network needed
   test_l1000.py             baseline + comparison metric checks, no network
   test_chem.py              compound identity across sources
+  test_selection.py         the selector cannot degenerate to top-N
 slurm/
   queue_arms.sh    submits the arms in priority order
   run_arm.sbatch   one parameterised arm
@@ -961,7 +964,9 @@ and are easy to conflate.
 
 The second is the step a repurposing screen rests on. The model works; the
 *method built on top of it* does not, at least for this disease and this
-signature.
+signature. What follows from that is a change to how the shortlist is built, not
+the end of the screen -- see [how candidates are picked
+instead](#so-how-are-candidates-picked-instead).
 
 ### Why: the statistic's weights land where the signature is uninformative
 
@@ -1041,7 +1046,53 @@ apparent deficit came from scoring genes the drug never touched, where the
 measured direction is arbitrary noise. The model was not weak on signature
 genes; the comparison was scoring coin flips.
 
-### What is being tried
+### So how are candidates picked instead?
+
+**The screen is not cancelled by this result; one selection rule is.** What was
+measured to be at chance is specifically *sort the library by reversal score and
+take the top N*. That rule is now kept in the repository as a reported baseline
+and is not allowed to choose anything.
+
+The shortlist the evidence agent evaluates is built as a **diversified candidate
+set** instead (`cellgemma_screen/selection.py`,
+`scripts/22_select_candidates.py`):
+
+- **Round-robin across mechanism-of-action classes**, not top-N. Pass one takes
+  the best candidate from every class, pass two the second-best, so a class
+  cannot occupy the shortlist however strong its members look.
+- **At most one compound per chemical scaffold** (InChIKey block 1), which is
+  what stops four salts or four analogues of one drug filling the panel. The
+  salt-pair control measured how tightly those cluster: 0.054 within a pair
+  against 0.317 between random compounds.
+- **The predicted response enters as one input among four**, weighted
+  coherence 0.40, genotype consistency 0.25, stability 0.20, connectivity 0.15.
+  The connectivity weight is capped at **0.25 in code**: passing a weighting
+  that makes the reversal score the sort key raises an error that names this
+  result. The cap is the finding expressed as a guard rather than as a comment,
+  because the comment is what gets ignored.
+- **Coherence** asks whether the predicted response looks like the compound's
+  own curated target pathway rather than the generic stress programme. It is a
+  weak proxy and is labelled as one -- a drug need not move its target's
+  transcript -- so it is weighted, never used as a filter, and compounds with no
+  annotation compete in an `unannotated` class instead of being dropped.
+- **Compounds whose predicted response is mostly the generic programme are
+  rejected with a reason**, not ranked low. TOP2A moves in 247-251 of 375
+  compounds and CYP24A1 in 212-226; a panel built on those genes is the
+  cytotoxic-dominated hit list oncology screens always produce.
+
+Why a diverse panel is the right answer to an uninformative ranking rather than
+a consolation prize: if the score cannot tell you which compound is best, the
+rational move is to spend the slots on *different hypotheses* rather than on
+twenty versions of whichever compound the statistic liked. A panel spread over
+mechanisms also survives the ranking being wrong, which a top-N list does not.
+It does mean testing a wider slice of the library, which costs nothing here --
+every one of the 2,201 compounds is predicted anyway.
+
+The script prints the top-N-by-reversal-score beside the selected set and
+reports how many compounds they share, so a reader can see the two disagree.
+That overlap is a reported number, not an input.
+
+### What is being tried on the signature itself
 
 Building the disease signature from **genes that drugs actually move in the cell
 line**, rather than from tumour-versus-normal extremes. That targets the

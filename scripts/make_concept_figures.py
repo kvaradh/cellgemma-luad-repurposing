@@ -196,17 +196,17 @@ def pipeline_overview() -> None:
          "predicts the ranked +/- gene response; 30 stochastic draws "
          "per compound", True, False),
         ("Connectivity",
-         "re-sign the ranking, weighted KS against the TCGA-LUAD tumour "
-         "signature", False, False),
-        ("Filters",
-         "reachable dose vs human Cmax; selective vs generic cytotoxicity",
-         False, False),
+         "weighted KS vs the TCGA-LUAD signature. At chance for ranking: "
+         "reported, not used", False, False),
+        ("Diversified set",
+         "round-robin over mechanism classes, one compound per scaffold, "
+         "hit score capped at 0.15", False, False),
         ("Evidence agent",
          "LangGraph retrieval loop over Europe PMC; every citation "
          "re-fetched and checked", True, False),
         ("Candidates",
-         "ranked hits with a cited rationale and stated confounders",
-         False, True),
+         "a mechanism-diverse panel, each with a cited rationale and "
+         "stated confounders", False, True),
     ]
 
     # (kind, title, body, accent). Two baselines the method has to beat and
