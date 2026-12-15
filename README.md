@@ -1473,6 +1473,8 @@ sentence would be overclaiming.
 
 ### The retrieval control: a real experiment does no better
 
+![A real experiment does no better than the model](docs/retrieval_control.svg)
+
 The sharpest test of whether a model knows anything drug-*specific* needs no
 signature and no scoring choice at all. Correlate one predicted response against
 every measured response, and ask where the matching compound's own measurement
