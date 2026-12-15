@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cellgemma_screen.inference import (  # noqa: E402
-    MODEL_ID, env_shard, load_model, run_compound, shard,
+    MODEL_ID, check_shard_config, env_shard, load_model, run_compound, shard,
 )
 from cellgemma_screen.prompts import (  # noqa: E402
     SmallMolecule, require_verified_preamble,
@@ -50,7 +50,13 @@ def main() -> None:
                     choices=[0.05, 0.5, 5.0],
                     help="Tahoe doses only; other values are off-distribution")
     ap.add_argument("--unit", default="uM")
-    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--batch-size", type=int, default=16,
+                    help="16 leaves ~17GB spare on a 44GB card. 32 OOMs: peak "
+                         "memory is set by the LONGEST sequence in a batch and "
+                         "~49%% of generations exceed 2,000 genes.")
+    ap.add_argument("--n-shards", type=int,
+                    help="pin the shard count instead of taking it from "
+                         "SLURM_ARRAY_TASK_COUNT")
     ap.add_argument("--max-new-tokens", type=int, default=8192,
                     help="generation is sequence-bound, so this is the main "
                          "speed lever. Validate any cap with "
@@ -90,6 +96,9 @@ def main() -> None:
         sys.exit("no control cells -- run 01_build_signature.py first")
 
     task_id, n_tasks = env_shard()
+    if args.n_shards:
+        n_tasks = args.n_shards
+    check_shard_config(Path(args.out), n_tasks)
     mine = shard(drugs, task_id, n_tasks)
 
     out_dir = Path(args.out) / f"shard_{task_id:03d}"

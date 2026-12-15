@@ -136,3 +136,40 @@ def env_shard() -> tuple[int, int]:
         int(os.environ.get("SLURM_ARRAY_TASK_ID", 0)),
         int(os.environ.get("SLURM_ARRAY_TASK_COUNT", 1)),
     )
+
+
+SHARD_STAMP = "shard_config.json"
+
+
+def check_shard_config(out_root: Path, n_shards: int) -> None:
+    """Refuse to continue a run with a different shard count than it started.
+
+    A shard's compounds are `items[shard_id::n_shards]`, so n_shards determines
+    the partition. Resubmitting only the FAILED tasks of an array changes
+    SLURM_ARRAY_TASK_COUNT, which silently repartitions every compound against
+    a new stride: some are redone, some are never run, nothing errors, and the
+    final count simply never reaches the expected total.
+
+    The first run stamps its shard count; later runs must match or be told to
+    start a new output directory. To rerun failed tasks, resubmit the SAME
+    array size and let per-compound checkpointing skip the finished work.
+    """
+    out_root.mkdir(parents=True, exist_ok=True)
+    stamp = out_root / SHARD_STAMP
+    if not stamp.exists():
+        stamp.write_text(json.dumps({"n_shards": n_shards}))
+        return
+    prev = json.loads(stamp.read_text())["n_shards"]
+    if prev != n_shards:
+        raise SystemExit(
+            f"\nSHARD COUNT MISMATCH in {out_root}\n"
+            f"  this run : {n_shards}\n"
+            f"  started  : {prev}\n\n"
+            "Compounds are assigned by items[shard::n_shards], so continuing\n"
+            "with a different count would repartition everything: some\n"
+            "compounds redone, others never run, no error, and a final count\n"
+            "that never reaches the expected total.\n\n"
+            "To rerun failed tasks, resubmit the SAME array size --\n"
+            f"  sbatch --array=0-{prev - 1}%8 ...\n"
+            "-- and per-compound checkpointing will skip finished work.\n"
+            "To change the shard count, use a fresh --out directory.\n")

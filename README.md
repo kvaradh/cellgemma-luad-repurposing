@@ -385,6 +385,33 @@ fine-tuned on Tahoe-100M, LINCS L1000, SciPlex 3 and EmeraldBay. Pass each with
 `--training-smiles`; with Tahoe alone, compounds LINCS profiled would be
 mislabelled unseen and the generalisation claim would be inflated.
 
+## Hazards
+
+Three ways this pipeline fails silently. Each is now blocked in code; they are
+recorded because the next person to touch it will not know.
+
+**Resubmitting a repair array with a different size repartitions everything.**
+A shard's compounds are `items[task_id::n_shards]`, and `n_shards` comes from
+`SLURM_ARRAY_TASK_COUNT`. Resubmit only the failed tasks of a 32-task array as
+a 4-task array and every compound is reassigned against a new stride: some
+redone, most never run, **no error**, and a final count that simply never
+reaches the expected total. `03_run_screen.py` now stamps the shard count in
+the output directory and refuses a mismatch. To rerun failures, resubmit the
+**same** array size and let per-compound checkpointing skip finished work.
+
+**Reasoning models return a thinking block first.** `response.content[0].text`
+raises `AttributeError` on Opus 5.5. This cost a run: the screen completed,
+reached the evidence step, and died on its first model call. Use
+`evidence.first_text()`, which selects the first text-type block and names the
+`stop_reason` if there is none.
+
+**Batch 32 OOMs on a 44 GB card.** Peak memory is set by the *longest* sequence
+in a batch, and output length varies enormously: median 1,196 genes, mean 1,756,
+p95 3,682, max 3,972, with **49% of generations over 2,000**. A batch that draws
+several long ones blows the margin. Batch 16 leaves ~17 GB spare and is the
+default. (An earlier median of 266 came from an unrepresentative file; the
+figures above are over 1,050 records, with zero duplicate genes at any length.)
+
 ## Limitations, stated up front
 
 Things a reviewer would find; better to have named them first.

@@ -75,6 +75,25 @@ class Evidence:
         return [c for c in self.citations if c.verified]
 
 
+def first_text(response) -> str:
+    """Text of the first TEXT block in an Anthropic response.
+
+    Reasoning models return a thinking block FIRST, so response.content[0].text
+    raises AttributeError. This cost a full run: the screen completed, reached
+    the evidence step, and died on its first call.
+    """
+    for block in response.content:
+        if getattr(block, "type", None) == "text":
+            return block.text
+        if getattr(block, "text", None) is not None and \
+                getattr(block, "type", None) != "thinking":
+            return block.text
+    raise ValueError(
+        f"no text block in response: stop_reason="
+        f"{getattr(response, 'stop_reason', '?')}, block types="
+        f"{[getattr(b, 'type', '?') for b in response.content]}")
+
+
 def search_epmc(query: str, page_size: int = 10, retries: int = 3) -> list[Citation]:
     """Search Europe PMC. Returns parsed citations, never free text."""
     params = {

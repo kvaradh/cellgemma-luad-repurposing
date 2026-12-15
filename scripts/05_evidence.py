@@ -32,7 +32,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.agent import run_agent, run_single_pass  # noqa: E402
-from cellgemma_screen.evidence import search_epmc  # noqa: E402
+from cellgemma_screen.evidence import first_text, search_epmc  # noqa: E402
 
 VERDICT_SCORE = {
     "STRONG": 3, "PLAUSIBLE": 2, "WEAK": 1, "INSUFFICIENT_EVIDENCE": 0,
@@ -66,7 +66,7 @@ def ask_llm(prompt: str, model: str) -> str:
         model=model, max_tokens=700,
         messages=[{"role": "user", "content": prompt}],
     )
-    return r.content[0].text
+    return first_text(r)
 
 
 def parse_verdict(text: str) -> tuple[str, str]:
