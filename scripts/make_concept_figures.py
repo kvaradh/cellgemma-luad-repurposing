@@ -229,7 +229,7 @@ def pipeline_overview() -> None:
          "correlation can ever be reported for it.", S1),
         ("Control", "Is the effect the allele?",
          "Adagrasib binds the G12C cysteine covalently, so it should separate "
-         "NCI-H358 (G12C) from A549 (G12S). Trametinib acts downstream at MEK and "
+         "NCI-H2030 (G12C) from A549 (G12S). Trametinib acts downstream at MEK "
          "should hit both, which also controls the TP53 difference.", S1),
     ]
 

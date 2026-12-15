@@ -28,9 +28,9 @@ echo "1/3  benchmark  (~5.0 wall-h) -- full length, never truncated"
 ARM=benchmark CELLS=10 SAMPLES=3 NSHARDS=8 ONLY=data/tier_a_benchmark.txt \
   sbatch --array=0-7%8 --job-name=cg-benchmark slurm/run_arm.sbatch
 
-echo "2/3  genotype   (~1.3 wall-h) -- A549 and NCI-H358"
-for LINE in A549 NCIH358; do
-  ARM="genotype_${LINE}" LINE="$LINE" CELLS=4 SAMPLES=6 NSHARDS=4 \
+echo "2/3  genotype   (~1.6 wall-h) -- A549 and NCI-H2030, one task per line"
+for LINE in A549 NCIH2030; do
+  ARM="genotype_${LINE}" LINE="$LINE" CELLS=10 SAMPLES=3 NSHARDS=4 \
     ONLY=data/genotype_panel.txt \
     sbatch --array=0-3%4 --job-name="cg-geno-${LINE}" slurm/run_arm.sbatch
 done
