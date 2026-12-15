@@ -34,6 +34,10 @@ honest, and each is enforced below rather than written in a caption:
 from __future__ import annotations
 
 import csv
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -102,6 +106,116 @@ def read_siginfo(
                 qc_pass=d["qc_pass"] == "1",
             ))
     return out
+
+
+class RemoteLevel5:
+    """Random access into the 35.5 GB Level 5 GCTX without downloading it.
+
+    The matrix is stored uncompressed and contiguous, one signature per row, so
+    once its byte offset is known every read is arithmetic and can go out as an
+    ordinary HTTP range request. Reading through h5py instead works but is ~50x
+    slower here: it serialises every read behind one remote file object and
+    fetches a whole block per 49 KB row.
+    """
+
+    def __init__(self, workers: int = 32, max_gap: int = 64):
+        try:
+            import fsspec
+            import h5py
+        except ImportError:  # pragma: no cover - environment problem, not logic
+            sys.exit("need h5py and fsspec: pip install h5py fsspec aiohttp")
+        self.url = f"{CLUE_BASE}/{LEVEL5_CP}"
+        fh = fsspec.open(self.url, "rb", block_size=1 << 20).open()
+        h = h5py.File(fh, "r")
+        mat = h["0/DATA/0/matrix"]
+        self.offset = mat.id.get_offset()
+        if self.offset is None:
+            sys.exit("matrix is not contiguous in this build of the GCTX")
+        self.row_bytes = mat.shape[1] * mat.dtype.itemsize
+        self.sig_index = {b.decode(): i for i, b in enumerate(h["0/META/COL/id"][:])}
+        self.row_ids = [b.decode() for b in h["0/META/ROW/id"][:]]
+        self.workers = workers
+        self.max_gap = max_gap
+
+    @staticmethod
+    def _spans(sorted_rows: list[int], max_gap: int) -> list[tuple[int, int]]:
+        """Group row indices into spans worth fetching as one request.
+
+        The wanted rows are not evenly spread: CMap builds the matrix plate by
+        plate, so one cell line's signatures come in dense blocks. A round trip
+        per 49 KB row is dominated by latency, and bridging a gap of a few rows
+        reads some rows that are thrown away while saving far more in round
+        trips than it wastes in bytes.
+        """
+        spans: list[tuple[int, int]] = []
+        start = prev = sorted_rows[0]
+        for r in sorted_rows[1:]:
+            if r - prev <= max_gap:
+                prev = r
+                continue
+            spans.append((start, prev))
+            start = prev = r
+        spans.append((start, prev))
+        return spans
+
+    def read(self, sig_ids: list[str], progress: bool = True) -> np.ndarray:
+        """Fetch these signatures, in the order given, as a float16 matrix."""
+        import requests
+
+        want: dict[int, list[int]] = {}
+        for k, sid in enumerate(sig_ids):
+            want.setdefault(self.sig_index[sid], []).append(k)
+        spans = self._spans(sorted(want), self.max_gap)
+        span_rows = sum(e - s + 1 for s, e in spans)
+        if progress:
+            print(f"{len(spans)} range requests covering {span_rows} rows "
+                  f"({span_rows / len(want):.1f}x read amplification)")
+
+        out = np.empty((len(sig_ids), self.row_bytes // 4), dtype=np.float16)
+        tls = threading.local()
+        lock = threading.Lock()
+        done = [0]
+        t0 = time.time()
+
+        def pull(span: tuple[int, int]) -> None:
+            lo, hi = span
+            sess = getattr(tls, "sess", None)
+            if sess is None:
+                sess = tls.sess = requests.Session()
+            start = self.offset + lo * self.row_bytes
+            end = self.offset + (hi + 1) * self.row_bytes - 1
+            for attempt in range(4):
+                try:
+                    r = sess.get(self.url, headers={"Range": f"bytes={start}-{end}"},
+                                 timeout=180)
+                    r.raise_for_status()
+                    buf = r.content
+                    if len(buf) != end - start + 1:
+                        raise OSError(f"short read {len(buf)} != {end - start + 1}")
+                    break
+                except Exception as e:  # noqa: BLE001
+                    if attempt == 3:
+                        raise
+                    time.sleep(2**attempt)
+                    print(f"    retry rows {lo}-{hi}: {e}", flush=True)
+            block = np.frombuffer(buf, dtype="<f4").reshape(hi - lo + 1, -1)
+            for row in range(lo, hi + 1):
+                if row in want:
+                    for k in want[row]:
+                        out[k] = block[row - lo].astype(np.float16)
+            with lock:
+                done[0] += hi - lo + 1
+                d = done[0]
+            if progress and d % 2000 < (hi - lo + 1):
+                rate = d / max(time.time() - t0, 1e-9)
+                print(f"  {d}/{span_rows} rows  {rate:.0f} row/s", flush=True)
+
+        with ThreadPoolExecutor(max_workers=self.workers) as ex:
+            list(ex.map(pull, spans))
+        if progress:
+            print(f"  fetched {len(sig_ids)} signatures in "
+                  f"{time.time() - t0:.1f} s")
+        return out
 
 
 def read_geneinfo(path: str | Path) -> dict[str, str]:

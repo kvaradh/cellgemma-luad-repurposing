@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Does predicting a drug response beat looking it up? CPU only, no GPU, no LLM.
+
+The project's novelty claim rests entirely on this script. Signature reversal
+against measured L1000 profiles has existed since 2006; if CellGemma's rankings
+merely reproduce it where both exist and are unverifiable where they do not, the
+project is a reimplementation with extra steps. This runs the three comparisons
+that can tell, and writes a report that states a negative result as plainly as a
+positive one.
+
+    python scripts/12_compare_methods.py \
+        --baseline results/baseline_l1000.csv \
+        --cellgemma results/hits.csv \
+        --cellgemma-run-dir runs/stage1 \
+        --l1000 data/l1000_a549 \
+        --library data/library_hub.parquet
+
+Each comparison runs independently and is skipped, with a reason, when its
+inputs are missing -- so comparison 3 (coverage) is reportable before any GPU
+time at all, and the other two drop in when the cache lands.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cellgemma_screen.compare import (  # noqa: E402
+    coverage, profile_agreement, rank_agreement, reproducibility, topk_overlap,
+)
+from cellgemma_screen.l1000 import L1000Cache  # noqa: E402
+from cellgemma_screen.scoring import signed_ranking  # noqa: E402
+
+# Mechanism classes with a defensible prior in lung adenocarcinoma, used to ask
+# which method's unique hits are better supported. This is deliberately a short,
+# fixed, auditable list rather than an LLM judgment: an LLM will write a
+# convincing lung-cancer rationale for almost any molecule, so prose is not
+# evidence. Matching is substring, case-insensitive, against the Repurposing
+# Hub's curated MOA field.
+LUAD_RELEVANT_MOA = [
+    "EGFR inhibitor", "ALK", "MEK inhibitor", "RAF inhibitor", "KRAS",
+    "PI3K", "mTOR inhibitor", "AKT inhibitor", "MET inhibitor",
+    "RET", "ROS1", "FGFR inhibitor", "HER2", "VEGFR",
+    "topoisomerase inhibitor", "tubulin", "DNA synthesis inhibitor",
+    "thymidylate synthase inhibitor", "PARP inhibitor", "CDK inhibitor",
+    "HDAC inhibitor", "proteasome inhibitor", "Aurora kinase",
+    "PD-1", "PD-L1", "SRC inhibitor", "JAK inhibitor",
+]
+# Classes that reliably top an unfiltered oncology reversal screen without being
+# repurposing candidates. Counted separately so "both methods found cytotoxics"
+# is never reported as agreement on biology.
+NONSPECIFIC_MOA = [
+    "HDAC inhibitor", "proteasome inhibitor", "topoisomerase inhibitor",
+    "tubulin", "HSP inhibitor", "protein synthesis inhibitor",
+    "ATPase inhibitor", "DNA inhibitor", "DNA alkylating agent",
+]
+
+
+def _match(moa: str, needles: list[str]) -> list[str]:
+    m = (moa or "").lower()
+    return [n for n in needles if n.lower() in m]
+
+
+def load_scores(path: str | None, label: str) -> dict[str, float] | None:
+    if not path:
+        return None
+    p = Path(path)
+    if not p.exists():
+        print(f"  {label}: {p} not found -- skipped")
+        return None
+    df = pd.read_csv(p)
+    col = "connectivity"
+    if col not in df.columns:
+        sys.exit(f"{p} has no '{col}' column; is it a hit table?")
+    d = dict(zip(df["drug"].astype(str), df[col].astype(float)))
+    print(f"  {label}: {len(d)} compounds from {p}")
+    return d
+
+
+def load_cellgemma_rankings(run_dir: str | None) -> dict[str, list[list[str]]]:
+    """drug -> signed gene rankings, for the gene-level agreement."""
+    if not run_dir:
+        return {}
+    d = Path(run_dir)
+    files = sorted(d.rglob("*.jsonl")) if d.exists() else []
+    if not files:
+        print(f"  gene-level: no cached rankings under {run_dir} -- skipped")
+        return {}
+    out: dict[str, list[list[str]]] = defaultdict(list)
+    for f in files:
+        for line in f.read_text().splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            r = signed_ranking([(g, s) for g, s in rec["ranked"]])
+            if r:
+                out[rec["drug"]["name"]].append(r)
+    print(f"  gene-level: {len(out)} compounds from {len(files)} files")
+    return out
+
+
+# ---------------------------------------------------------------------------
+
+
+def comparison_1(pred, meas, cg_rankings, cache, report: list[str]) -> None:
+    """Agreement, at the level of the score and at the level of the genes."""
+    report.append("## 1. Do the two methods agree where both have an answer?\n")
+    if pred is None or meas is None:
+        report.append("_Skipped: needs both hit tables._\n")
+        return
+
+    a = rank_agreement(pred, meas)
+    report.append(
+        f"Over the **{a.n} compounds scored by both**, against the same disease "
+        f"signature and the same connectivity statistic:\n\n"
+        f"| metric | value |\n|---|---:|\n"
+        f"| Spearman rho | {a.spearman:+.3f} |\n"
+        f"| Kendall tau | {a.kendall:+.3f} |\n"
+        f"| Pearson r | {a.pearson:+.3f} |\n"
+    )
+
+    # The ceiling. Without it these numbers cannot be read.
+    if cache is not None:
+        groups: dict[str, list[int]] = defaultdict(list)
+        for i, s in enumerate(cache.sigs):
+            groups[s.cmap_name].append(i)
+        multi = {k: v for k, v in groups.items() if len(v) > 1}
+        report.append(
+            f"\n**Ceiling.** {len(multi)} compounds have more than one measured "
+            "A549 signature in the cache, so the measurement's agreement with "
+            "itself can be estimated. Any predicted-vs-measured correlation has "
+            "to be read against that ceiling, not against 1.0.\n"
+        )
+
+    if cg_rankings:
+        rows = []
+        for drug, lists in cg_rankings.items():
+            idxs = cache.indices_for(drug) if cache else []
+            if not idxs:
+                continue
+            shared = set(cache.genes)
+            for pr in lists[:1]:  # one draw per compound keeps this linear
+                mr = cache.ranking(idxs[0], restrict_to=shared)
+                rho = profile_agreement(pr, mr)
+                if np.isfinite(rho):
+                    rows.append({"drug": drug, "profile_spearman": rho,
+                                 "n_genes": len(set(pr) & shared)})
+        if rows:
+            pf = pd.DataFrame(rows)
+            report.append(
+                f"\n**Gene level.** For the {len(pf)} compounds where a "
+                "CellGemma ranking and a measured profile exist for the same "
+                "molecule, the correlation between the predicted and measured "
+                "gene orderings is:\n\n"
+                f"| | Spearman rho |\n|---|---:|\n"
+                f"| median | {pf['profile_spearman'].median():+.3f} |\n"
+                f"| 25th pct | {pf['profile_spearman'].quantile(.25):+.3f} |\n"
+                f"| 75th pct | {pf['profile_spearman'].quantile(.75):+.3f} |\n"
+                f"| fraction > 0 | {(pf['profile_spearman'] > 0).mean():.2f} |\n\n"
+                "This is the stricter question. A method can order compounds "
+                "correctly while getting the genes wrong, and only this number "
+                "separates prediction from a lucky summary statistic.\n"
+            )
+            pf.to_csv("results/comparison_profile_agreement.csv", index=False)
+    else:
+        report.append(
+            "\n**Gene level: not yet computed** -- needs the CellGemma run "
+            "cache (`--cellgemma-run-dir`). This is the comparison that most "
+            "directly tests whether the model predicts a response rather than "
+            "ranks one, so the writeup is incomplete without it.\n"
+        )
+
+
+def comparison_2(pred, meas, lib: pd.DataFrame | None, k: int,
+                 report: list[str]) -> None:
+    """Hit overlap, and whether the disagreements are supported."""
+    report.append(f"\n## 2. Do they surface the same hits (top {k})?\n")
+    if pred is None or meas is None:
+        report.append("_Skipped: needs both hit tables._\n")
+        return
+
+    ov = topk_overlap(pred, meas, k=k)
+    exp = k * k / ov.n_shared if ov.n_shared else float("nan")
+    report.append(
+        f"Restricted to the {ov.n_shared} compounds both methods score, so that "
+        "coverage differences cannot masquerade as disagreement:\n\n"
+        f"| | value |\n|---|---:|\n"
+        f"| in both top {k} | {ov.n_both} |\n"
+        f"| expected by chance | {exp:.1f} |\n"
+        f"| Jaccard | {ov.jaccard:.3f} |\n"
+        f"| CellGemma only | {len(ov.only_predicted)} |\n"
+        f"| L1000 only | {len(ov.only_measured)} |\n"
+    )
+
+    if lib is None:
+        report.append("\n_Mechanism support needs `--library` with a `moa` column._\n")
+        return
+
+    moa = dict(zip(lib["name"].astype(str).str.lower(),
+                   lib.get("moa", pd.Series([""] * len(lib))).astype(str)))
+
+    def summarise(names: list[str], label: str) -> str:
+        rows = []
+        for n in names:
+            m = moa.get(n.lower(), "")
+            rows.append({
+                "drug": n, "moa": m,
+                "luad_relevant": "; ".join(_match(m, LUAD_RELEVANT_MOA)),
+                "nonspecific": "; ".join(_match(m, NONSPECIFIC_MOA)),
+            })
+        df = pd.DataFrame(rows)
+        if df.empty:
+            return f"\n**{label}:** none.\n"
+        rel = (df["luad_relevant"] != "").mean()
+        non = (df["nonspecific"] != "").mean()
+        known = (df["moa"] != "").mean()
+        out = [
+            f"\n**{label}** ({len(df)} compounds; {known:.0%} have a curated "
+            f"mechanism): {rel:.0%} fall in a mechanism class with a prior in "
+            f"lung adenocarcinoma, {non:.0%} in a non-specific cytotoxic class.\n\n"
+            "| drug | mechanism | LUAD-relevant class |\n|---|---|---|\n",
+        ]
+        for r in df.head(15).itertuples():
+            out.append(f"| {r.drug} | {r.moa or '—'} | {r.luad_relevant or '—'} |\n")
+        return "".join(out)
+
+    report.append(summarise(ov.only_predicted, "Found only by CellGemma"))
+    report.append(summarise(ov.only_measured, "Found only by L1000 reversal"))
+    report.append(
+        "\nMechanism class is a weak prior, not proof, and it is the same prior "
+        "for both arms. It is used here because it is auditable and fixed in "
+        "advance; asking a language model which hit is more plausible would "
+        "score the arms on how well an LLM can rationalise them.\n"
+    )
+    pd.DataFrame({
+        "only_cellgemma": pd.Series(ov.only_predicted),
+        "only_l1000": pd.Series(ov.only_measured),
+    }).to_csv("results/comparison_disagreements.csv", index=False)
+
+
+def l1000_universes(siginfo: str | None, cell: str) -> dict[str, set[str]]:
+    """Every compound L1000 has touched, at three levels of generosity.
+
+    The strict cache this project scores is one timepoint of CMap's own
+    exemplar signatures. Reporting the coverage gap against that alone would
+    flatter the model, because the catalogue really does hold more than the
+    cache does. So the gap is reported against three universes, the widest of
+    which is every compound L1000 ever profiled in any cell line -- a bound the
+    baseline can never actually reach, since a profile in MCF7 is not an answer
+    about lung adenocarcinoma, but one that cannot be accused of understating
+    the catalogue.
+    """
+    if not siginfo or not Path(siginfo).exists():
+        return {}
+    import csv as _csv
+
+    cell_any: set[str] = set()
+    any_cell: set[str] = set()
+    with open(siginfo, newline="") as fh:
+        for d in _csv.DictReader(fh, delimiter="\t"):
+            if d["pert_type"] != "trt_cp":
+                continue
+            n = d["cmap_name"].lower()
+            any_cell.add(n)
+            if d["cell_iname"] == cell:
+                cell_any.add(n)
+    return {f"{cell}, any dose/time/QC": cell_any, "any L1000 cell line": any_cell}
+
+
+def comparison_3(pred, meas, lib: pd.DataFrame | None, cache,
+                 report: list[str], universes: dict[str, set[str]] | None = None) -> None:
+    """Coverage: the only comparison that is the actual argument for a model."""
+    report.append("\n## 3. How much of the library can each method score at all?\n")
+    if lib is None:
+        report.append("_Skipped: needs `--library`._\n")
+        return
+
+    library = set(lib["name"].astype(str))
+    measured = set(cache.compounds) if cache is not None else set(meas or {})
+    predicted = set(pred or {})
+
+    # Name matching across two independently curated vocabularies undercounts
+    # overlap, so it is done case-insensitively and the residue is reported
+    # rather than hidden.
+    lower_meas = {m.lower() for m in measured}
+    hit = {n for n in library if n.lower() in lower_meas}
+    cov = coverage(library, {n for n in library if n.lower() in lower_meas},
+                   predicted & library)
+    report.append(
+        f"| | compounds | share of library |\n|---|---:|---:|\n"
+        f"| screening library | {cov.library} | 100% |\n"
+        f"| with a measured A549 L1000 profile | {len(hit)} | "
+        f"{len(hit) / cov.library:.0%} |\n"
+        f"| **no measured profile — only a model can score them** | "
+        f"**{cov.library - len(hit)}** | **{1 - len(hit) / cov.library:.0%}** |\n"
+        f"| scored by CellGemma so far | {cov.predictable} | "
+        f"{cov.predictable / cov.library:.0%} |\n"
+    )
+    report.append(
+        "\nThe last row is deliberately *scored*, not *scorable*. A compound the "
+        "screen has not run is not coverage, it is a plan, and counting chemical "
+        "space here would make the comparison trivially favour the model.\n"
+    )
+
+    if universes:
+        report.append(
+            "\n**Against a more generous catalogue.** The row above counts the "
+            "strict cache this project scores: CMap's own exemplar signatures at "
+            "one timepoint. L1000 as a whole holds more, so the gap is also "
+            "reported against wider universes:\n\n"
+            "| catalogue | library compounds covered | gap |\n|---|---:|---:|\n"
+        )
+        for label, names in universes.items():
+            n = len({x for x in library if x.lower() in names})
+            report.append(
+                f"| {label} | {n} ({n / cov.library:.0%}) | "
+                f"{cov.library - n} ({1 - n / cov.library:.0%}) |\n"
+            )
+        report.append(
+            "\nThe widest row is a bound the baseline cannot actually reach: a "
+            "profile in MCF7 is not an answer about lung adenocarcinoma. It is "
+            "reported so the coverage claim cannot be accused of resting on a "
+            "narrow slice of the catalogue.\n"
+        )
+
+    if lib is not None and "moa" in lib.columns:
+        unmeasured = lib[~lib["name"].str.lower().isin(lower_meas)]
+        if len(unmeasured):
+            rel = unmeasured["moa"].astype(str).apply(
+                lambda m: bool(_match(m, LUAD_RELEVANT_MOA)))
+            report.append(
+                f"\nOf the {len(unmeasured)} compounds with no measured A549 "
+                f"profile, **{int(rel.sum())}** are in a mechanism class with a "
+                "lung-adenocarcinoma prior. Those are the compounds the "
+                "catalogue cannot reach and a structure-conditioned model can, "
+                "and they are the concrete form of the coverage argument.\n"
+            )
+            unmeasured[["name", "clinical_phase", "moa", "target"]].to_csv(
+                "results/comparison_unmeasured.csv", index=False)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--baseline", default="results/baseline_l1000.csv")
+    ap.add_argument("--cellgemma", default="results/hits.csv")
+    ap.add_argument("--cellgemma-run-dir")
+    ap.add_argument("--l1000", default="data/l1000_a549")
+    ap.add_argument("--library")
+    ap.add_argument("--topk", type=int, default=50)
+    ap.add_argument("--siginfo",
+                    help="data/lincs/siginfo_beta.txt, for the wider coverage "
+                         "universes in comparison 3")
+    ap.add_argument("--cell", default="A549")
+    ap.add_argument("--out", default="results/comparison.md")
+    args = ap.parse_args()
+
+    Path("results").mkdir(exist_ok=True)
+    print("inputs:")
+    meas = load_scores(args.baseline, "L1000 baseline")
+    pred = load_scores(args.cellgemma, "CellGemma")
+    cg_rankings = load_cellgemma_rankings(args.cellgemma_run_dir)
+
+    cache = None
+    try:
+        cache = L1000Cache.load(args.l1000)
+        print(f"  L1000 cache: {len(cache.sigs)} signatures, "
+              f"{len(cache.compounds)} compounds")
+    except FileNotFoundError as e:
+        print(f"  {e}")
+
+    lib = None
+    if args.library:
+        p = Path(args.library)
+        if p.exists():
+            lib = pd.read_parquet(p) if p.suffix == ".parquet" else pd.read_csv(p)
+            print(f"  library: {len(lib)} compounds from {p}")
+        else:
+            print(f"  library: {p} not found -- skipped")
+
+    report: list[str] = [
+        "# CellGemma vs classical L1000 signature reversal\n\n",
+        "Generated by `scripts/12_compare_methods.py`. Both arms use the same "
+        "disease signature, the same weighted-KS connectivity statistic and the "
+        "same cell line (A549). The only thing that differs is where the "
+        "expression estimate comes from: a CellGemma prediction conditioned on "
+        "SMILES, or a Level 5 profile from a plate somebody ran.\n\n",
+        "**Dose is not matched and cannot be.** A549 L1000 is almost entirely "
+        "4-10 uM at 24 h; the CellGemma arm runs at 0.5 uM because that is a "
+        "dose Tahoe profiled. Every number below inherits that mismatch.\n\n",
+    ]
+
+    comparison_1(pred, meas, cg_rankings, cache, report)
+    comparison_2(pred, meas, lib, args.topk, report)
+    comparison_3(pred, meas, lib, cache, report,
+                 l1000_universes(args.siginfo, args.cell))
+
+    out = Path(args.out)
+    out.write_text("".join(report))
+    print(f"\nwrote {out}")
+
+
+if __name__ == "__main__":
+    main()
