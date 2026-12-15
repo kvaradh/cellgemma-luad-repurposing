@@ -1,0 +1,142 @@
+# CellGemma LUAD repurposing screen
+
+Scoring every approved drug against lung adenocarcinoma with CellGemma, and
+measuring whether the oracle actually carries the information the method needs.
+
+> **Status: v0 complete.** All seven steps are written and the scoring path is
+> covered by a test that runs without a GPU.
+>
+> The **disease signature is not needed to run the screen** -- it never enters
+> the prompt and is applied at scoring time, so it can be built in parallel with
+> the overnight job, and re-scored as often as you like afterwards.
+>
+> The prompt format is verified byte-for-byte against the README.md inside the
+> model snapshot. `python scripts/dump_prompt.py --hash` prints a digest; two
+> checkouts showing the same digest have not diverged.
+
+## The gap
+
+Signature reversal is twenty years old: find a drug whose transcriptional effect
+is the mirror image of a disease's, and it may push sick cells back toward
+healthy. It has always been capped by the **size of the measured perturbation
+catalogue** — you can only score drug–cell combinations somebody physically ran.
+
+CellGemma (released 1 Dec 2026) takes a **SMILES string**, so in principle it
+scores any compound with a structure. That removes the cap. Whether it actually
+generalises over chemistry, rather than recalling its fine-tuning sets, is an
+open question — and it is the question this repo answers before it screens
+anything.
+
+## Two parts, in this order
+
+**Part 1 — benchmark.** Tahoe-100M contains *measured* post-perturbation
+expression in A549. So CellGemma's predictions are directly checkable against
+ground truth in the same cell line, compound by compound, split into chemistry
+it saw during fine-tuning and chemistry it did not. Nobody has published this
+number.
+
+**Part 2 — screen.** Then apply it to ~15,000 approved compounds it never saw,
+rank by reversal of the LUAD signature, and validate retrospectively.
+
+Part 1 is what makes Part 2 believable.
+
+## What is deliberately *not* an LLM
+
+The two filters that carry the most weight are arithmetic, not judgment:
+
+- **Selectivity** (`scoring.selectivity`) — score each compound against a panel of
+  other tumour signatures. Anything that reverses all of them is a generic
+  cytotoxic. In an oncology indication this filter *is* the method: unfiltered,
+  the top of the list is chemotherapy, HDAC inhibitors and proteasome inhibitors
+  every time, all already known, none of them repurposing.
+- **Dose feasibility** (`scoring.dose_is_feasible`) — a hit at 10 µM for a drug
+  whose human Cmax is 50 nM is not a hit.
+
+See `../plan/architecture-review.md` for why these were moved out of the agent
+layer, and what baselines any agent component has to beat.
+
+## Layout
+
+```
+cellgemma_screen/
+  prompts.py     prompt construction + output parsing
+  inference.py   batched generation, checkpointed per compound
+  scoring.py     connectivity, selectivity, dose gate  (no GPU, no LLM)
+scripts/
+  00_check_tahoe_lines.py   gate check: is a LUAD line in Tahoe?
+  01_build_control_cells.py Source: + Mean Global prediction: blocks
+  02_build_library.py       ChEMBL library, tiered A/B/C
+  03_run_screen.py          GPU, shardable, resumable
+  04_score.py               ranking + controls (CPU)
+  05_evidence.py            literature agent + decoy eval (CPU, login node)
+  06_build_signature.py     TCGA signatures, optionally by genotype (CPU)
+  dump_prompt.py            print assembled prompt bytes, for diffing
+  make_validation_figure.py regenerates docs/selectivity_validation.svg
+tests/
+  test_pipeline.py          synthetic end-to-end check, no GPU needed
+slurm/
+  stage_assets.sh  run on a LOGIN node
+  calibrate.sbatch measure tok/s before sizing the array
+  screen.sbatch    60-task array
+```
+
+## Before you run anything
+
+**1. Verify the preamble.** `assets/preamble.txt` now holds the preamble text,
+but it is marked **UNVERIFIED** -- it came from a cached copy of the model card
+rather than the card itself. Check it word for word against the
+[model card](https://huggingface.co/google/cellgemma-e4b), then delete the
+comment block at the top of the file.
+
+Until you do, `--limit` calibration runs work but a full-library run is refused.
+That gate is deliberate: a wrong preamble does not error at run time, it
+silently degrades every generation in the screen, and you would not find out
+until the controls came back flat after a night of GPU time.
+
+**2. Run the gate check.** `python scripts/00_check_tahoe_lines.py`. If no NSCLC
+line is in Tahoe's panel, the design needs revisiting before any GPU time.
+
+**3. Stage assets from a login node.** `SCRATCH=/path bash slurm/stage_assets.sh`.
+Compute nodes usually have no outbound internet.
+
+**4. Calibrate, then size the array.** `sbatch slurm/calibrate.sbatch` measures
+real throughput on 10 compounds. The plan's estimate (~0.5 s/generation, ~62
+GPU-hours for 15,000 compounds) could be off 3× in either direction.
+
+**5. Queue it.** `sbatch slurm/screen.sbatch`. Resumable — re-running picks up
+where it stopped.
+
+The GPU is needed **once**. Scoring and controls run on the cached rankings.
+
+## Pipeline validation
+
+![Selectivity separates a real hit from a cell-killer](docs/selectivity_validation.svg)
+
+```
+python tests/test_pipeline.py          # assertions
+python scripts/make_validation_figure.py   # regenerates the figure above
+```
+
+Three synthetic compounds are constructed with known ground truth and pushed
+through the real scoring code:
+
+| Compound | Built to | Connectivity | Selectivity |
+|---|---|---|---|
+| True reverser | oppose the LUAD signature only | **-1.95** | **+1.16** |
+| Noise | random ranking | -0.09 | +0.04 |
+| Generic cytotoxic | oppose LUAD *and* the panel | -0.23 | **-1.15** |
+
+The third row is the point. By raw connectivity the cytotoxic looks like a hit,
+and in a real oncology screen compounds like it dominate the top of the list --
+chemotherapy, HDAC inhibitors, proteasome inhibitors, all already known and none
+of them repurposing. Selectivity sends it negative while the true reverser stays
+positive. The noise compound also shows the widest spread across draws, which is
+the reproducibility check doing its job.
+
+**What this does and does not show.** It demonstrates that the scoring and
+selectivity pipeline behaves correctly on data whose right answer is known by
+construction. It is **not** evidence about CellGemma's predictions, and it is not
+a biological result. The model's accuracy is a separate question, measured in
+Part 1 against Tahoe ground truth. The value of this check is that it runs
+anywhere, in seconds, with no GPU and no data, so a failure in the scoring layer
+can never be mistaken for a finding about the model.

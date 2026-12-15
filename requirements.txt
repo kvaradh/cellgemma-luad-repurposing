@@ -1,0 +1,11 @@
+torch>=2.4
+transformers>=4.57
+accelerate
+datasets
+pandas
+pyarrow
+numpy
+scipy
+pydeseq2
+scanpy
+anndata

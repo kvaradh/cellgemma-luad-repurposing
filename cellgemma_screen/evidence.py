@@ -1,0 +1,240 @@
+"""Literature evidence retrieval and citation verification.
+
+This is the agent layer's real job (architecture-review.md section 6). The design
+problem it has to solve: an LLM will write a plausible lung-cancer mechanism for
+essentially any molecule, so a well-written rationale is not evidence that the
+hit is good. Two things fix that.
+
+1. **The agent may not cite from memory.** It cites only identifiers returned by
+   a search it actually ran, and every citation is re-fetched and checked here
+   before the rationale is shown to anyone. Unverifiable citations are stripped
+   and counted, and that count is a reported number.
+
+2. **The agent is scored against decoys.** See ``scripts/05_evidence.py``. If it
+   cannot separate real hits from matched decoys, its prose proves nothing and
+   the README should say so.
+
+Corpus: Europe PMC REST (keyless, covers PubMed + preprints + full text) and
+Open Targets GraphQL (keyless, gives a numeric target-disease association to put
+beside the prose). ClinicalTrials.gov is deliberately NOT queried here -- trial
+status is held out as the validation signal and must never promote a hit.
+
+NOTE: the API shapes below are from documentation; they could not be exercised
+from the container this was written in. Run ``scripts/05_evidence.py --smoke``
+once before relying on them.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+import requests
+
+EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+OPENTARGETS = "https://api.platform.opentargets.org/api/v4/graphql"
+LUAD_EFO = "EFO_0000571"  # lung adenocarcinoma
+
+LUNG_TERMS = re.compile(
+    r"\b(lung|pulmonary|NSCLC|LUAD|adenocarcinoma|bronch\w+)\b", re.I
+)
+
+# A generic client name: do not put the user's identity in an outbound header.
+HEADERS = {"User-Agent": "cellgemma-luad-screen/0.1"}
+
+
+@dataclass
+class Citation:
+    pmid: str | None
+    pmcid: str | None
+    title: str
+    year: str
+    journal: str
+    abstract: str = ""
+    verified: bool = False
+    reason: str = ""
+
+    @property
+    def url(self) -> str:
+        if self.pmid:
+            return f"https://pubmed.ncbi.nlm.nih.gov/{self.pmid}/"
+        return f"https://europepmc.org/article/PMC/{self.pmcid}"
+
+
+@dataclass
+class Evidence:
+    drug: str
+    citations: list[Citation] = field(default_factory=list)
+    target_assoc: dict[str, float] = field(default_factory=dict)
+    n_dropped: int = 0
+
+    @property
+    def verified_citations(self) -> list[Citation]:
+        return [c for c in self.citations if c.verified]
+
+
+def search_epmc(query: str, page_size: int = 10, retries: int = 3) -> list[Citation]:
+    """Search Europe PMC. Returns parsed citations, never free text."""
+    params = {
+        "query": query,
+        "format": "json",
+        "pageSize": page_size,
+        "resultType": "core",
+    }
+    for attempt in range(retries):
+        try:
+            r = requests.get(
+                f"{EPMC}/search", params=params, headers=HEADERS, timeout=30
+            )
+            r.raise_for_status()
+            results = r.json().get("resultList", {}).get("result", [])
+            break
+        except Exception:
+            if attempt == retries - 1:
+                return []
+            time.sleep(2 ** attempt)
+    else:
+        return []
+
+    return [
+        Citation(
+            pmid=rec.get("pmid"),
+            pmcid=rec.get("pmcid"),
+            title=rec.get("title", ""),
+            year=str(rec.get("pubYear", "")),
+            journal=rec.get("journalInfo", {}).get("journal", {}).get("title", ""),
+            abstract=rec.get("abstractText", "") or "",
+        )
+        for rec in results
+    ]
+
+
+def verify_citation(c: Citation, drug: str, target: str | None = None) -> Citation:
+    """Deterministic check that a citation says what the agent claims it says.
+
+    Requires that the record exists AND that its title or abstract mentions the
+    drug (or its target) AND a lung/NSCLC term. This does not confirm the
+    mechanism is real -- it confirms the paper is on topic, which is enough to
+    stop fabricated and irrelevant references from reaching the output.
+    """
+    if not (c.pmid or c.pmcid):
+        c.reason = "no identifier"
+        return c
+
+    text = f"{c.title} {c.abstract}"
+    if not text.strip():
+        ident = f"EXT_ID:{c.pmid}" if c.pmid else f"PMCID:{c.pmcid}"
+        found = search_epmc(ident, page_size=1)
+        if not found:
+            c.reason = "identifier not found in Europe PMC"
+            return c
+        c.title = c.title or found[0].title
+        c.abstract = found[0].abstract
+        text = f"{c.title} {c.abstract}"
+
+    mentions_drug = drug.lower() in text.lower() or (
+        target is not None and target.lower() in text.lower()
+    )
+    mentions_lung = bool(LUNG_TERMS.search(text))
+
+    if not mentions_drug:
+        c.reason = "does not mention the drug or its target"
+    elif not mentions_lung:
+        c.reason = "not about lung/NSCLC biology"
+    else:
+        c.verified = True
+    return c
+
+
+def open_targets_association(target_symbol: str, efo: str = LUAD_EFO) -> float | None:
+    """Numeric target-disease association score, 0-1. A prior the prose cannot fake."""
+    query = """
+    query($t: String!, $e: String!) {
+      target(ensemblId: $t) { associatedDiseases(efoIds: [$e]) { rows { score } } }
+    }"""
+    try:
+        r = requests.post(
+            OPENTARGETS,
+            json={"query": query, "variables": {"t": target_symbol, "e": efo}},
+            headers=HEADERS,
+            timeout=30,
+        )
+        r.raise_for_status()
+        rows = (
+            r.json()["data"]["target"]["associatedDiseases"]["rows"]
+        )
+        return float(rows[0]["score"]) if rows else 0.0
+    except Exception:
+        return None
+
+
+def gather(drug: str, targets: list[str] | None = None) -> Evidence:
+    """Collect and verify evidence for one compound. No LLM involved yet."""
+    ev = Evidence(drug=drug)
+    queries = [
+        f'"{drug}" AND ("lung adenocarcinoma" OR NSCLC OR "lung cancer")',
+        f'"{drug}" AND (mechanism OR target OR pathway)',
+    ]
+    seen: set[str] = set()
+    for q in queries:
+        for c in search_epmc(q):
+            key = c.pmid or c.pmcid or c.title
+            if key in seen:
+                continue
+            seen.add(key)
+            ev.citations.append(
+                verify_citation(c, drug, targets[0] if targets else None)
+            )
+
+    ev.n_dropped = sum(1 for c in ev.citations if not c.verified)
+    for t in targets or []:
+        score = open_targets_association(t)
+        if score is not None:
+            ev.target_assoc[t] = score
+    return ev
+
+
+def evidence_prompt(ev: Evidence) -> str:
+    """Build the Chair's prompt. The agent sees ONLY verified citations.
+
+    It is instructed to answer 'insufficient evidence' when the retrieved set
+    does not support a mechanism -- that option has to exist, or the agent will
+    always find something to say.
+    """
+    if not ev.verified_citations:
+        cites = "(no citations passed verification)"
+    else:
+        cites = "\n".join(
+            f"[{i}] {c.title} ({c.journal}, {c.year}) {c.url}\n    {c.abstract[:600]}"
+            for i, c in enumerate(ev.verified_citations, 1)
+        )
+    assoc = (
+        "\n".join(f"  {t}: Open Targets LUAD association = {s:.3f}"
+                  for t, s in ev.target_assoc.items())
+        or "  (none retrieved)"
+    )
+    return f"""You are assessing whether a drug has a plausible mechanistic link to lung adenocarcinoma biology.
+
+Drug: {ev.drug}
+
+Target-disease association scores:
+{assoc}
+
+Retrieved literature (these are the ONLY sources you may cite; refer to them by
+their bracket number):
+{cites}
+
+Answer in this exact form:
+
+VERDICT: one of STRONG / PLAUSIBLE / WEAK / INSUFFICIENT_EVIDENCE
+MECHANISM: two sentences at most, each claim followed by its [n] citation.
+CAVEAT: the strongest reason this could be wrong.
+
+Rules:
+- Cite only the bracket numbers above. Do not cite anything from memory.
+- If the retrieved sources do not support a mechanism, answer
+  INSUFFICIENT_EVIDENCE. This is a correct and expected answer; a confident
+  paragraph about a drug with no real link is a failure, not a success.
+"""
