@@ -1,0 +1,36 @@
+# Model weights and HF cache -- never commit; stage_assets.sh fetches these.
+hf/
+*.safetensors
+*.gguf
+decoders/
+assets/kg_sentences.json
+assets/controls_sample.json
+
+# Generated data and run outputs
+data/
+runs/
+results/
+logs/
+*.parquet
+*.jsonl
+*.h5ad
+*.tsv.gz
+*.csv.gz
+
+# Keep the committed validation figure (docs/ is tracked)
+!docs/*.svg
+
+# Secrets
+.env
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS
+.DS_Store
