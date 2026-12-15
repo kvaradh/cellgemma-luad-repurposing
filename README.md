@@ -482,27 +482,78 @@ discovery library is counted separately above):
 
 | Class | Compounds | Share | Matched on |
 |---|---:|---:|---|
-| **A** -- in Tahoe | 225 | 9% | normalised name against Tahoe's 379-compound list |
-| **B** -- in L1000, not Tahoe | 1,410 | 58% | exact SMILES or name |
-| **C** -- in neither | **792** | **33%** | absence from both |
+| **A** -- in Tahoe | 227 | 9% | normalised name against Tahoe's 379-compound list |
+| **B** -- seen elsewhere, not in Tahoe | 1,408 | 58% | exact SMILES or name (L1000), named TISCH2 cohorts |
+| **C** -- in no fine-tuning source | **791** | **33%** | absence from all of them |
+| **U** -- withheld | **1** | 0.04% | falls under a TISCH2 cohort named only as a drug class |
+
+Class **U** is one compound, **nedaplatin**, and it exists because one cohort is
+described as "neoadjuvant platinum/taxane chemo" with no agent named. It is held
+out of every claim in both directions: it is not evidence of generalisation and
+not evidence of memorisation, because this project cannot determine which. One
+compound does not need a category, but inventing one is cheaper than quietly
+choosing a side, and the category documents the reasoning for the next person.
 
 Rank agreement is reported **stratified by class**, so the memorisation number
 and the transfer number cannot be quoted as one figure -- which is the single
 easiest way to accidentally overstate this project's result.
 
-**The 33% is an upper bound, not a measurement.** Only 2 of the 13 decoders have
-been checked for compound overlap, so a compound profiled in one of the other 11
-would currently land in C. How hard the bound is varies by dataset, and it is
-worth being specific rather than hiding behind "unchecked":
+**The 33% is an upper bound, not a measurement**, because only 2 of the 13
+decoders have been checked for compound overlap. The other 11 are now resolved
+from the technical report rather than guessed at, and the result reorders which
+ones matter:
 
-- `norman` is CRISPRa gene pairs; `k562`, `rpe1` and `jurkat` are genetic
-  perturbation screens; `tisch` is a tumour atlas; `vcc` is the Virtual Cell
-  Challenge. None of these is likely to contain small molecules at all, so the
-  exposure from them is small.
-- `sciplex` and `emeraldbay` are small-molecule sets and are the real exposure.
-  Their compound identities are being fetched.
-- `dong`, `hepg2` and `parse` are **not yet characterised**, and nothing is
-  asserted about them here until they are. That is three unknowns, named.
+| Dataset | What it is | Compounds |
+|---|---|---|
+| `tahoe`, `l1000` | small-molecule atlases | **checked** |
+| `norman` | CRISPRa gene pairs | none |
+| `k562`, `rpe1`, `jurkat`, `hepg2` | the four cell lines of the Nadig & Replogle CRISPRi screen | none |
+| `vcc` | Virtual Cell Challenge, genetic | none |
+| `dong` | PBMC cytokine treatments | none |
+| `parse` | split-pool PBMC cytokine screen, ~20 cytokines | none |
+| `tisch` | **class "Single-cell Clinical" -- the perturbations are real patient therapies** | **yes** |
+| `sciplex`, `emeraldbay` | small-molecule screens | identities not yet fetched |
+
+**`tisch` was nearly missed, and it was the dangerous one.** Its name reads like
+an atlas, and this repo had it on the "unlikely to hold compounds" list. It is
+20 patient cohorts, and report Table A.1 names the therapy for each. Sixteen are
+antibodies, CAR T products or radiotherapy, which are out of scope because
+CellGemma takes a SMILES. The rest are **bortezomib**, **ibrutinib** and
+**temozolomide** (the last with radiotherapy rather than as a single agent), plus
+two cohorts named only as classes: "neoadjuvant platinum/taxane chemo" and
+"targeted anti-myeloma drug regimens".
+
+Bortezomib is why this is a real problem rather than a technicality. It is the
+top-ranked compound in the classical baseline's own positive control, and a
+transcriptional reversal screen surfaces proteasome inhibitors readily. The
+screen nominating bortezomib while the writeup called it unseen would have been
+a wrong claim that anyone could check in one search.
+
+`chem.tisch2_exposure()` handles it, and distinguishes the two cases. A compound
+**named** in a cohort is simply seen, so bortezomib, ibrutinib and temozolomide
+are class A -- they are in Tahoe as well. A compound covered only by a cohort
+named as a drug *class* is withheld into class U: any platinum (detected from a
+Pt atom in the structure, since a name list would never be complete), any
+taxane, and the common anti-myeloma agents.
+
+**Being careful here cost exactly one compound.** Everything else in those
+classes was already in L1000, so it was in class B regardless. The exposure was
+real and worth an hour of checking; it turned out to be almost nil. Both halves
+of that are worth saying, because "we checked and it was fine" is a result and
+not an admission.
+
+**Remaining exposure: SciPlex 3 and EmeraldBay only.** Their realistic effect is
+to move some compounds out of C and into B -- weakening the headline slightly
+rather than invalidating anything -- so the bound on class C is narrow and
+directional rather than open-ended. Sets confirmed to hold no compounds are
+treated as a fact and not as a gap, so they no longer degrade every compound to
+`C?`.
+
+> **Caveat on all of this.** Mapping decoder *filenames* to datasets is a reading
+> of the filenames. The report states only that a separate decoder is trained per
+> dataset and per training partition; it does not publish the mapping. `hepg2` is
+> the standing reminder -- it is not a dataset at all, but one cell line of a
+> CRISPRi screen, and a naive reading would have made it one.
 
 **Class C is the class this project most wants to make a claim about, and it is
 the one with no measurement.** That is not an oversight in the experiment; it is

@@ -141,6 +141,9 @@ def reconcile(groups: dict[str, list[Compound]]) -> dict:
 #      across assay and protocol. This is the most informative category that
 #      has any ground truth at all, and the nearest thing to a measurable
 #      generalisation result this project can obtain.
+#   U  withheld. Falls under a TISCH2 cohort the report names only as a drug
+#      class, so it can be assigned to neither seen nor unseen. Exactly one
+#      compound in the 2,427-drug library: nedaplatin.
 #   C  in none of Tahoe, LINCS L1000, SciPlex 3 or EmeraldBay. Genuinely
 #      unseen -- and BY CONSTRUCTION no measured ground truth exists, because
 #      a compound nobody profiled has nothing to compare against. No
@@ -160,17 +163,45 @@ TRAINING_SETS = (
     "parse", "rpe1", "sciplex", "tahoe", "tisch", "vcc",
 )
 
-# Of those, only these have been checked for compound overlap so far. Nine have
-# not, and a compound profiled in e.g. parse or tisch would be mislabelled
-# unseen if class C were defined against the checked subset alone. So class C is
-# defined against the WHOLE list, and anything unchecked yields 'C?'.
+# NOTE: mapping these filenames to datasets is a READING OF THE FILENAMES. The
+# technical report states only that a separate decoder is trained per dataset
+# and per training partition; it does not publish this mapping. `hepg2` is the
+# clearest reason to distrust a naive reading -- it is not a dataset at all but
+# one of the four cell lines of the Nadig & Replogle CRISPRi screen, alongside
+# jurkat, k562 and rpe1.
+
+# Confirmed to contain NO small molecules, from the technical report rather than
+# from the name. A set listed here does not need a compound list, and declaring
+# it empty is a fact rather than a gap, so it does not degrade a compound to 'C?'.
+NO_COMPOUND_SETS = (
+    "dong",      # PBMC cytokine treatments
+    "parse",     # split-pool PBMC cytokine screen, ~20 cytokines
+    "hepg2",     # a cell line of the Nadig & Replogle CRISPRi screen
+    "jurkat",    # likewise
+    "k562",      # likewise (CRISPR)
+    "rpe1",      # likewise
+    "norman",    # CRISPRa gene pairs
+    "vcc",       # Virtual Cell Challenge, genetic
+)
+
+# Checked for compound overlap against the library.
 CHECKED_SETS = ("tahoe", "l1000")
 
-# Some of the thirteen are genetic or cytokine perturbation sets (norman, rpe1,
-# vcc, k562 CRISPR, dong and parse cytokine) and may contain no small molecules
-# at all. That does not make them safe to omit: "probably no compounds" is a
-# guess, and the guess runs in the direction that inflates the headline claim.
-# Declare them with an empty pair so the output says 'C?' and the reader knows.
+# The live exposure: small-molecule sets whose compound identities are not yet
+# subtracted. A compound in any of these would currently land in class C.
+#
+# `tisch` is the one to watch, and it was nearly missed because its name reads
+# like an atlas. It is class "Single-cell Clinical" and its perturbations are
+# REAL THERAPIES: report Table A.1 lists bortezomib, ibrutinib, temozolomide
+# with radiotherapy, platinum and taxane chemotherapy among the training
+# cohorts. Most of the rest are antibodies and CAR T products and so out of
+# scope, but bortezomib and ibrutinib appear as named single agents -- and
+# bortezomib is a compound a transcriptional reversal screen nominates readily.
+# Calling it unseen would be a wrong claim that is trivially caught.
+# tisch is handled by tisch2_exposure() below rather than by a compound list,
+# because its cohorts are described partly as drug classes and no identity list
+# exists to fetch.
+UNSUBTRACTED_SETS = ("sciplex", "emeraldbay")
 
 
 def decoder_sets(decoder_root: "Path | str") -> tuple[str, ...]:
@@ -220,8 +251,16 @@ def evidence_class(
     if hits:
         return "B", f"in {', '.join(hits)} but not Tahoe: seen, different platform"
 
+    tisch_cls, why = tisch2_exposure(cpd.name, cpd.canonical_smiles)
+    if tisch_cls:
+        return tisch_cls, why
+
     near = [n for n in required if cpd.skeleton in membership[n][1]]
-    undeclared = [n for n in required if not membership[n][0]]
+    # A set confirmed to hold no compounds is not an unchecked gap: an empty
+    # list for it is the right answer, not a missing one.
+    undeclared = [n for n in required
+                  if not membership[n][0]
+                  and n not in NO_COMPOUND_SETS and n != "tisch"]
     if near:
         return "B", f"skeleton seen in {', '.join(near)}; not honestly unseen"
     if undeclared:
@@ -242,3 +281,68 @@ def evidence_split(
         cls, _ = evidence_class(c, membership, required)
         out.setdefault(cls, []).append(c)
     return out
+
+
+# --- TISCH2: the one clinical set, resolved from report Table A.1 -------------
+#
+# TISCH2 cohorts are real patient therapies, 20 of them. Sixteen are antibodies,
+# CAR T products or radiotherapy and are out of scope, because CellGemma takes a
+# SMILES. The rest:
+#
+#   named small molecules   bortezomib, ibrutinib, temozolomide (the last given
+#                           with radiotherapy rather than as a single agent)
+#   named only as a class   "neoadjuvant platinum/taxane chemo" and "targeted
+#                           anti-myeloma drug regimens" -- not resolvable from
+#                           the paper
+#
+# The two class-only cohorts cannot be turned into identities, so they are
+# handled by EXCLUDING the classes from an unseen claim rather than by guessing
+# which agent was used. That is deliberately over-inclusive: wrongly excluding a
+# compound costs one compound off the discovery set, while wrongly calling one
+# unseen costs the claim. The asymmetry decides the direction.
+#
+# Bortezomib is the reason this matters rather than a technicality. It is the
+# top-ranked compound in the classical baseline's positive control, and a
+# transcriptional reversal screen surfaces proteasome inhibitors readily. The
+# screen nominating bortezomib and the writeup calling it unseen would have been
+# a wrong claim anyone could check in one search.
+
+TISCH2_NAMED = ("bortezomib", "ibrutinib", "temozolomide")
+
+# Agents standing in for the two class-only cohorts.
+TISCH2_TAXANES = ("paclitaxel", "docetaxel", "cabazitaxel", "nab-paclitaxel")
+TISCH2_ANTIMYELOMA = (
+    "lenalidomide", "pomalidomide", "thalidomide", "dexamethasone",
+    "carfilzomib", "ixazomib", "melphalan", "cyclophosphamide", "selinexor",
+    "panobinostat", "daratumumab", "elotuzumab",
+)
+
+
+def tisch2_exposure(name: str, canonical_smiles: str = "") -> tuple[str, str]:
+    """TISCH2 standing of one compound: ("", ""), ("B", why) or ("U", why).
+
+    ``B`` means the compound is NAMED in a TISCH2 cohort, so it is seen, the
+    same as any other training source.
+
+    ``U`` means it falls under one of the two cohorts the report names only as a
+    drug class -- "neoadjuvant platinum/taxane chemo" or "targeted anti-myeloma
+    drug regimens". Those cannot be resolved to identities, so the compound is
+    **withheld from every claim in either direction** rather than assigned. It is
+    not evidence of generalisation and it is not evidence of memorisation; it is
+    a compound this project cannot say anything about, and a class of its own is
+    the honest place to put it.
+
+    Platinum agents are caught from the structure (a Pt atom) rather than from a
+    name list, because the cohort is described only as "platinum" and a name
+    list would never be complete.
+    """
+    n = name.strip().lower().replace("_", "-")
+    if any(t in n for t in TISCH2_NAMED):
+        return "B", f"named in a TISCH2 cohort ({n})"
+    if "[pt" in canonical_smiles.lower() or "pt+" in canonical_smiles.lower():
+        return "U", "platinum agent under the unnamed platinum/taxane cohort"
+    if any(t in n for t in TISCH2_TAXANES):
+        return "U", "taxane under the unnamed platinum/taxane cohort"
+    if any(t in n for t in TISCH2_ANTIMYELOMA):
+        return "U", "falls under the unnamed anti-myeloma regimen cohort"
+    return "", ""
