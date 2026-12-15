@@ -121,3 +121,83 @@ def reconcile(groups: dict[str, list[Compound]]) -> dict:
             if len({c.source_smiles for c in by_key[k].values()}) > 1
         ),
     }
+
+
+# --- the three-way evidence split -------------------------------------------
+#
+# Benchmarking against Tahoe measures how well CellGemma reproduces data it was
+# FINE-TUNED ON. That is worth reporting -- failing it would sink everything --
+# but it is recall of training data, not accuracy on new chemistry, and it
+# cannot support a generalisation claim. LINCS L1000 is also in the fine-tuning
+# mix, so neither comparator is independent.
+#
+# So compounds are reported in three classes, never pooled into one headline
+# number:
+#
+#   A  in Tahoe. Same platform, same cell line, same dose, no bridge.
+#      Measures memorisation fidelity. A floor, not a result.
+#   B  in LINCS but NOT in Tahoe. Still seen, but on a different platform
+#      under different conditions, so reproducing it requires transferring
+#      across assay and protocol. This is the most informative category that
+#      has any ground truth at all, and the nearest thing to a measurable
+#      generalisation result this project can obtain.
+#   C  in none of Tahoe, LINCS L1000, SciPlex 3 or EmeraldBay. Genuinely
+#      unseen -- and BY CONSTRUCTION no measured ground truth exists, because
+#      a compound nobody profiled has nothing to compare against. No
+#      correlation can ever be reported for class C. Claims about it rest only
+#      on the genotype controls, mechanism coherence and retrospective
+#      clinical validation, and must be worded that way.
+#
+# Class C is the class the project most wants to make a claim about, and it is
+# the one with no measurement. Saying so first is a stronger position than
+# being asked.
+
+TRAINING_SETS = ("tahoe", "lincs_l1000", "sciplex3", "emeraldbay")
+
+
+def evidence_class(
+    cpd: Compound, membership: dict[str, tuple[set[str], set[str]]]
+) -> tuple[str, str]:
+    """Return (class, why) for one compound.
+
+    ``membership`` maps a training-set name to its (inchikeys, skeletons).
+    Every name in TRAINING_SETS must be present -- a missing set would silently
+    promote compounds into class C, which is the one error that inflates the
+    headline claim. Pass an explicitly empty pair to declare one unavailable,
+    and the class becomes 'C?' so the gap shows up in the output.
+    """
+    missing = [n for n in TRAINING_SETS if n not in membership]
+    if missing:
+        raise ValueError(
+            f"membership is missing {missing}; pass an empty (set(), set()) to "
+            "declare a training set unavailable rather than omitting it")
+
+    if cpd.inchikey in membership["tahoe"][0]:
+        return "A", "in Tahoe: same platform, cell line and dose"
+    if cpd.inchikey in membership["lincs_l1000"][0]:
+        return "B", "in LINCS L1000 but not Tahoe: seen, different platform"
+
+    hits = [n for n in TRAINING_SETS if cpd.inchikey in membership[n][0]]
+    if hits:
+        return "B", f"in {', '.join(hits)} but not Tahoe: seen, different platform"
+
+    near = [n for n in TRAINING_SETS if cpd.skeleton in membership[n][1]]
+    undeclared = [n for n in TRAINING_SETS if not membership[n][0]]
+    if near:
+        return "B", f"skeleton seen in {', '.join(near)}; not honestly unseen"
+    if undeclared:
+        return "C?", (f"absent from the sets that were checked, but "
+                      f"{', '.join(undeclared)} was not available, so 'unseen' "
+                      f"is an upper bound")
+    return "C", "absent from every fine-tuning source: no ground truth exists"
+
+
+def evidence_split(
+    compounds: list[Compound], membership: dict[str, tuple[set[str], set[str]]]
+) -> dict[str, list[Compound]]:
+    """Group a library into A / B / C (and C? where a set was unavailable)."""
+    out: dict[str, list[Compound]] = {}
+    for c in compounds:
+        cls, _ = evidence_class(c, membership)
+        out.setdefault(cls, []).append(c)
+    return out

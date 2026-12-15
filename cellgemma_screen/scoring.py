@@ -21,7 +21,16 @@ class Signature:
     name: str = "disease"
 
     @classmethod
-    def from_lfc(cls, lfc: dict[str, float], k: int = 150, name: str = "disease"):
+    def from_lfc(cls, lfc: dict[str, float], k: int = 500, name: str = "disease"):
+        """Top and bottom k genes of a signed LFC table.
+
+        k defaults to 500, not the conventional 150. Measured on the L1000
+        baseline sweep over resampled TCGA signatures: short signatures are
+        unstable -- the hit list moves substantially with which patients built
+        the signature -- and 500 was where it settled. The conventional 150
+        comes from L1000's 978 landmark genes, which is not the space either
+        arm of this project works in.
+        """
         ranked = sorted(lfc.items(), key=lambda kv: kv[1])
         return cls(
             up=frozenset(g for g, _ in ranked[-k:]),
@@ -106,6 +115,43 @@ def selectivity(
     if not others:
         raise ValueError("selectivity needs at least one off-target signature")
     return float(np.mean(others) - scores_by_signature[target])
+
+
+@dataclass(frozen=True)
+class Stability:
+    median: float
+    iqr: float
+    sign_consistency: float   # fraction of resamples with selectivity > 0
+    n: int
+
+
+def stable_selectivity(
+    scores_by_resample: list[dict[str, float]], target: str
+) -> Stability:
+    """Selectivity across resampled disease signatures, not from one pair.
+
+    Selectivity is a DIFFERENCE of two noisy connectivity scores, so it is
+    less stable than either of them, and it inherits the sampling noise of the
+    patient cohort that built the signature. A single value hides that. Pass
+    one score dict per bootstrap resample of the cohort (06_build_signature.py
+    --resamples writes them) and read the distribution instead.
+
+    ``sign_consistency`` is the number that decides a hit. A compound whose
+    selectivity flips sign depending on which patients were drawn is not
+    selective for this disease, however good its median; require a high value
+    before a compound is reported, and report the value next to the compound.
+    """
+    vals = [selectivity(s, target) for s in scores_by_resample]
+    vals = [v for v in vals if np.isfinite(v)]
+    if not vals:
+        return Stability(float("nan"), float("nan"), float("nan"), 0)
+    a = np.asarray(vals, dtype=float)
+    return Stability(
+        median=float(np.median(a)),
+        iqr=float(np.percentile(a, 75) - np.percentile(a, 25)),
+        sign_consistency=float((a > 0).mean()),
+        n=len(vals),
+    )
 
 
 def dose_is_feasible(

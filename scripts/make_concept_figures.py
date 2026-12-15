@@ -193,8 +193,8 @@ def pipeline_overview() -> None:
          "2,201 approved ChEMBL small molecules x A549 vehicle controls "
          "from Tahoe-100M, 0.5 uM", False, False),
         ("CellGemma e4b",
-         "predicts the ranked +/- gene response; 4 stochastic draws per "
-         "compound", True, False),
+         "predicts the ranked +/- gene response; 30 stochastic draws "
+         "per compound", True, False),
         ("Connectivity",
          "re-sign the ranking, weighted KS against the TCGA-LUAD tumour "
          "signature", False, False),
@@ -214,18 +214,19 @@ def pipeline_overview() -> None:
     CARDS = [
         ("Baseline", "Classical L1000 reversal",
          "The same screen run by looking up measured A549 profiles instead of "
-         "predicting them. It can score only 19% of launched drugs at CMap's own "
-         "QC, and against the paired TCGA signature it ranks bortezomib 237th of "
-         "3,078 and erlotinib not at all. Coverage is the argument for predicting.",
-         S1),
+         "predicting them. Made fair -- same selectivity panel, configuration "
+         "fixed in advance -- known LUAD drugs land at a median 38th percentile "
+         "of 2,564, where chance is the 50th. And only 19% of launched drugs can "
+         "be scored at all.", S1),
         ("Baseline", "Single-pass retrieval",
          "The graph against one non-iterative LLM pass over the same retrieved "
          "papers, measured as decoy-discrimination AUROC and citation "
          "hallucination rate. A negative result here is still a result.", S2),
-        ("Control", "Does the model predict at all?",
-         "Predictions scored against the measured Tahoe-100M A549 response, split "
-         "by drugs seen and unseen in LINCS L1000 (1,171 seen / 224 near / 806 "
-         "unseen). That split has not been published.", S1),
+        ("Control", "What can be measured, and what cannot",
+         "Three classes, never pooled. A, in Tahoe: recall of training data. B, "
+         "in LINCS but not Tahoe: the nearest thing to measurable "
+         "generalisation. C, in neither: no ground truth exists, so no "
+         "correlation can ever be reported for it.", S1),
         ("Control", "Is the effect the allele?",
          "Adagrasib binds the G12C cysteine covalently, so it should separate "
          "NCI-H358 (G12C) from A549 (G12S). Trametinib acts downstream at MEK and "
@@ -233,7 +234,7 @@ def pipeline_overview() -> None:
     ]
 
     CW, CGAP, CX0 = 480, 22, 34
-    CY, CH, CROW = 404, 118, 18
+    CY, CH, CROW = 422, 136, 18
     H = CY + 2 * CH + CROW + 74
 
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
@@ -275,11 +276,12 @@ def pipeline_overview() -> None:
                      f'stroke-width="2" marker-end="url(#pa)"/>')
 
     dy = BY + BH + 34
-    note = ('Stages 1 and 2 run on GPU (~13 wall-hours on 8 L40S at 21.9 s per '
-            'generation). Stages 3 to 5 are CPU-only and can be re-run freely, '
-            'because the disease signature enters at scoring time and never at '
-            'prompting time: one overnight cache can be re-scored against any '
-            'signature.')
+    note = ('Stages 1 and 2 run on GPU: 80,190 generations, ~35 wall-hours on 8 '
+            'concurrent GPUs at a measured 12.6 s per generation. Every compound '
+            'is predicted at the depth the benchmark was validated at, so the '
+            'benchmark error bars apply to the hits directly. Stages 3 to 5 are '
+            'CPU-only and re-run freely: the disease signature enters at scoring '
+            'time, never at prompting time, so one cache serves any signature.')
     p += [*[f'<text x="{X0}" y="{dy + k * 18}" font-size="12.5" fill="{MUTED}">'
             f'{ln}</text>' for k, ln in enumerate(_wrap(note, 112))],
           f'<line x1="{X0}" y1="{CY - 44}" x2="{W - 34}" y2="{CY - 44}" '
