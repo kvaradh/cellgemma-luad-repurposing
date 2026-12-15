@@ -167,6 +167,41 @@ versus non-oncology is the easy number; **positives versus other-cancer is the
 one that means something**, and if the second collapses while the first looks
 strong, that is the result and it gets reported as such.
 
+#### Which arm runs on the real candidates, and why it is the one that scores worse
+
+**The final evidence pass over the selected shortlist uses the graph loop, not
+the single pass.** The loop costs **2.4x** more and is the **worse classifier**.
+It is used anyway, and the reasoning is the point rather than an excuse.
+
+The evaluation below measures **classification**: given a drug, separate the
+ones with an approved lung indication from the ones without. On that task extra
+searching *hurts*, because thin evidence is usually the correct answer, and a
+method that stops early is right more often than one that keeps looking.
+
+The shortlist pass is a different job. It is **recall**: what is there to find
+about this compound, and is the biology plausible? Validating biology is not one
+pass that either works or does not -- thin evidence is not the same as absent
+evidence, and the avenues have to be tried before a compound is set aside. On
+that job the loop is demonstrably better, and **loratadine is the proof**: the
+single pass never surfaced the xenograft work or the T-cell mechanism, and the
+loop did. A candidate list built by the arm that scores better on the benchmark
+would have dropped exactly that.
+
+So, stated plainly and with both numbers: **the loop is the worse classifier,
+the better evidence gatherer, and 2.4x the cost. Generating repurposing
+hypotheses needs the second of those.** Running the cheaper arm on the
+candidates would have been defensible on the benchmark and wrong on the task.
+
+**And its weakness is confidence, not searching.** The sertraline case showed
+the loop finding the right literature and then over-committing on the label. So
+the shortlist deliverable is the **evidence dossier** -- what was found, with
+links, per candidate -- and the STRONG/PLAUSIBLE verdict is printed beside it as
+an annotation rather than as the finding. A reader judging the degree from the
+citations is the intended use, and `write_dossier` in `05_evidence.py` says so
+in the file it writes. `--candidates results/candidates.csv` runs this pass; it
+forces the graph arm and reports no AUROC, because a shortlist has no labels to
+score against.
+
 #### Baseline arm: results over all 54 drugs
 
 The **single-pass baseline** has run to completion -- 54 of 54 drugs, **0
