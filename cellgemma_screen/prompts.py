@@ -117,7 +117,11 @@ def format_gene_block(genes: list[str]) -> str:
 class SmallMolecule:
     name: str
     smiles: str
-    concentration: float = 1.0
+    # Tahoe profiled exactly three doses: 0.05, 0.5, 5 uM. Anything else
+    # puts the prompt off-distribution and breaks the ground-truth
+    # comparison, so 0.5 (the mid dose, and the model card's own example)
+    # is the default.
+    concentration: float = 0.5
     unit: str = "uM"
 
     def block(self) -> str:

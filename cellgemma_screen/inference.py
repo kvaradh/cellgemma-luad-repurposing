@@ -74,6 +74,7 @@ def run_compound(
     out_dir: Path,
     batch_size: int = 8,
     run_meta: dict | None = None,
+    max_new_tokens: int = 8192,
 ) -> Path:
     """Generate n_samples predictions per control cell. Returns the output path.
 
@@ -97,7 +98,8 @@ def run_compound(
     with tmp.open("w") as fh:
         for i in range(0, len(prompts), batch_size):
             chunk = prompts[i: i + batch_size]
-            texts = generate_batch(tok, model, chunk)
+            texts = generate_batch(tok, model, chunk,
+                                   max_new_tokens=max_new_tokens)
             for (cell_id, sample_idx), text in zip(keys[i: i + batch_size], texts):
                 ranked = parse_generation(text)
                 n_tokens += len(text.split())
@@ -107,6 +109,7 @@ def run_compound(
                     "sample": sample_idx,
                     "ranked": ranked,
                     "n_genes": len(ranked),
+                    "max_new_tokens": max_new_tokens,
                     "meta": run_meta or {},
                 }) + "\n")
 

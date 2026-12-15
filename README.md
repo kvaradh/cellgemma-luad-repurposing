@@ -125,6 +125,7 @@ scripts/
   04_score.py               ranking + controls (CPU)
   05_evidence.py            literature agent + decoy eval (CPU, login node)
   06_build_signature.py     TCGA signatures, optionally by genotype (CPU)
+  07_budget_sweep.py        measures the cost of truncation and fewer draws
   make_concept_figures.py   regenerates the two explainer figures
   dump_prompt.py            print assembled prompt bytes, for diffing
   make_validation_figure.py regenerates docs/selectivity_validation.svg
@@ -136,6 +137,74 @@ slurm/
   calibrate.sbatch measure tok/s before sizing the array
   screen.sbatch    60-task array
 ```
+
+## Compute budget
+
+Measured on an L40S: generation is **sequence-bound**, not compute-bound. Wall
+time per batch is nearly flat from batch 4 to 16 (319 / 320 / 350 s), because
+CellGemma ranks ~2,000 genes (~6,000 output tokens) every time. So throughput
+scales almost linearly with batch size, and the QOS ceiling of 8 concurrent GPUs
+is the hard limit.
+
+The original plan -- 15,000 compounds x 10 cells x 3 samples -- is 450,000
+generations, about **14 days**. The budget is ~48 hours. The cut is 24x, so it
+has to be principled rather than a truncation.
+
+| Arm | Generations | Wall-h on 8 GPUs |
+|---|---|---|
+| Stage 1 coarse screen: approved small molecules x 4 draws, A549 | 13,200 | 10.0 |
+| Stage 2 precision: top 200 x 12 draws | 2,400 | 1.8 |
+| Benchmark: 300 Tier A compounds x 8 draws (full length) | 2,400 | 1.8 |
+| Genotype control: 60 compounds x 2 lines x 8 draws | 960 | 0.7 |
+| **Total** | **18,960** | **14.4** |
+
+**The library is defined, not truncated.** "Approved small molecules" (~3,300
+after dropping biologics, salts and mixtures) is a complete, nameable population
+and it is exactly what repurposing means. "The first 3,300 of 15,000" is not.
+
+**Two stages, because the two stages need different things to be true.** Stage 1
+only needs its *ranking* good enough that real hits reach the top 200. Stage 2
+needs a stable median and IQR, because those numbers are reported and the hit
+criteria test them. Spending uniform precision across 3,300 compounds to report
+200 wastes it.
+
+**Replication is not optional, but it need not come from `n_samples`.** Four
+control cells at one sample each is four independent draws, and both the cell
+and the sampling variance are in them. One cell at one sample is not
+replication. The quantity to protect at stage 1 is **recall**, not score
+stability: a compound dropped there is never looked at again, so
+under-sampling costs a missed hit rather than a noisy number.
+
+**Both cuts are measured, not assumed.** `scripts/07_budget_sweep.py` re-scores
+cached full-length runs under every truncation and draw count and reports
+Spearman correlation and top-K recall against the full-precision answer. Run it
+on a pilot before committing the rest of the budget.
+
+```
+python scripts/07_budget_sweep.py --run-dir runs/pilot \
+    --signature data/signatures/luad_all.csv
+```
+
+### The genotype control
+
+Tahoe has **adagrasib** at all three doses (18 samples) and **trametinib**;
+sotorasib is absent. A549 is KRAS **G12S**, NCI-H2122 is **G12C** and is the
+closest match to A549 in the panel (both homozygous KRAS, STK11 loss,
+CDKN2A/B deletion). Adagrasib binds the G12C cysteine covalently and does
+nothing to G12S, so:
+
+> Adagrasib should separate NCI-H2122 from A549. Trametinib, acting on MEK
+> downstream of KRAS, should hit both.
+
+Trametinib is not decoration -- it is the confounder control. **TP53 is
+wild-type in A549 and mutated in every G12C lung line in the panel**, so an
+adagrasib-only difference could be a TP53 effect. If adagrasib separates the
+lines and trametinib does not, the separation tracks the KRAS allele rather
+than TP53. State the confounder in the writeup rather than have it found in
+review.
+
+Dose: **0.5 µM** throughout. Tahoe profiled only 0.05, 0.5 and 5 µM, so any
+other value is off-distribution and breaks the ground-truth comparison.
 
 ## Before you run anything
 
