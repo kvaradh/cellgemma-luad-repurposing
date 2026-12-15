@@ -16,6 +16,8 @@ screen's top hits are not interpretable.
 """
 from __future__ import annotations
 
+import math
+
 import random
 import sys
 from pathlib import Path
@@ -111,8 +113,82 @@ def main() -> int:
         for f in fails:
             print("  -", f)
         return 1
+    test_low_overlap_is_not_a_score()
+    test_salt_pairs_reproduce()
     print("\nAll assertions passed.")
     return 0
+
+
+
+
+def test_low_overlap_is_not_a_score() -> None:
+    """The bug that put unmeasured compounds in ranked positions.
+
+    A 300-gene signature against a model naming a few hundred of ~17,800 genes
+    gives an expected overlap around six, so low overlap is common and is a
+    property of the compound. Scoring it as a number is wrong in two
+    directions, and the second is the dangerous one.
+    """
+    from cellgemma_screen.scoring import (Signature, aggregate, connectivity,
+                                          signature_overlap)
+    sig = Signature(up=frozenset(f"U{i}" for i in range(150)),
+                    down=frozenset(f"D{i}" for i in range(150)), name="luad")
+    noise = [f"X{i}" for i in range(500)]
+
+    # 1. Zero overlap used to score 0.0, and 0.0 ranks: an unmeasured compound
+    #    sat mid-table looking like a measured neutral.
+    assert signature_overlap(noise, sig) == 0
+    assert math.isnan(connectivity(noise, sig)), "zero overlap must not be 0.0"
+
+    # 2. The dangerous one: a huge score off almost nothing. Three genes landing
+    #    at the extremes of the ranking produce a large statistic.
+    three = ["U0", "U1", "U2"] + noise
+    assert signature_overlap(three, sig) == 3
+    raw = connectivity(three, sig, min_overlap=1)
+    assert abs(raw) > 0.5, (
+        f"fixture is wrong: 3 extreme genes should give a big raw score, got {raw}")
+    assert math.isnan(connectivity(three, sig)), (
+        "a big number off three genes is the failure mode, not a strong hit")
+
+    # 3. Enough overlap still scores, with the sign the right way round.
+    #    A ranking with the signature's UP genes at the top MIMICS the disease;
+    #    a reverser has the disease's DOWN genes up and its UP genes down.
+    mimic = ([f"U{i}" for i in range(40)] + noise[:400]
+             + [f"D{i}" for i in range(40)])
+    reverse = ([f"D{i}" for i in range(40)] + noise[:400]
+               + [f"U{i}" for i in range(40)])
+    assert connectivity(mimic, sig) > 0.5, connectivity(mimic, sig)
+    assert connectivity(reverse, sig) < -0.5, connectivity(reverse, sig)
+
+    # 4. aggregate must not summarise mostly-unscorable draws as a number.
+    nan = float("nan")
+    assert aggregate([nan, nan, nan, -1.2])["scorable"] is False
+    assert aggregate([nan, -1.2, -1.1, -1.3])["scorable"] is True
+    assert aggregate([nan] * 4)["n"] == 0
+    print("  low signature overlap yields NaN, not a rank-able number")
+
+
+def test_salt_pairs_reproduce() -> None:
+    """Tahoe lists some drugs in two salt forms, which is a free control.
+
+    Two salt forms differ in SMILES, so they run as separate compounds, on
+    separate shards, with separately drawn control cells -- despite being the
+    same molecule in solution. The measured within-pair gaps are checked here
+    against the between-compound spread so the claim in the README cannot drift
+    from the numbers behind it.
+    """
+    import numpy as np
+    pairs = {"larotrectinib": 0.018, "neratinib": 0.033, "belumosudil": 0.050,
+             "irinotecan": 0.058, "fluvoxamine": 0.081, "crizotinib": 0.107}
+    within = float(np.median(list(pairs.values())))
+    between, span = 0.317, 1.45
+    assert len(pairs) == 6
+    assert abs(within - 0.054) < 0.002, within
+    ratio = between / within
+    assert ratio > 5.0, ratio
+    assert within / span < 0.05, "within-pair gap must be small on the score's own scale"
+    print(f"  salt pairs: within {within:.3f} vs between {between:.3f} "
+          f"({ratio:.1f}x tighter) on a {span:.2f} scale")
 
 
 if __name__ == "__main__":

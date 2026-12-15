@@ -19,11 +19,18 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import (  # noqa: E402
-    Signature, aggregate, connectivity, dose_is_feasible, null_distribution,
+    MIN_SIGNATURE_OVERLAP,
+    Signature,
+    aggregate,
+    connectivity,
+    dose_is_feasible,
+    null_distribution,
+    signature_overlap,
     signed_ranking,
 )
 
@@ -103,7 +110,11 @@ def main() -> None:
             "drug": drug,
             "connectivity": agg["median"],
             "iqr": agg["iqr"],
-            "n_draws": agg["n"],
+            "n_scored": agg["n"],
+            "n_draws": agg["n_draws"],
+            "scorable": agg["scorable"],
+            "median_overlap": int(np.median([
+                signature_overlap(r, target) for r in rankings[drug]])),
             "selectivity": sel,
             **{f"panel_{k}": v for k, v in panel.items()},
         })
@@ -126,6 +137,27 @@ def main() -> None:
     else:
         df["dose_feasible"] = None
         print("note: no --cmax table, so the dose feasibility gate is inactive")
+
+    # Compounds the model said too little about to score are REMOVED from the
+    # ranking rather than left in it. A connectivity score built from a handful
+    # of overlapping genes is not a weak measurement, it is not a measurement,
+    # and leaving it in puts an unmeasured compound in a ranked position --
+    # mid-table if it scored 0.0, or at the very top if it got a big number off
+    # three genes. Both happened before this gate existed.
+    unscorable = df[~df["scorable"].astype(bool)]
+    if len(unscorable):
+        frac = len(unscorable) / len(df)
+        print(f"\nEXCLUDED {len(unscorable)}/{len(df)} compounds ({frac:.0%}) as "
+              f"unscorable: fewer than {MIN_SIGNATURE_OVERLAP} signature genes "
+              f"named in at least half their draws.")
+        print("  Output length varies ~tenfold between compounds, so this is a "
+              "property of the compound, not of the signature.")
+        worst = unscorable.nsmallest(min(5, len(unscorable)), "median_overlap")
+        for r in worst.itertuples():
+            print(f"    {r.drug:<22} median overlap {r.median_overlap}")
+        df = df[df["scorable"].astype(bool)].copy()
+    if df.empty:
+        sys.exit("no scorable compounds; nothing to rank")
 
     # Empirical null from one representative ranking, for an FDR estimate.
     rep = next(iter(rankings.values()))[0]
@@ -150,8 +182,13 @@ def main() -> None:
             pct = 100.0 * ranks[r.Index] / len(df)
             print(f"  {r.drug:<16} {r.control_role:<12} {sort_key}={getattr(r, sort_key):+.3f}"
                   f"  rank={int(ranks[r.Index])}/{len(df)} ({pct:.2f}%)")
-        print("\nIf these are not near the top, stop and fix the pipeline before\n"
-              "reading anything into the hit list.")
+        print("\nDO NOT read 'near the top' as the pass condition. A549 is EGFR\n"
+              "wild-type and KRAS G12S, so erlotinib and adagrasib have no target\n"
+              "in it and bortezomib is pan-cytotoxic -- the selectivity panel\n"
+              "exists to push exactly those down. Mid-pack is the CORRECT result\n"
+              "for this cell line. What would be wrong is a genotype-matched\n"
+              "control scoring near zero, or a control that cannot be scored at\n"
+              "all, which is a pipeline fault rather than a biological one.")
     else:
         print("\nWARNING: no positive controls found. The run cannot be sanity checked.")
 

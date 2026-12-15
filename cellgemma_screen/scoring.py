@@ -49,7 +49,10 @@ def _enrichment(ranked_genes: list[str], gene_set: frozenset[str]) -> float:
     hits = np.fromiter((g in gene_set for g in ranked_genes), dtype=bool, count=n)
     n_hit = int(hits.sum())
     if n_hit == 0 or n_hit == n:
-        return 0.0
+        # No information: none of the set is in the ranking, or all of it is.
+        # NaN rather than 0.0 so a caller cannot mistake it for a measured
+        # neutral. connectivity() decides what to do with it.
+        return float("nan")
 
     # Weight by rank position so that changes at the extremes count for more.
     weights = np.abs(np.linspace(1.0, -1.0, n))
@@ -79,13 +82,56 @@ def signed_ranking(ranked: list[tuple[str, int]]) -> list[str]:
     return ups + list(reversed(downs))
 
 
-def connectivity(ranked_genes: list[str], sig: Signature) -> float:
+# A connectivity score computed from a handful of overlapping genes is not a
+# weak measurement, it is not a measurement. Below this many signature genes in
+# the ranking, the score is NaN rather than a number.
+MIN_SIGNATURE_OVERLAP = 5
+
+
+def signature_overlap(ranked_genes: list[str], sig: Signature) -> int:
+    """How many of the signature's genes the model actually named."""
+    named = set(ranked_genes)
+    return len(named & (sig.up | sig.down))
+
+
+def connectivity(
+    ranked_genes: list[str], sig: Signature,
+    min_overlap: int = MIN_SIGNATURE_OVERLAP,
+) -> float:
     """Negative means the drug opposes the disease signature: a candidate.
 
     ``ranked_genes`` must be a SIGNED ranking -- use signed_ranking() on raw
     model output.
+
+    **Returns NaN when the ranking names fewer than ``min_overlap`` signature
+    genes**, and that default is load-bearing. A 300-gene signature against a
+    model that names a few hundred to a few thousand of ~17,800 genes gives an
+    expected overlap of about six, and output length varies tenfold between
+    compounds, so low overlap is a property of the COMPOUND, not of the
+    signature. 83 of 206 benchmark compounds -- 40% -- named fewer than five
+    signature genes per draw.
+
+    Returning 0.0 for those, which this function used to do, is wrong in both
+    directions and the dangerous direction is the second:
+
+    * A compound with zero overlap scored 0.0, and 0.0 ranks, so it sat
+      mid-table looking like a measured neutral rather than one that was never
+      measured. Adagrasib and bortezomib both came back at exactly +0.000,
+      which is what exposed this.
+    * Far worse, a compound with a *tiny* overlap gets a real number off almost
+      nothing. Vilanterol scored +1.618 -- the strongest signal in the entire
+      set -- off a median of three overlapping genes.
+
+    A half of the signature with no overlap at all still contributes 0.0, which
+    is correct: the total overlap gate has already established that the model
+    said something about this signature, and a drug that genuinely touches none
+    of the up-regulated genes has a real zero there.
     """
-    return _enrichment(ranked_genes, sig.up) - _enrichment(ranked_genes, sig.down)
+    if signature_overlap(ranked_genes, sig) < min_overlap:
+        return float("nan")
+    up = _enrichment(ranked_genes, sig.up)
+    down = _enrichment(ranked_genes, sig.down)
+    return (0.0 if np.isnan(up) else up) - (0.0 if np.isnan(down) else down)
 
 
 def null_distribution(
@@ -176,9 +222,18 @@ def aggregate(scores: list[float]) -> dict[str, float]:
     IQR has not been predicted, it has been guessed.
     """
     a = np.asarray(scores, dtype=float)
-    q1, q3 = np.percentile(a, [25, 75])
+    ok = a[np.isfinite(a)]
+    # A compound whose draws are mostly unscorable must not be summarised as
+    # though they were zeros, and must not be summarised from one surviving
+    # draw either. `scorable` is what the ranking filters on.
+    if ok.size == 0:
+        return {"median": float("nan"), "iqr": float("nan"), "n": 0,
+                "n_draws": int(a.size), "scorable": False}
+    q1, q3 = np.percentile(ok, [25, 75])
     return {
-        "median": float(np.median(a)),
+        "median": float(np.median(ok)),
         "iqr": float(q3 - q1),
-        "n": int(a.size),
+        "n": int(ok.size),
+        "n_draws": int(a.size),
+        "scorable": bool(ok.size >= max(2, a.size // 2)),
     }
