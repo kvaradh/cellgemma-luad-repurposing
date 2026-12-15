@@ -42,7 +42,7 @@ metformin,0,non_oncology,type 2 diabetes
 atorvastatin,0,non_oncology,hyperlipidaemia
 lisinopril,0,non_oncology,hypertension
 omeprazole,0,non_oncology,gastro-oesophageal reflux
-loratadine,0,non_oncology,allergic rhinitis
+loratadine,0,non_oncology,allergic rhinitis; NOTE real lung-cancer literature exists (antihistamines and survival) so a STRONG verdict here may be correct rather than a miss
 sertraline,0,non_oncology,depression
 amlodipine,0,non_oncology,hypertension
 levothyroxine,0,non_oncology,hypothyroidism
