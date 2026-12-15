@@ -193,11 +193,13 @@ def comparison_0(lib, tiers: dict[str, str], report: list[str]) -> None:
         f"\n**What was actually checked.** CellGemma ships {len(DECODERS)} "
         "decoders, one per fine-tuning dataset: "
         + ", ".join(f"`{d}`" for d in DECODERS) + ". Compound lists were "
-        "obtained and checked for `tahoe` and `l1000` only. `sciplex` and "
-        "`emeraldbay` are compound datasets that were not reachable; the "
-        "remaining nine are genetic-perturbation or atlas datasets and were not "
-        "checked. So category C means *not found in the two sources that could "
-        "be checked*, and is an upper bound on what is genuinely unseen.\n"
+        "obtained and checked for `tahoe` and `l1000`. Eight of the remainder "
+        "hold no compounds (CRISPRi/CRISPRa screens and PBMC cytokine data). "
+        "Three gaps remain: `sciplex` and `emeraldbay`, which are compound "
+        "datasets, and `tisch`, which is clinical data whose perturbations are "
+        "real therapies including bortezomib and ibrutinib. So category C means "
+        "*not found in the two sources that could be checked*, and is an upper "
+        "bound on what is genuinely unseen.\n"
     )
 
 
