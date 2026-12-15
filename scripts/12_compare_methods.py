@@ -77,6 +77,30 @@ DECODERS = ["dong", "emeraldbay", "hepg2", "jurkat", "k562", "l1000", "norman",
             "parse", "rpe1", "sciplex", "tahoe", "tisch", "vcc"]
 
 
+# TISCH2 (decoder `tisch`) is clinical data whose perturbations are real
+# therapies, so it puts approved drugs in the training set. From Table A.1 of
+# the technical report: of 20 cohorts, 16 are antibodies, CAR T or radiotherapy
+# and are out of scope because CellGemma takes SMILES; three name a small
+# molecule; two are small-molecule regimens that the paper does not name.
+TISCH_NAMED = ["bortezomib", "ibrutinib", "temozolomide"]
+
+# The two unnamed regimens are "neoadjuvant platinum/taxane chemo" and "targeted
+# anti-myeloma drug regimens". Resolving them means the GEO records, not the
+# paper. Until someone does, every drug they could plausibly contain is held in
+# a separate category rather than guessed in either direction: calling them
+# unseen risks a wrong claim, calling them seen discards compounds for no
+# evidence.
+TISCH_UNRESOLVED = [
+    # platinum / taxane
+    "cisplatin", "carboplatin", "oxaliplatin", "nedaplatin", "lobaplatin",
+    "paclitaxel", "docetaxel", "cabazitaxel",
+    # agents that commonly appear in an anti-myeloma regimen
+    "lenalidomide", "pomalidomide", "thalidomide", "carfilzomib", "ixazomib",
+    "dexamethasone", "melphalan", "cyclophosphamide", "bendamustine",
+    "panobinostat", "selinexor", "venetoclax", "doxorubicin",
+]
+
+
 def normalise_name(x: str) -> str:
     """Strip salts, stereo prefixes and punctuation so two catalogues can meet."""
     import re
@@ -111,15 +135,20 @@ def training_tiers(lib: pd.DataFrame, tahoe: str | None,
             lin_s.add(sm.strip())
             if not nm.lower().startswith("brd"):
                 lin_n.add(normalise_name(nm))
+    tisch_named = {normalise_name(x) for x in TISCH_NAMED}
+    tisch_unres = {normalise_name(x) for x in TISCH_UNRESOLVED}
+
     out: dict[str, str] = {}
     smiles = dict(zip(lib["name"].astype(str), lib.get(
         "smiles", pd.Series([""] * len(lib))).astype(str)))
     for name in lib["name"].astype(str):
         n = normalise_name(name)
-        if n in tah:
+        if n in tah or n in tisch_named:
             out[name] = "A"
         elif smiles.get(name, "") in lin_s or n in lin_n:
             out[name] = "B"
+        elif n in tisch_unres:
+            out[name] = "U"
         else:
             out[name] = "C"
     return out
@@ -188,6 +217,8 @@ def comparison_0(lib, tiers: dict[str, str], report: list[str]) -> None:
         "another platform: the nearest measurable thing to generalisation |\n"
         f"| C — in neither | {c['C']} ({c['C'] / n:.0%}) | nothing. No ground "
         "truth exists for these by construction |\n"
+        f"| U — unresolved | {c['U']} ({c['U'] / n:.0%}) | could be in TISCH2's "
+        "two unnamed regimens; held out of every claim |\n"
     )
     report.append(
         f"\n**What was actually checked.** CellGemma ships {len(DECODERS)} "
@@ -215,8 +246,8 @@ def comparison_1(pred, meas, cg_rankings, cache, report: list[str],
     if tiers:
         report.append("Stratified by what the model had already seen:\n\n"
                       "| Category | n | Spearman | Kendall |\n|---|---:|---:|---:|\n")
-        for t, what in (("A", "in Tahoe"), ("B", "L1000 only"),
-                        ("C", "neither")):
+        for t, what in (("A", "in Tahoe or TISCH2"), ("B", "L1000 only"),
+                        ("C", "neither"), ("U", "unresolved")):
             sub_p = {k: v for k, v in pred.items() if tiers.get(k) == t}
             sub_m = {k: v for k, v in meas.items() if tiers.get(k) == t}
             st = rank_agreement(sub_p, sub_m)
