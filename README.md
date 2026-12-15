@@ -121,7 +121,8 @@ cellgemma_screen/
 scripts/
   00_check_tahoe_lines.py   gate check: is a LUAD line in Tahoe?
   01_build_control_cells.py Source: + Mean Global prediction: blocks
-  02_build_library.py       ChEMBL library, tiered A/B/C
+  02a_fetch_approved.py     fetch the approved set, with fallback sources
+  02_build_library.py       canonicalise, dedup, tier A/A*/B/C
   03_run_screen.py          GPU, shardable, resumable
   04_score.py               ranking + controls (CPU)
   05_evidence.py            literature agent + decoy eval (CPU, login node)
@@ -289,6 +290,33 @@ record.
 compares predictions against Tahoe's measurements, so the prompt must carry the
 exact string the model was trained on. Canonicalising the prompt would quietly
 change the input being compared. `Compound` keeps both.
+
+### The discovery library
+
+**Source: ChEMBL `max_phase=4`, `molecule_type == "Small molecule"`**, fetched
+2026-12-15 via `scripts/02a_fetch_approved.py`. Proteins, oligonucleotides and
+oligosaccharides are excluded -- CellGemma takes SMILES, and an antibody has no
+structure to give it.
+
+| Step | Compounds |
+|---|---:|
+| ChEMBL approved, with a name and SMILES | 3,417 |
+| Small molecules only | 3,311 |
+| Parsed by RDKit | 3,311 |
+| **Unique after desalting + InChIKey dedup** | **2,201** |
+| Duplicate records collapsed | 1,110 |
+| ...of which the raw SMILES differed | 968 |
+| Distinct skeletons | 2,118 |
+
+**A third of the raw library was duplicates.** 1,110 records collapsed, 968 of
+them written as different SMILES strings -- salt forms, stereo variants, the
+same drug under two entries. Keyed on name or raw SMILES, those would have
+entered the screen as separate compounds, inflated the library by 50%, and a
+drug appearing three times could have looked like a reproducible hit.
+
+The population is nameable, which is the property that makes it defensible: it
+is not "the first 2,201 compounds", it is "approved small molecules in ChEMBL
+as of 2026-12-15, deduplicated by parent InChIKey".
 
 ### Three match classes, not two
 
