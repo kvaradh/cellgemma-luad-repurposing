@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cellgemma_screen.selection import (  # noqa: E402
     CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, generic_fraction, priority,
-    select,
+    screened_note, select, thin_classes,
 )
 
 
@@ -139,6 +139,32 @@ def test_determinism():
     print("  selection does not depend on input order")
 
 
+def test_partial_library_is_declared():
+    """A shortlist drawn from a prefix of the library must say so, and must not
+    claim to be a sample of nothing."""
+    partial = screened_note(700, 2201)
+    assert "700 of 2201" in partial and "32%" in partial
+    assert "random sample" in partial
+    assert "absent from the sample, not from the library" in partial
+    complete = screened_note(2201, 2201)
+    assert "complete, not a sample" in complete and "%" not in complete
+    assert "unknown" in screened_note(700, 0)
+    print("  a partial screen is declared, a complete one is not called a sample")
+
+
+def test_thin_classes_are_named():
+    """On a partial library some classes have exactly one candidate. That pick
+    was not chosen over anything, and the set should say which ones."""
+    cands = [cand("only", "rare mechanism", "S1"),
+             cand("a", "common mechanism", "S2"),
+             cand("b", "common mechanism", "S3")]
+    sel = select(cands, n=3, per_moa=1)
+    assert sel.pool_sizes["rare mechanism"] == 1
+    assert sel.pool_sizes["common mechanism"] == 2
+    assert thin_classes(sel) == ["rare mechanism"], thin_classes(sel)
+    print("  classes with a single candidate are named, not presented as picks")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -149,4 +175,6 @@ if __name__ == "__main__":
     test_absent_genotype_arm_does_not_decide()
     test_coverage_report()
     test_determinism()
+    test_partial_library_is_declared()
+    test_thin_classes_are_named()
     print("All selection assertions passed.")

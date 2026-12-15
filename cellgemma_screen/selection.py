@@ -91,6 +91,10 @@ class Selection:
     picked: list[Candidate] = field(default_factory=list)
     reasons: dict[str, str] = field(default_factory=dict)
     rejected: dict[str, str] = field(default_factory=dict)
+    # How many selectable compounds each mechanism class had to offer. On a
+    # partial library this is what says whether a pick was chosen or merely
+    # the only option in its class.
+    pool_sizes: dict[str, int] = field(default_factory=dict)
 
     @property
     def moa_classes(self) -> int:
@@ -116,6 +120,43 @@ class Selection:
             "scaffolds": self.scaffolds,
             "moa_entropy": h / math.log(n) if n > 1 else 0.0,
         }
+
+
+def screened_note(n_screened: int, n_library: int) -> str:
+    """The sentence that has to travel with every candidate set.
+
+    The discovery screen will not finish the whole library before the deadline,
+    so a shortlist is in general drawn from a *prefix* of it. The library order
+    is shuffled with a recorded seed and read in strides, so any prefix is an
+    unbiased random sample -- but "unbiased sample of a third of the library"
+    and "the library" are different claims, and only the first one is true.
+    This function exists so that the difference cannot be dropped by accident:
+    it is written into the output table, the console output and the figure
+    caption from one place.
+    """
+    if n_library <= 0:
+        return "screened fraction unknown: no library size recorded"
+    frac = n_screened / n_library
+    if n_screened >= n_library:
+        return (f"screened all {n_library} compounds in the library "
+                "(complete, not a sample)")
+    return (f"selected from {n_screened} of {n_library} compounds "
+            f"({frac:.0%} of the library), an unbiased random sample: the "
+            "library order is shuffled with a recorded seed, so any prefix is "
+            "a random subset. Mechanism classes absent from this sample are "
+            "absent from the sample, not from the library.")
+
+
+def thin_classes(sel: "Selection", min_members: int = 2) -> list[str]:
+    """Mechanism classes whose pick was the only candidate the class had.
+
+    On a partial library these are the picks most likely to change as more
+    compounds finish -- the compound was not chosen over its peers, it had
+    none -- so the shortlist says which they are rather than presenting every
+    row as an equally considered choice.
+    """
+    return sorted({c.moa for c in sel.picked
+                   if sel.pool_sizes.get(c.moa, 0) < min_members})
 
 
 def coherence(ranked_genes: list[str], expected_down: set[str],
@@ -252,6 +293,7 @@ def select(cands: list[Candidate], n: int = 24, per_moa: int = 2,
 
     # Classes are visited in a fixed order -- best member first, then by name --
     # so the result is deterministic and does not depend on dict order.
+    sel.pool_sizes = {k: len(v) for k, v in by_class.items()}
     order = sorted(by_class, key=lambda k: (-prio[by_class[k][0].name], k))
     taken_scaffold: dict[str, int] = defaultdict(int)
     taken_class: dict[str, int] = defaultdict(int)

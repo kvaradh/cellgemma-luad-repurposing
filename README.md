@@ -76,7 +76,10 @@ Do not read any hit list in this repository before both.
 ![How the screen works end to end](docs/pipeline_overview.svg)
 
 Six stages, two of them on GPU. Everything downstream of the cached
-predictions is deterministic arithmetic and re-runs on a laptop. The band
+predictions is deterministic arithmetic and re-runs on a laptop. The first
+stage is shuffled with a recorded seed, so a screen that has not finished
+yields an unbiased random sample rather than a biased prefix -- and every
+candidate table states the fraction of the library it was drawn from. The band
 underneath is the part that decides whether any of it means anything: two
 baselines the method has to beat -- classical L1000 reversal over measured
 profiles, and a single-pass retrieval control for the agent -- and two
@@ -1091,6 +1094,28 @@ every one of the 2,201 compounds is predicted anyway.
 The script prints the top-N-by-reversal-score beside the selected set and
 reports how many compounds they share, so a reader can see the two disagree.
 That overlap is a reported number, not an input.
+
+#### The candidate set is drawn from a partial screen, and says so
+
+The discovery arm needs 24 to 50 wall-hours depending on which cards the
+scheduler hands out, so **roughly 600 to 1,300 of the 2,201 compounds will have
+finished by Wednesday morning**. The shortlist is therefore built from a prefix
+of the library, not from all of it.
+
+That prefix is **an unbiased random sample**, because the library order is
+shuffled with a recorded seed and read in strides -- a point that is load-bearing
+rather than decorative: ChEMBL returns compounds in roughly registration order,
+so an unshuffled partial run would have been a biased sample of older drugs.
+
+"An unbiased sample of a third of the library" and "the library" are still
+different claims, and only the first is true of a partial run. So the fraction
+is generated from one place, `selection.screened_note`, and written into **every
+row of the candidate table**, into the console output and into the figure
+caption, where it cannot be separated from the candidates it qualifies. The
+table also carries `class_pool_size` per row, and the runner names any mechanism
+class that had exactly one candidate -- on a partial library that pick was not
+chosen over its peers, it had none, and it is the row most likely to change as
+more compounds finish.
 
 ### What is being tried on the signature itself
 
