@@ -29,6 +29,8 @@ def main() -> int:
     fails = []
 
     for check in (test_evidence_split_classes,
+                  test_tisch2_blocks_an_unseen_claim,
+                  test_confirmed_empty_sets_do_not_force_c_query,
                   test_stable_selectivity_sign_consistency,
                   test_signature_default_length_is_500):
         try:
@@ -127,6 +129,50 @@ def test_evidence_split_classes() -> None:
         print("  omitting a training set raises instead of inflating class C")
     else:
         raise AssertionError("a missing training set must raise")
+
+
+def test_tisch2_blocks_an_unseen_claim() -> None:
+    """A TISCH2 therapy must never reach class C, whatever the lists say."""
+    from cellgemma_screen.chem import (Compound, TRAINING_SETS, evidence_class,
+                                       tisch2_exposure)
+    # Everything supplied and non-overlapping: the compound WOULD be class C.
+    m = {n: ({f"Z{n}"}, set()) for n in TRAINING_SETS}
+
+    def cpd(name, smiles=""):
+        return Compound(name=name, source_smiles=smiles, canonical_smiles=smiles,
+                        inchikey="KEY-KEY-N", skeleton="KEY", source="test")
+
+    # Named in a cohort -> seen.
+    for name in ("Bortezomib", "Ibrutinib", "Temozolomide"):
+        cls, why = evidence_class(cpd(name), m)
+        assert cls == "B", f"{name} reached class {cls}: {why}"
+    # Covered only by a cohort named as a drug class -> withheld, not assigned.
+    for name, smiles in [("Cisplatin", "N.N.Cl[Pt]Cl"), ("Nedaplatin", "[Pt+2]"),
+                         ("Paclitaxel", ""), ("Lenalidomide", "")]:
+        cls, why = evidence_class(cpd(name, smiles), m)
+        assert cls == "U", f"{name} reached class {cls}, must be withheld: {why}"
+    cls, _ = evidence_class(cpd("Osimertinib"), m)
+    assert cls == "C", "a compound in no cohort must still reach C"
+    assert tisch2_exposure("Osimertinib")[0] == ""
+    print("  TISCH2: named therapies are seen, class-only cohorts are withheld")
+
+
+def test_confirmed_empty_sets_do_not_force_c_query() -> None:
+    from cellgemma_screen.chem import (Compound, TRAINING_SETS, NO_COMPOUND_SETS,
+                                       evidence_class)
+    m = {n: ({f"Z{n}"}, set()) for n in TRAINING_SETS}
+    for n in NO_COMPOUND_SETS:
+        m[n] = (set(), set())
+    m["tisch"] = (set(), set())
+    c = Compound(name="Osimertinib", source_smiles="", canonical_smiles="",
+                 inchikey="KEY-KEY-N", skeleton="KEY", source="test")
+    cls, why = evidence_class(c, m)
+    assert cls == "C", f"sets confirmed compound-free must not degrade to C?: {why}"
+    # But a genuine small-molecule gap still must.
+    m["sciplex"] = (set(), set())
+    cls, why = evidence_class(c, m)
+    assert cls == "C?" and "sciplex" in why, (cls, why)
+    print("  compound-free sets are a fact, not a gap; sciplex still yields C?")
 
 
 def test_stable_selectivity_sign_consistency() -> None:
