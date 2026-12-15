@@ -303,15 +303,49 @@ Adagrasib binds the G12C cysteine covalently and does nothing to G12S, so:
 > Adagrasib should separate NCI-H2030 from A549. Trametinib, acting on MEK
 > downstream of KRAS, should hit both.
 
-**The ground truth for half of this already exists, which makes the arm much
-sharper than it was when it was designed.** In Tahoe's measured A549 data,
-adagrasib moves **420 significant genes** and trametinib moves **7,184**. The
-allele-specificity asymmetry is visible in the measurement before any prediction
-is made: adagrasib does almost nothing to a line with no G12C protein, and the
-MEK inhibitor downstream of it does a great deal. So this arm is not "see
-whether the predictions look sensible" -- it is a prediction against a measured
-answer that is already known, with a second measured answer to come from
-NCI-H2030, where the asymmetry should reverse.
+#### What is measured and what is predicted
+
+This arm has two halves and **they do not have the same evidential standing**.
+Stated separately so the stronger half cannot borrow credibility from the
+weaker, and so the arm degrades gracefully if the second half never arrives.
+
+**Half one, A549: measured, confirmed.** In Tahoe's own pseudobulk contrasts for
+A549, adagrasib moves **420 significant genes** and trametinib moves **7,184**.
+The allele-specificity asymmetry is visible in the measurement before any
+prediction is made -- the G12C-specific drug does little to a line with no G12C
+protein, and the MEK inhibitor downstream of it does a great deal. So for A549
+this is a prediction against an answer that is already known, and the test is
+whether CellGemma reproduces that 17-fold asymmetry.
+
+**Half two, NCI-H2030: predicted only, for now.** A pseudobulk contrast for
+NCI-H2030 has not been located in Tahoe's table. That is *not* a claim that none
+exists -- the search for it was inconclusive and a failed search has already
+misled this project once today -- but the arm is written as though it will not
+turn up. If it does, the claim upgrades cleanly and nothing below has to be
+retracted.
+
+So, precisely:
+
+| Claim | Standing |
+|---|---|
+| Adagrasib does little in a KRAS G12S line; trametinib does a lot | **measured** in Tahoe, independently of any prediction |
+| CellGemma reproduces that asymmetry in A549 | **tested** against the measurement |
+| The asymmetry reverses in a G12C homozygous line | **predicted**, not yet validated against a measured contrast |
+
+Without the second measured contrast the arm is **one-sided validation plus a
+mechanistic contrast**, which is weaker than two-sided but is not nothing: the
+A549 prediction is checked against a real answer, and the direction of the
+cross-line prediction follows from covalent chemistry rather than from the
+model. The writeup says that rather than implying both halves are validated.
+
+**The cells exist even if the precomputed contrast does not.** NCI-H2030 has
+**4,497 vehicle and 1,924 adagrasib cells** with at least 1,000 detected genes --
+they were counted when the line was chosen. Absence from the precomputed
+pseudobulk table is therefore not absence of ground truth; it is a contrast
+nobody has run. `scripts/18_pseudobulk_contrast.py` computes it from the raw
+cells and emits the same columns `16_benchmark_tahoe.py` consumes, so a found
+contrast and a computed one are interchangeable downstream. That is the cheapest
+available route from a one-sided arm to a two-sided one.
 
 This recommendation changed twice, both times because a count contradicted the
 prior. NCI-H2122 was picked first for genotype similarity, then NCI-H358 as the
@@ -1020,20 +1054,65 @@ baseline on **11 of 96 compounds**, worst case −0.546. The median margin of
 +0.234 is real, but a median is not an effect size when a tenth of compounds are
 at or below zero, so both go in the writeup.
 
-### The missing number: how well do two *measurements* agree?
+### The two measured platforms do not agree with each other
+
+This is the most consequential number in the comparison, and it is now
+measured. Over the **158 compounds measured in A549 on both platforms**, on the
+978 genes L1000 physically measures rather than infers:
+
+| | median Spearman | direction agreement |
+|---|---:|---:|
+| Tahoe vs L1000, all 158 | **+0.010** | 0.503 |
+| restricted to compounds active on both (n = 66) | **+0.024** | 0.508 |
+| within L1000, two replicates, matched conditions | +0.70 | — |
+| CellGemma vs Tahoe (its own training data) | +0.51 | 0.873 |
+
+Direction agreement of 0.503 is a coin flip. **Two real measurements of the same
+drug in the same cell line agree essentially not at all.**
+
+The pipeline is not broken, and that is checkable: the compounds that do agree
+are the ones with overwhelming effects — panobinostat at 0.36, idarubicin 0.28,
+amsacrine 0.20, mitoxantrone 0.19. The ordering is biologically sensible, the
+signal is just tiny. Conditioning on activity is what lifted the within-L1000
+ceiling from 0.09 to 0.70, and here it moves the number from 0.010 to 0.024, so
+the disagreement is not an artefact of inactive compounds.
+
+**What is confounded, stated plainly.** Tahoe is 0.5 µM; A549 L1000 is 4–10 µM
+at 24 h. Dose, timepoint, assay and analysis pipeline all differ at once, and
+with these two datasets they cannot be separated. So this measures *platform
+plus protocol*, not platform alone. It is nonetheless the comparison that is
+available, and any claim that these two catalogues describe the same biology has
+to survive it.
+
+**Three things follow.**
+
+1. CellGemma's 0.51 against Tahoe is far *above* cross-platform agreement, not
+   near it. The model does not merely reach the resolution of the
+   measurements — it reproduces Tahoe much better than another real experiment
+   does. On its own training data, that is evidence of recall, not of biology.
+2. **It sets a hard limit on comparison 1 below.** Scoring CellGemma's
+   predictions against L1000 will produce a number near zero, and that number
+   will say almost nothing about the model, because the platform the model
+   learned from and the platform it is being scored against do not agree with
+   each other. A null result there must not be read as a failed model. This is
+   recorded *before* the comparison is run, so it cannot be an excuse made
+   afterwards.
+3. The coverage argument is unaffected and arguably strengthened. If measured
+   catalogues disagree this much, "look it up in the catalogue" is a weaker
+   alternative than it appears, quite apart from covering only half the library.
+
+### The number this replaces: how well do two *measurements* agree?
 
 CellGemma reproduces Tahoe at a median Spearman of 0.51 — on data it was trained
 on. Whether 0.51 is good cannot be answered until the same question is asked of
 two real experiments. Within L1000, two replicate profiles of the same compound
-agree at 0.70 under matched conditions. Across platforms, Tahoe against L1000,
-is not yet computed; `scripts/16_platform_agreement.py` does it and needs the
-extracted Tahoe table.
+agree at 0.70 under matched conditions. Across platforms it is 0.01, as above.
 
-If cross-platform agreement lands near 0.51, the model reproduces Tahoe about as
-well as another real experiment does, and the benchmark has hit the resolution
-of the measurements rather than the limit of the model. If it lands well above,
-the gap is the model's. Quoting 0.51 without that comparator invites the
-question in review instead of answering it.
+The question this was asked to settle — is 0.51 near the ceiling of what any
+method could score, or far from it — has an answer, and it is not the one that
+was expected. There is no meaningful cross-platform ceiling to hit, because the
+platforms do not agree. Quoting 0.51 without that context invites the question
+in review instead of answering it.
 
 ### 1. Agreement — not yet, and it needs two things
 

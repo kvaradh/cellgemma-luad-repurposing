@@ -53,19 +53,28 @@ def normalise(x: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tahoe", required=True,
-                    help="parquet with drug, gene, log2FoldChange, padj")
+    ap.add_argument("--tahoe", required=True, nargs="+",
+                    help="parquet(s) with drug, gene, log2FoldChange, padj. "
+                         "Several parts are concatenated")
+    ap.add_argument("--geneinfo", help="geneinfo_beta.txt, for --gene-set")
+    ap.add_argument("--gene-set", default="landmark",
+                    choices=["landmark", "all"],
+                    help="landmark: the 978 genes L1000 physically measures. "
+                         "This is the defensible comparison -- the other 11,350 "
+                         "are imputed from those 978, so agreement computed "
+                         "over them is partly a measure of L1000's own "
+                         "inference model rather than of two experiments")
     ap.add_argument("--l1000", default="data/l1000_a549")
     ap.add_argument("--drug-col", default="drug")
     ap.add_argument("--gene-col", default="gene")
-    ap.add_argument("--lfc-col", default="log2FoldChange")
+    ap.add_argument("--lfc-col", default="lfc")
     ap.add_argument("--padj-col", default="padj")
     ap.add_argument("--padj-max", type=float, default=None,
                     help="restrict to Tahoe's significant genes. Off by "
                          "default: selecting on significance in one platform "
                          "and correlating against the other inflates agreement, "
                          "because the selected genes are the ones that moved")
-    ap.add_argument("--min-genes", type=int, default=200)
+    ap.add_argument("--min-genes", type=int, default=150)
     ap.add_argument("--out", default="results/platform_agreement.csv")
     args = ap.parse_args()
 
@@ -76,15 +85,30 @@ def main() -> None:
         by_name.setdefault(normalise(s.cmap_name), []).append(i)
     print(f"L1000: {len(cache.sigs)} signatures, {len(by_name)} compounds")
 
-    cols = [args.drug_col, args.gene_col, args.lfc_col]
-    if args.padj_max is not None:
-        cols.append(args.padj_col)
-    tah = pd.read_parquet(args.tahoe, columns=cols)
+    if args.gene_set == "landmark":
+        if not args.geneinfo:
+            sys.exit("--gene-set landmark needs --geneinfo")
+        import csv as _csv
+        with open(args.geneinfo, newline="") as fh:
+            landmark = {d["gene_symbol"] for d in _csv.DictReader(fh, delimiter="\t")
+                        if d["feature_space"] == "landmark"}
+        before = len(l_genes)
+        l_genes = {g: i for g, i in l_genes.items() if g in landmark}
+        print(f"  restricted to {len(l_genes)} landmark genes (of {before})")
+
+    cols = [args.drug_col, args.gene_col, args.lfc_col, args.padj_col]
+    tah = pd.concat([pd.read_parquet(f, columns=cols) for f in args.tahoe],
+                    ignore_index=True)
     print(f"Tahoe: {len(tah):,} drug-gene rows, "
           f"{tah[args.drug_col].nunique()} compounds")
     if args.padj_max is not None:
         tah = tah[tah[args.padj_col] <= args.padj_max]
         print(f"  {len(tah):,} rows at padj <= {args.padj_max}")
+
+    sig_counts: dict[str, int] = {}
+    if args.padj_col in tah.columns:
+        sig_counts = (tah[tah[args.padj_col] < 0.05]
+                      .groupby(args.drug_col).size().to_dict())
 
     rows = []
     for drug, grp in tah.groupby(args.drug_col, sort=False):
@@ -115,6 +139,14 @@ def main() -> None:
             "drug": drug, "n_genes": int(ok.sum()),
             "spearman": rho, "direction_agreement": same_dir,
             "l1000_signatures": len(idxs),
+            # Activity on each platform, so the result can be conditioned on
+            # the compound having done something. Two measurements of nothing
+            # agree only by chance, and pooling those with active compounds
+            # reports the catalogue as noise -- the same trap that makes the
+            # within-L1000 ceiling read 0.09 instead of 0.70.
+            "l1000_tas": float(np.nanmax(
+                [cache.sigs[i].tas for i in idxs])),
+            "tahoe_n_sig": int(sig_counts.get(drug, 0)),
         })
 
     if not rows:
@@ -130,6 +162,15 @@ def main() -> None:
         print(f"| {c} | {df[c].median():+.3f} | {df[c].quantile(.25):+.3f} | "
               f"{df[c].quantile(.75):+.3f} |")
     print(f"\nfraction with positive correlation: {(df['spearman'] > 0).mean():.2f}")
+    act = df[(df["tahoe_n_sig"] >= 1000) & (df["l1000_tas"] >= 0.2)]
+    if len(act):
+        print(f"\nactive on BOTH platforms (Tahoe >= 1000 significant genes, "
+              f"L1000 TAS >= 0.2): n = {len(act)}")
+        print(f"  median Spearman {act['spearman'].median():+.3f}, "
+              f"direction {act['direction_agreement'].median():.3f}")
+        print("  Conditioning on activity is what lifted the within-L1000 "
+              "ceiling from\n  0.09 to 0.70. If it does not lift this number, "
+              "the disagreement is not\n  about inactive compounds.")
     print(f"wrote {args.out}")
     print("\nRead this beside the model's ~0.51 against Tahoe and the 0.70 "
           "within-L1000\nceiling. A model that matches cross-platform agreement "
