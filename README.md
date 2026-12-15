@@ -3,8 +3,22 @@
 Scoring every approved drug against lung adenocarcinoma with CellGemma, and
 measuring whether the oracle actually carries the information the method needs.
 
-> **Status: v0 complete.** All seven steps are written and the scoring path is
-> covered by a test that runs without a GPU.
+**The headline answer is no, and the reason is diagnosed.** CellGemma predicts
+individual genes well -- 0.89 direction agreement over 230 compounds against
+measured data, beating two null baselines. But the step that turns those
+predictions into a ranked candidate list, which is the step a repurposing screen
+rests on, correlates with the same statistic computed from real experiments at
+**r = +0.16**, and its top 20 recovers 2 of the 20 a perfect predictor would
+pick. The cause is a near-disjoint gene-set problem that no model quality fixes:
+for a typical compound only ~3 of the 300 signature genes are significantly
+moved in A549. See [the central negative
+result](#the-central-negative-result-the-ranking-step-does-not-work) before
+reading any hit list here.
+
+> **Status: the pipeline runs and is validated at the gene level; the ranking
+> layer is not supported.** All steps are written, the scoring path is covered
+> by tests that run without a GPU, and the end-to-end pipeline reproduces (same
+> molecule, independent runs, 6x tighter than between random compounds).
 >
 > The **disease signature is not needed to run the screen** -- it never enters
 > the prompt and is applied at scoring time, so it can be built in parallel with
@@ -714,6 +728,85 @@ is cheap here and simpler to explain**, which is what it actually is.
 > **Read the recall figures as coarse.** Top-20 recall over 186 compounds moves
 > 5 percentage points per compound missed, so 0.80 and 0.90 are one or two
 > compounds apart, not meaningfully different. A rerun at 376 is queued.
+
+## The central negative result: the ranking step does not work
+
+This is the most important finding in the project and it is a negative one, so
+it goes above the results it qualifies rather than below them.
+
+The benchmark arm runs on compounds whose real responses are measured, which
+means **the ranking statistic can be computed twice** -- once from CellGemma's
+output and once from the experimental data. They do not agree.
+
+| | |
+|---|---|
+| Correlation between predicted and measured hit score | **+0.16** |
+| Of the 20 compounds a perfect predictor would pick, the model's top 20 recovers | **2** |
+
+Two of twenty is chance. **The hit score carries essentially no information
+about which compounds actually reverse the signature.**
+
+### Scope: what this does and does not invalidate
+
+This has to be stated carefully, because the two results sit next to each other
+and are easy to conflate.
+
+| Layer | Status |
+|---|---|
+| **Gene-level prediction** -- does the model get the direction of individual genes right? | **Untouched and good.** 0.89 direction agreement over 230 compounds, beating two independent null baselines |
+| **The ranking step** -- converting gene-level predictions into a ranked candidate list | **No support.** r = +0.16, top-20 recall at chance |
+
+The second is the step a repurposing screen rests on. The model works; the
+*method built on top of it* does not, at least for this disease and this
+signature.
+
+### Why, and it is not the model's fault
+
+For a typical compound, **only about 3 of the 300 signature genes are
+significantly moved in A549 at all.**
+
+The signature's strongest genes are **lung-identity genes** -- surfactant
+proteins, alveolar markers -- because that is what separates lung tumour from
+normal lung. What drugs move in A549 are **proliferation and stress genes**.
+The two sets are nearly disjoint. So the statistic is not measuring a weak
+signal, it is summarising about three genes, and **no model placed in that slot
+would do better**. The failure is in the construction of the comparison, not in
+the predictor.
+
+This also reframes the overlap gate added above. That gate requires the model to
+*name* five signature genes. Passing it does not mean the drug *moved* them --
+and typically it moved three. The gate was necessary and is nowhere near
+sufficient, and `connectivity()` now says so in as many words.
+
+### The wrong diagnosis, recorded because it was convincing
+
+The first explanation looked clean and was wrong, which is worth keeping.
+
+Direction accuracy on signature genes appeared clearly worse than elsewhere --
+**0.61 against 0.70, and worse in 80% of compounds** -- which reads as a screen
+that samples the model exactly where it is weakest. That is a tidy,
+publishable-sounding story.
+
+Restricted to genes the experiment actually moved, **the gap disappears**:
+0.833 against 0.893, a per-compound difference of **+0.002**. The entire
+apparent deficit came from scoring genes the drug never touched, where the
+measured direction is arbitrary noise. The model was not weak on signature
+genes; the comparison was scoring coin flips.
+
+### What is being tried
+
+Building the disease signature from **genes that drugs actually move in the cell
+line**, rather than from tumour-versus-normal extremes. That targets the
+diagnosed cause directly. A number on whether it helps is expected shortly, and
+nothing about it changes the queued runs -- the predictions are cached and
+rescoring is CPU-only.
+
+If it does not help, the honest conclusion is that **signature reversal against
+a bulk tumour signature does not work in a cell line for this disease, and the
+reason is a near-disjoint gene-set problem that no amount of model quality
+fixes**. That is a real finding, measured rather than asserted, with a diagnosed
+mechanism rather than a shrug -- and it is more useful to the next person than a
+hit list would have been.
 
 ### A bug that put unmeasured compounds in ranked positions
 

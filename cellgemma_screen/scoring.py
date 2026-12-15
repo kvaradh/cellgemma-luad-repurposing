@@ -122,6 +122,18 @@ def connectivity(
       nothing. Vilanterol scored +1.618 -- the strongest signal in the entire
       set -- off a median of three overlapping genes.
 
+    **This gate counts genes the model NAMED, not genes the drug MOVED, and
+    that distinction turned out to matter more than the gate does.** For a
+    typical compound only about 3 of 300 signature genes are significantly
+    moved in A549: the signature's strongest genes are lung-identity genes
+    (surfactant, alveolar markers) while drugs in A549 move proliferation and
+    stress genes, so the two sets are nearly disjoint. Passing this gate
+    therefore does not make a compound measurable -- it only removes the cases
+    that were obviously not. The ranking built on these scores correlates with
+    the same statistic computed from measured data at r = +0.16, which is why
+    the README calls the ranking step unsupported. Do not read a connectivity
+    score here as validated; the gene-level predictions behind it are.
+
     A half of the signature with no overlap at all still contributes 0.0, which
     is correct: the total overlap gate has already established that the model
     said something about this signature, and a drug that genuinely touches none
