@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import (  # noqa: E402
     Signature, aggregate, connectivity, dose_is_feasible, selectivity,
+    signed_ranking,
 )
 
 GENES = [f"G{i}" for i in range(300)]
@@ -84,6 +85,22 @@ def main() -> int:
         fails.append("selectivity must demote the cytotoxic below the real hit")
     if not res["GenericCytotoxic"]["sel"] < 0:
         fails.append("a pan-reverser should have negative selectivity")
+
+    # Regression: emission order is by |effect| with the sign as a prefix, NOT
+    # a signed ranking. Feeding it in raw inverts the score -- a perfect
+    # reverser reads as a mimicker and the entire screen points backwards.
+    emitted = []
+    for i in range(30):
+        emitted.append((GENES[i], -1))          # disease-up genes driven down
+        emitted.append((GENES[270 + i], +1))    # disease-down genes driven up
+    raw = connectivity([g for g, _ in emitted], luad)
+    fixed = connectivity(signed_ranking(emitted), luad)
+    print(f"{'reverser, raw emission order':<18} conn={raw:+.3f}  (WRONG)")
+    print(f"{'reverser, signed':<18} conn={fixed:+.3f}  (correct)")
+    if not fixed < -1.0:
+        fails.append("signed_ranking must make a true reverser strongly negative")
+    if not raw > fixed:
+        fails.append("raw emission order should differ from the signed ranking")
 
     assert dose_is_feasible(10.0, 0.05) is False
     assert dose_is_feasible(0.1, 5.0) is True

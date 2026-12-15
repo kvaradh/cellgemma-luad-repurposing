@@ -46,10 +46,16 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--n-control-cells", type=int, default=10)
     ap.add_argument("--n-samples", type=int, default=3)
-    ap.add_argument("--concentration", type=float, default=1.0)
+    ap.add_argument("--concentration", type=float, default=0.5,
+                    choices=[0.05, 0.5, 5.0],
+                    help="Tahoe doses only; other values are off-distribution")
     ap.add_argument("--unit", default="uM")
     ap.add_argument("--batch-size", type=int, default=8)
-    ap.add_argument("--max-new-tokens", type=int, default=8192)
+    ap.add_argument("--max-new-tokens", type=int, default=8192,
+                    help="generation is sequence-bound, so this is the main "
+                         "speed lever. Validate any cap with "
+                         "scripts/07_truncation_sweep.py before using it, and "
+                         "never cap the benchmark arm.")
     ap.add_argument("--limit", type=int, help="calibration runs only")
     ap.add_argument("--revision", help="pin the model revision")
     args = ap.parse_args()
@@ -98,6 +104,7 @@ def main() -> None:
         run_compound(
             tok, model, drug, cells, args.n_samples, out_dir,
             batch_size=args.batch_size, run_meta=meta,
+            max_new_tokens=args.max_new_tokens,
         )
         if i % 25 == 0:
             print(f"  {i}/{len(mine)} compounds", flush=True)

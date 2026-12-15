@@ -24,6 +24,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import (  # noqa: E402
     Signature, aggregate, connectivity, dose_is_feasible, null_distribution,
+    signed_ranking,
 )
 
 
@@ -44,7 +45,9 @@ def load_rankings(run_dir: Path) -> dict[str, list[list[str]]]:
             if not line.strip():
                 continue
             rec = json.loads(line)
-            ranked = [g for g, _ in rec["ranked"]]
+            # Raw output is ordered by |effect| with the sign as a prefix;
+            # connectivity needs a signed ranking. See scoring.signed_ranking.
+            ranked = signed_ranking([(g, s) for g, s in rec["ranked"]])
             if ranked:
                 out[rec["drug"]["name"]].append(ranked)
     print(f"loaded {len(out)} compounds from {len(files)} files")
@@ -64,7 +67,7 @@ def main() -> None:
                     help="first = target, rest = selectivity panel")
     ap.add_argument("--library", help="parquet from 02, for tier and control role")
     ap.add_argument("--cmax", help="csv: name,cmax_um -- enables the dose gate")
-    ap.add_argument("--concentration", type=float, default=1.0)
+    ap.add_argument("--concentration", type=float, default=0.5)
     ap.add_argument("--k", type=int, default=150, help="genes per signature half")
     ap.add_argument("--n-perm", type=int, default=200)
     ap.add_argument("--out", default="results/hits.csv")

@@ -50,8 +50,32 @@ def _enrichment(ranked_genes: list[str], gene_set: frozenset[str]) -> float:
     return float(running[i])
 
 
+def signed_ranking(ranked: list[tuple[str, int]]) -> list[str]:
+    """Convert CellGemma's output into a signed ranking, most-up to most-down.
+
+    CellGemma emits genes in order of |effect| with the direction as a token
+    prefix: the first token is the most-changed gene, up or down. The
+    connectivity statistic needs the opposite layout -- most UP-regulated at the
+    top, most DOWN-regulated at the bottom, with unchanged genes in the middle.
+
+    Feeding emission order straight in is wrong: it puts the strongest
+    down-regulated genes at the TOP of the list, right where the weights are
+    largest, and the sign of the score becomes meaningless.
+
+        emitted:  +A -B +C -D        (|A| > |B| > |C| > |D|)
+        signed:   A  C  ...  D  B
+    """
+    ups = [g for g, s in ranked if s > 0]
+    downs = [g for g, s in ranked if s < 0]
+    return ups + list(reversed(downs))
+
+
 def connectivity(ranked_genes: list[str], sig: Signature) -> float:
-    """Negative means the drug opposes the disease signature: a candidate."""
+    """Negative means the drug opposes the disease signature: a candidate.
+
+    ``ranked_genes`` must be a SIGNED ranking -- use signed_ranking() on raw
+    model output.
+    """
     return _enrichment(ranked_genes, sig.up) - _enrichment(ranked_genes, sig.down)
 
 
