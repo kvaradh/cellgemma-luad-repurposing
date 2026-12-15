@@ -9,3 +9,8 @@ scipy
 pydeseq2
 scanpy
 anndata
+
+# agent layer
+langgraph
+anthropic
+requests

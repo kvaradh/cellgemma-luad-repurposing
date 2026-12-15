@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Render the two explainer figures into docs/.
+
+  docs/reversal_concept.svg   what a successful reversal looks like
+  docs/agent_architecture.svg the LangGraph evidence agent
+
+Both are written as plain SVG so the repo needs no plotting dependency and the
+figures render inline on GitHub.
+
+    python scripts/make_concept_figures.py
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+
+# Diverging pair: blue <-> red, neutral gray midpoint.
+UP, DOWN, NEUTRAL = "#ec4647", "#257de0", "#efefef"
+S1, S2 = "#257de0", "#f47230"
+INK, MUTED, GRID, LINE = "#191919", "#666666", "#e6e6e6", "#c9c9c9"
+FONT = 'system-ui,-apple-system,Segoe UI,sans-serif'
+
+# One shared gene pattern; the drug panel is its exact mirror.
+PATTERN = [0.95, 0.72, 0.88, 0.55, -0.80, -0.62, -0.92, -0.45]
+
+
+def bars(x0: int, y0: int, w: int, h: int, vals: list[float], flip: bool) -> list[str]:
+    """Diverging bars about a mid baseline. flip negates every value."""
+    n, mid = len(vals), y0 + h / 2
+    bw, gap = w / n * 0.62, w / n
+    out = [f'<line x1="{x0 - 6}" y1="{mid}" x2="{x0 + w + 6}" y2="{mid}" '
+           f'stroke="{LINE}" stroke-width="1.5"/>']
+    for i, v in enumerate(vals):
+        val = -v if flip else v
+        bx = x0 + i * gap + (gap - bw) / 2
+        bh = abs(val) * (h / 2 - 6)
+        by = mid - bh if val > 0 else mid
+        col = UP if val > 0 else DOWN
+        out.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" '
+                   f'height="{max(bh, 2):.1f}" rx="3" fill="{col}"/>')
+    return out
+
+
+def reversal_concept() -> None:
+    W, H = 880, 350
+    p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+         f'viewBox="0 0 {W} {H}" font-family="{FONT}">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         f'<text x="24" y="34" font-size="17" font-weight="600" fill="{INK}">'
+         'What a repurposing candidate looks like</text>',
+         f'<text x="24" y="56" font-size="13" fill="{MUTED}">'
+         'The disease shifts gene expression away from healthy. A candidate drug is '
+         'predicted to shift it back.</text>']
+
+    PW, PH, PY = 310, 150, 100
+    for x0, title, sub, flip in [
+        (40, "Lung tumour: wrong gene pattern",
+         "TCGA-LUAD tumour vs normal lung", False),
+        (W - 40 - PW, "A drug that pushes them back",
+         "CellGemma's predicted effect in A549", True),
+    ]:
+        p += [f'<text x="{x0}" y="{PY - 26}" font-size="13.5" font-weight="600" '
+              f'fill="{INK}">{title}</text>',
+              f'<text x="{x0}" y="{PY - 9}" font-size="11.5" fill="{MUTED}">{sub}</text>']
+        p += bars(x0, PY, PW, PH, PATTERN, flip)
+
+    # Mirror arrow between the panels.
+    ax0, ax1, ay = 40 + PW + 24, W - 40 - PW - 24, PY + PH / 2
+    p += [f'<defs><marker id="a" markerWidth="9" markerHeight="7" refX="8" refY="3.5" '
+          f'orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="{MUTED}"/></marker></defs>',
+          f'<text x="{(ax0 + ax1) / 2}" y="{ay - 26}" font-size="12" text-anchor="middle" '
+          f'fill="{MUTED}">look for</text>',
+          f'<text x="{(ax0 + ax1) / 2}" y="{ay - 8}" font-size="13" font-weight="600" '
+          f'text-anchor="middle" fill="{INK}">the mirror image</text>',
+          f'<line x1="{ax0 + 6}" y1="{ay + 6}" x2="{ax1 - 10}" y2="{ay + 6}" '
+          f'stroke="{MUTED}" stroke-width="2" marker-end="url(#a)"/>']
+
+    ly = PY + PH + 34
+    for i, (lab, col) in enumerate([("Too high", UP), ("Too low", DOWN)]):
+        lx = 40 + i * 110
+        p += [f'<rect x="{lx}" y="{ly - 10}" width="11" height="11" rx="2.5" fill="{col}"/>',
+              f'<text x="{lx + 17}" y="{ly}" font-size="12.5" fill="{MUTED}">{lab}</text>']
+
+    p += [f'<text x="40" y="{ly + 30}" font-size="12.5" fill="{MUTED}">'
+          'The better the mirror, the higher the connectivity score. No mechanism is '
+          'assumed — this is pattern matching.</text>',
+          f'<text x="40" y="{ly + 49}" font-size="11.5" fill="{MUTED}">'
+          'Illustrative pattern, not measured data.</text>', '</svg>']
+    (DOCS / "reversal_concept.svg").write_text("\n".join(p))
+    print("wrote docs/reversal_concept.svg")
+
+
+def agent_architecture() -> None:
+    W, H = 900, 470
+    NODES = [
+        ("plan_query", "choose the next\nsearch query", True, 0),
+        ("retrieve", "Europe PMC\nOpen Targets", False, 1),
+        ("verify", "re-fetch, check\ndrug + disease", False, 2),
+        ("assess", "verdict from\nverified sources", True, 3),
+        ("critique", "are claims backed\nby their citations?", True, 4),
+        ("chair", "final cited\nrationale", False, 5),
+    ]
+    BW, BH, GAP, X0, Y0 = 124, 78, 20, 32, 150
+    p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+         f'viewBox="0 0 {W} {H}" font-family="{FONT}">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         f'<text x="24" y="34" font-size="17" font-weight="600" fill="{INK}">'
+         'Evidence agent (LangGraph)</text>',
+         f'<text x="24" y="56" font-size="13" fill="{MUTED}">'
+         'The loop is over retrieval, the one part of the problem that cannot be '
+         'precomputed.</text>',
+         f'<defs><marker id="ar" markerWidth="8" markerHeight="6" refX="7" refY="3" '
+         f'orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="{LINE}"/></marker></defs>']
+
+    for i, (lab, col) in enumerate([("LLM — judgment", S2),
+                                    ("Deterministic — tools and checks", S1)]):
+        lx = 24 + i * 180
+        p += [f'<rect x="{lx}" y="72" width="11" height="11" rx="2.5" fill="{col}"/>',
+              f'<text x="{lx + 17}" y="82" font-size="12.5" fill="{MUTED}">{lab}</text>']
+
+    for name, sub, is_llm, i in NODES:
+        x = X0 + i * (BW + GAP)
+        col = S2 if is_llm else S1
+        p += [f'<rect x="{x}" y="{Y0}" width="{BW}" height="{BH}" rx="7" '
+              f'fill="#ffffff" stroke="{col}" stroke-width="2"/>',
+              f'<rect x="{x}" y="{Y0}" width="{BW}" height="4" rx="2" fill="{col}"/>',
+              f'<text x="{x + BW / 2}" y="{Y0 + 27}" font-size="13" font-weight="600" '
+              f'text-anchor="middle" fill="{INK}">{name}</text>']
+        for j, line in enumerate(sub.split("\n")):
+            p.append(f'<text x="{x + BW / 2}" y="{Y0 + 45 + j * 14}" font-size="10.5" '
+                     f'text-anchor="middle" fill="{MUTED}">{line}</text>')
+        if i < len(NODES) - 1:
+            p.append(f'<line x1="{x + BW + 2}" y1="{Y0 + BH / 2}" x2="{x + BW + GAP - 4}" '
+                     f'y2="{Y0 + BH / 2}" stroke="{LINE}" stroke-width="2" '
+                     f'marker-end="url(#ar)"/>')
+
+    # Retry edge: critique -> plan_query.
+    cx = X0 + 4 * (BW + GAP) + BW / 2
+    px = X0 + BW / 2
+    by = Y0 + BH + 42
+    p += [f'<path d="M{cx},{Y0 + BH} L{cx},{by} L{px},{by} L{px},{Y0 + BH}" fill="none" '
+          f'stroke="{LINE}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>',
+          f'<text x="{(cx + px) / 2}" y="{by + 17}" font-size="12" text-anchor="middle" '
+          f'fill="{MUTED}">evidence thin or a claim unsupported → search differently '
+          '(bounded at 3 rounds)</text>']
+
+    ty = by + 56
+    p += [f'<text x="32" y="{ty}" font-size="13.5" font-weight="600" fill="{INK}">'
+          'Why a graph and not a for-loop</text>',
+          f'<text x="32" y="{ty + 22}" font-size="12.5" fill="{MUTED}">'
+          'Every CellGemma prediction is precomputed, so looping over the screen would save '
+          'nothing. The query space is not</text>',
+          f'<text x="32" y="{ty + 40}" font-size="12.5" fill="{MUTED}">'
+          'enumerable, so choosing the next search given the last result is real adaptive '
+          'sampling. That is the only loop here.</text>',
+          f'<text x="32" y="{ty + 66}" font-size="12.5" fill="{MUTED}">'
+          'Measured against decoys and a single-pass baseline: see the agent evaluation '
+          'section of the README.</text>', '</svg>']
+    (DOCS / "agent_architecture.svg").write_text("\n".join(p))
+    print("wrote docs/agent_architecture.svg")
+
+
+if __name__ == "__main__":
+    DOCS.mkdir(exist_ok=True)
+    reversal_concept()
+    agent_architecture()
