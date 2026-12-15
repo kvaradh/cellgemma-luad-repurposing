@@ -1487,8 +1487,10 @@ the signature, and in a solid tumour those are tissue-identity genes:
 | MMP11 | +5.5 | 268 | 1 (0%) |
 
 Surfactant protein C is the single most tumour-depleted gene in lung
-adenocarcinoma, and **not one of 375 compounds moved it**. 81 of the 300
-signature genes were never significantly moved by any compound.
+adenocarcinoma, and **not one of 375 compounds moved it**. Of the 300 signature
+genes, 279 appear in Tahoe's gene space at all, a median of 237 are measured for
+any given compound, and **60 of the 279 were never significantly moved by
+anything** — 81 of 300 counting the 21 that are absent entirely.
 
 The genes that *do* move — TOP2A in 251 of 396 contrasts, CYP24A1 in 226, RRM2,
 CENPF — are proliferation and xenobiotic-response genes that happen to sit in
