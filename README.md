@@ -265,6 +265,39 @@ where it stopped.
 
 The GPU is needed **once**. Scoring and controls run on the cached rankings.
 
+## Limitations, stated up front
+
+Things a reviewer would find; better to have named them first.
+
+**The control cells are the deepest-sequenced fraction of the pool.** The prompt
+requires exactly 1,000 non-zero genes, and `top_genes` keeps only genes with
+expression strictly above zero. Of the A549 vehicle cells scanned, 66 were
+rejected as too sparse and 20 kept -- so baseline states are biased toward
+high-depth cells rather than being a random sample. This is forced by the prompt
+format, not a choice, but it means the "control state" the model is shown is not
+the average control state.
+
+**TP53 confounds the genotype contrast.** TP53 is wild-type in A549 and mutated
+in every G12C lung line in Tahoe's panel, so an adagrasib-only difference between
+the lines could be a TP53 effect rather than a KRAS-allele effect. Trametinib is
+the control that distinguishes them: acting at MEK, downstream of KRAS, it should
+affect both lines regardless of allele.
+
+**The screen is KRAS-driven LUAD, not LUAD.** Tahoe contains no EGFR-mutant lung
+adenocarcinoma line, so the osimertinib-style contrast is unavailable and the
+hits are specific to a KRAS-driven context.
+
+**Signature reversal generates hypotheses, not drugs.** A transcriptional readout
+says nothing about PK, toxicity, tissue distribution or achievable dose -- which
+is why the Cmax gate exists, and it only rules candidates out.
+
+**Retrospective validation is biased toward well-studied drugs**, which are also
+the ones most likely to appear in the training corpora.
+
+**Cell lines in a dish are not tumours.** Everything CellGemma learned about
+small molecules came from cancer lines; applying it to a TCGA tumour signature is
+extrapolation however it is dressed up.
+
 ## Pipeline validation
 
 ![Selectivity separates a real hit from a cell-killer](docs/selectivity_validation.svg)
