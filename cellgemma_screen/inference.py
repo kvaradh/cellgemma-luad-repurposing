@@ -30,8 +30,14 @@ def load_model(model_id: str = MODEL_ID, revision: str | None = None):
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
         revision=revision,
-        torch_dtype=torch.bfloat16,
+        dtype=torch.bfloat16,          # torch_dtype is deprecated in transformers 5
         device_map="auto",
+        # transformers 5 calls kernelize() during from_pretrained and tries to
+        # fetch kernels-community/activation from the Hub. Under HF_HUB_OFFLINE
+        # on a compute node that is a hard ValueError -- raised AFTER all 15 GB
+        # of weights have loaded, so every task in the array dies late and
+        # expensively. Disabling it costs a little speed and nothing else.
+        use_kernels=False,
     )
     model.eval()
     return tok, model
