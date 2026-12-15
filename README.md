@@ -173,6 +173,32 @@ strong, that is the result and it gets reported as such.
 the single pass.** The loop costs **2.4x** more and is the **worse classifier**.
 It is used anyway, and the reasoning is the point rather than an excuse.
 
+Both arms ran all 54 drugs on **identical cached retrieval, identical prompt and
+identical judge**, so the only difference between the columns is the loop:
+
+| | single pass | graph loop | delta |
+|---|---:|---:|---:|
+| AUROC, decoys pooled | **0.933** | 0.903 | **-0.031** |
+| vs other-cancer *(the real test)* | 0.908 | 0.897 | **-0.011** |
+| vs non-oncology | 0.958 | 0.908 | -0.050 |
+| retrieval rounds | 1.00 | 2.44 | **2.4x cost** |
+| hallucinated citations | 0 / 54 | 0 / 54 | - |
+
+**Where the loop loses is mostly the stratum that matters least.** On the
+non-oncology decoys -- the easy ones -- it gives up 0.050. On the other-cancer
+decoys, which is the comparison with any content in it, the two arms are within
+**0.011** of each other, which is one or two compounds at this sample size. So
+"the loop is the worse classifier" is true and is not very true: it pays for
+its extra searching almost entirely on the decoys that were never hard.
+
+**The baseline's headline is 0.917, not 0.933.** The free-wins deduction below
+applies to the single pass: a deterministic verifier settles 10 of 30 decoys
+with no model call at all, and no positive gets that. The 0.933 / 0.903 row is
+a like-for-like comparison of the two systems; it is not a claim about either
+model's own discrimination. No equivalent model-only figure has been computed
+for the graph arm, and this README does not quote one rather than mixing
+incompatible denominators.
+
 The evaluation below measures **classification**: given a drug, separate the
 ones with an approved lung indication from the ones without. On that task extra
 searching *hurts*, because thin evidence is usually the correct answer, and a
@@ -186,6 +212,15 @@ that job the loop is demonstrably better, and **loratadine is the proof**: the
 single pass never surfaced the xenograft work or the T-cell mechanism, and the
 loop did. A candidate list built by the arm that scores better on the benchmark
 would have dropped exactly that.
+
+**A methods warning worth more than the result.** On a first pass the graph arm
+lost three drugs to Europe PMC failures, and on the partial data it looked
+**better** on the hard stratum: 0.929 against the baseline's 0.908. Retrying
+those three reversed it to 0.897. **The incomplete comparison pointed the
+opposite way from the complete one**, off three missing drugs out of 54. That is
+why both arms are reported as covering all 54 and why a partial arm is not
+quoted at all here -- not as a general principle, but because this project has
+a worked example of it flipping a conclusion.
 
 So, stated plainly and with both numbers: **the loop is the worse classifier,
 the better evidence gatherer, and 2.4x the cost. Generating repurposing
@@ -204,9 +239,9 @@ score against.
 
 #### Baseline arm: results over all 54 drugs
 
-The **single-pass baseline** has run to completion -- 54 of 54 drugs, **0
-refusals, 0 retrieval errors**. The graph arm is the comparison this exists to
-make and is not in yet; everything below is the baseline alone.
+The **single-pass baseline** ran to completion -- 54 of 54 drugs, **0 refusals,
+0 retrieval errors**. Everything in this subsection is the baseline alone; the
+graph arm's numbers are in the comparison table above.
 
 | | Pooled | vs other-cancer | vs non-oncology |
 |---|---:|---:|---:|
