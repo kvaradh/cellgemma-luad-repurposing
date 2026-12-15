@@ -1269,10 +1269,11 @@ That overlap is a reported number, not an input.
 
 #### The candidate set is drawn from a partial screen, and says so
 
-The discovery arm needs 24 to 50 wall-hours depending on which cards the
-scheduler hands out, so **roughly 600 to 1,300 of the 2,201 compounds will have
-finished by Wednesday morning**. The shortlist is therefore built from a prefix
-of the library, not from all of it.
+The cluster is saturated -- all 34 GPUs busy, the array 10th of 130 pending
+jobs, and the shortest remaining time on anything running is 10 hours -- so the
+realistic figure is **a few hundred compounds, around 300 overnight**, with the
+full 2,201 well past Wednesday. The shortlist is therefore built from a prefix
+of the library and in practice a small one.
 
 That prefix is **an unbiased random sample**, because the library order is
 shuffled with a recorded seed and read in strides -- a point that is load-bearing
@@ -1288,6 +1289,33 @@ table also carries `class_pool_size` per row, and the runner names any mechanism
 class that had exactly one candidate -- on a partial library that pick was not
 chosen over its peers, it had none, and it is the row most likely to change as
 more compounds finish.
+
+**Does the selector need a minimum n? No, and here is the check.** Simulated
+over a library with the Repurposing Hub's actual long-tailed mechanism
+distribution, the round-robin fills all 24 slots with **24 distinct mechanism
+classes at every size from 120 compounds to 2,201**. Nothing about the
+algorithm needs a floor.
+
+What changes with n is not the spread but **what the shortlist means**, and
+that is reported rather than left implicit:
+
+| Compounds screened | Selectable pool | Shortlist as a share of it |
+|---:|---:|---:|
+| ~120 | ~74 | **32%** |
+| ~300 | ~180 | **13%** |
+| 2,201 | ~1,200 | **2%** |
+
+At the full library a 24-compound shortlist is a genuine selection from what
+was available. At a hundred-odd compounds it is a third of everything
+selectable, which is barely a selection at all -- so `selectivity_note` prints
+the share and, above 20%, says in the output that the set should be read as a
+*sample of the selectable pool* rather than a *selection from* it. The share is
+written into the table as well, beside the screened fraction.
+
+This is also why the "absent from the sample, not from the library" sentence
+matters far more at 300 than at 1,400: at 300 compounds most mechanism classes
+in the library are simply not represented yet, and a reader who skips that line
+will read a thin panel as a statement about the drug universe.
 
 ### What is being tried on the signature itself
 

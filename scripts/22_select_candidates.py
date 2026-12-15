@@ -41,7 +41,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import signed_ranking  # noqa: E402
 from cellgemma_screen.selection import (  # noqa: E402
-    Candidate, coherence, generic_fraction, screened_note, select, thin_classes,
+    Candidate, coherence, generic_fraction, screened_note, select,
+    selectivity_note, thin_classes,
 )
 
 
@@ -179,6 +180,13 @@ def main() -> None:
     print(f"selected {cov['n']} compounds across {cov['moa_classes']} "
           f"mechanism classes and {cov['scaffolds']} scaffolds "
           f"(mechanism entropy {cov['moa_entropy']:.2f} of 1.0)")
+    pool_total = sum(sel.pool_sizes.values())
+    print(selectivity_note(len(sel.picked), pool_total))
+    if len(sel.picked) < a.n:
+        print(f"asked for {a.n} and found {len(sel.picked)}: the caps "
+              f"(per-moa {a.per_moa}, per-scaffold {a.per_scaffold}) bind "
+              f"before the pool runs out, which is the intended behaviour -- "
+              f"a short diverse set beats a long redundant one")
     thin = thin_classes(sel)
     if thin:
         print(f"{len(thin)} class(es) had exactly one candidate, so that pick "
@@ -198,6 +206,8 @@ def main() -> None:
         "n_screened": len(cands),
         "n_library": n_library,
         "screened_note": note,
+        "selectable_pool": pool_total,
+        "selectivity_note": selectivity_note(len(sel.picked), pool_total),
     } for c in sel.picked])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(a.out, index=False)
