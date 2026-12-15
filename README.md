@@ -154,6 +154,22 @@ slurm/
   screen.sbatch    60-task array
 ```
 
+## Where each step runs
+
+CoreHPC proxies all egress through an allowlist and `api.anthropic.com` fails at
+CONNECT, so **nothing that calls Claude can run on the cluster**. The split:
+
+| Step | Where | Why |
+|---|---|---|
+| `03_run_screen.py` | cluster compute node | needs the GPU |
+| `01` / `02` / `06` | cluster login node | needs ordinary internet |
+| `04_score.py`, `07`, `08` | anywhere | pure CPU, no network |
+| `05_evidence.py`, `09_model_check.py` | **off-cluster** | need `api.anthropic.com` |
+
+The agent runs against `results/hits.csv`, which is a small file, so the usual
+flow is: screen on the cluster, rsync the hit table down, run the agent locally.
+Nothing about the agent needs the cluster.
+
 ## Compute budget
 
 Measured on an L40S: generation is **sequence-bound**, not compute-bound. Wall
