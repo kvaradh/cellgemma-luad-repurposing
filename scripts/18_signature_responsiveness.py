@@ -56,8 +56,9 @@ def main() -> None:
     out = [f"# Can drugs move the signature's genes?\n\n",
            f"{truth['drug'].nunique()} compounds, padj < {args.padj_max}. "
            f"Across all measured genes, {base:.1%} move.\n\n",
-           "| signature size | genes measured | median moved per compound | "
-           "fraction moved |\n|---:|---:|---:|---:|\n"]
+           "| signature size | measured per compound (median) | "
+           "median moved per compound | fraction moved |\n"
+           "|---:|---:|---:|---:|\n"]
 
     for k in args.k:
         s = Signature.from_lfc(lfc, k=k)
@@ -65,6 +66,14 @@ def main() -> None:
         sub = truth[truth["gene"].isin(genes)]
         if sub.empty:
             continue
+        # Two different counts, and conflating them is an easy mistake: the
+        # number of signature genes that appear ANYWHERE in the table, and the
+        # number measured for any one compound. They differ because the
+        # cell-count filter drops different genes for different contrasts.
+        print(f"  k={k}: {sub['gene'].nunique()} of {len(genes)} signature "
+              f"genes appear in the table; median "
+              f"{int(sub.groupby('drug')['gene'].nunique().median())} measured "
+              "per compound")
         out.append(
             f"| {2 * k} | {int(sub.groupby('drug').size().median())} | "
             f"{sub.groupby('drug')['hit'].sum().median():.0f} | "
