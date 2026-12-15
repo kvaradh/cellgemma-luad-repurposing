@@ -167,6 +167,38 @@ versus non-oncology is the easy number; **positives versus other-cancer is the
 one that means something**, and if the second collapses while the first looks
 strong, that is the result and it gets reported as such.
 
+**A decoy is not an evidence-free compound, and the AUROC has to be read that
+way.** `non_oncology` labels a drug's *approved indication*, not the state of
+the literature about it. Loratadine is the worked example: it has real
+lung-cancer literature -- antihistamines and survival -- and on five verified
+citations the agent returned STRONG. That may well be a correct reading of
+genuine papers rather than a hallucination, which is precisely why it cannot be
+scored as a miss without comment. The stratum names what the drug is approved
+for; it does not assert that nothing has been published.
+
+**Refusals are counted, not scored.** `claude-opus-5-5` returns
+`stop_reason="refusal"` with no content on prompts whose retrieved literature is
+thin, reproducibly and **biased toward the decoys** -- loratadine 2/2, metformin
+2/2, osimertinib 0/7. Scoring those as "no evidence found" would manufacture
+exactly the separation the test is trying to measure, so refusals are tallied
+per stratum and excluded from the AUROC, and the run is pinned to
+`claude-opus-5` for both arms.
+
+That contradicts an earlier result in this project, which found **6 of 6 usable
+and no refusals** from the same model. Both stand: they were measured on
+different prompt shapes. Neither is dropped, because "this model refuses
+sometimes, depending on the prompt" is the honest summary and a reader who finds
+only one of the two numbers would be misled.
+
+**Two corrections to the metrics themselves.** The hallucination figure was
+mislabelled and is now split in two: a **citation drop rate** for papers the
+verifier rejected, and a real **hallucination rate** counting bracket numbers
+cited that were never supplied. They answer different questions and the first
+was being reported as if it were the second. And the retrieval cache is now
+**query-level**, so both arms see identical literature -- previously the graph
+and the single-pass baseline retrieved independently and were then compared on
+different papers, which is not a comparison.
+
 The agent is also barred from using trial status as evidence. "Already in trials
 for lung cancer" cannot be both a filter inside the agent and the validation
 signal, and it is being used here as validation.
@@ -1732,12 +1764,6 @@ sentence would be overclaiming.
 ### The retrieval control: a real experiment does no better
 
 ![A real experiment does no better than the model](docs/retrieval_control.svg)
-
-> This figure was rendered at the half sample and shows 0.585 where the complete
-> arm gives **0.595**; the replicate and L1000 ceilings are unchanged. The
-> conclusion does not move -- the model was on the ceiling then and is on it now
-> -- but the figure is a version behind the table below it, and that is said here
-> rather than left for a reader to notice.
 
 The sharpest test of whether a model knows anything drug-*specific* needs no
 signature and no scoring choice at all. Correlate one predicted response against
