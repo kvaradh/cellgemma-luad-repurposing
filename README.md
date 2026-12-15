@@ -1115,24 +1115,34 @@ This is the most consequential number in the comparison, and it is now
 measured. Over the **158 compounds measured in A549 on both platforms**, on the
 978 genes L1000 physically measures rather than infers:
 
-| | median Spearman | direction agreement |
-|---|---:|---:|
-| Tahoe vs L1000, all 158 | **+0.010** | 0.503 |
-| restricted to compounds active on both (n = 66) | **+0.024** | 0.508 |
-| within L1000, two replicates, matched conditions | +0.70 | — |
-| CellGemma vs Tahoe (its own training data) | +0.51 | 0.873 |
+| | n | median Spearman | direction agreement |
+|---|---:|---:|---:|
+| Tahoe vs L1000 in **A549** (lung) | 158 | **+0.010** | 0.503 |
+| …restricted to compounds active on both | 66 | +0.024 | 0.508 |
+| Tahoe vs L1000 in **HT-29** (colon) | 188 | **+0.000** | 0.499 |
+| …restricted to compounds active on both | 67 | +0.035 | 0.510 |
+| within L1000, two replicates, matched conditions | — | +0.70 | — |
+| CellGemma vs Tahoe (its own training data) | 96 | +0.51 | 0.873 |
 
 Direction agreement of 0.503 is a coin flip. **Two real measurements of the same
 drug in the same cell line agree essentially not at all.**
 
-The pipeline is not broken, and that is checkable: the compounds that do agree
-are the ones with overwhelming effects — panobinostat at 0.36, idarubicin 0.28,
-amsacrine 0.20, mitoxantrone 0.19. The ordering is biologically sensible, the
-signal is just tiny. Conditioning on activity is what lifted the within-L1000
-ceiling from 0.09 to 0.70, and here it moves the number from 0.010 to 0.024, so
-the disagreement is not an artefact of inactive compounds.
+**It is not a property of A549.** The obvious objection to a result like this is
+that one cell line is broken, so it was repeated in HT-29 — different tissue,
+different driver biology, the same 375 compounds, an independent L1000 pull —
+and it reproduces exactly: median +0.000, direction agreement 0.499.
 
-**What is confounded, stated plainly.** Tahoe is 0.5 µM; A549 L1000 is 4–10 µM
+The pipeline is not broken either, and that is checkable: the compounds that do
+agree are the ones with overwhelming effects. In A549, panobinostat 0.36,
+idarubicin 0.28, amsacrine 0.20. In HT-29, artesunate 0.28, vinblastine 0.24,
+bortezomib 0.24, trametinib 0.19. Different lines, different top compounds,
+both biologically sensible — a broken pipeline does not produce the right drugs
+in the right order in two tissues. The signal is simply tiny. Conditioning on
+activity is what lifted the within-L1000 ceiling from 0.09 to 0.70, and here it
+moves the number only from 0.010 to 0.024 and from 0.000 to 0.035, so the
+disagreement is not an artefact of inactive compounds.
+
+**What is confounded, stated plainly.** Tahoe is 0.5 µM; L1000 is 4–10 µM
 at 24 h. Dose, timepoint, assay and analysis pipeline all differ at once, and
 with these two datasets they cannot be separated. So this measures *platform
 plus protocol*, not platform alone. It is nonetheless the comparison that is
