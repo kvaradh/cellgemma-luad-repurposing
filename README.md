@@ -33,6 +33,26 @@ compounds by signature reversal, whether it comes from a model or from a
 pipette. That is a statement about connectivity scoring, and it is measured from
 this project's own data rather than argued.
 
+### The whole result in six steps
+
+1. CellGemma gets gene directions right **0.89** of the time on the genes the
+   experiment actually moved, beating both a shuffled and an
+   always-guess-the-majority baseline.
+2. It retrieves drug identity at the level of a **repeat of the experiment**,
+   confirmed two independent ways (0.585 vs 0.611 and 0.610).
+3. Its predictions track the measurement **more closely than two replicates
+   track each other** (+0.145 vs +0.032).
+4. Compound-level connectivity ranking is nonetheless **at chance** — and it is
+   at chance for a real L1000 experiment put through the same scoring too.
+5. The cause is none of the obvious ones: not the model, not the gene set, not
+   the statistic, not the sampling. Each is ruled out by its own measurement.
+6. **A single transcriptional contrast does not support ranking compounds by
+   signature reversal.** That is the finding, and it indicts the method rather
+   than either platform.
+
+Almost nobody runs this check, because it needs predictions *and* measurements
+for the same compounds in the same cells.
+
 Start with [the predictions are
 drug-agnostic](#the-deepest-result-the-predictions-are-drug-agnostic), then [the
 ranking step](#the-central-negative-result-the-ranking-step-does-not-work).
@@ -328,7 +348,34 @@ and which line that is was decided by counting cells rather than by reputation.
 | NCI-H1792, NCI-H2030, NCI-H23 | thousands each | usable |
 
 Of the three usable lines, **NCI-H2030 is KRAS G12C homozygous**; H1792 and H23
-retain a wild-type allele, which would blunt the contrast. So H2030 it is.
+retain a wild-type allele, which was expected to blunt the contrast. So H2030
+it is. **The measured data does not bear out the zygosity part of that
+reasoning**, and the choice is recorded with its own refutation below.
+
+#### What the measured data already says, before any prediction
+
+This is measured Tahoe data only -- no CellGemma involved -- and it is the bar
+the prediction has to clear (`scripts/12c_allele_specificity.py`):
+
+| line | KRAS | adagrasib genes moved | trametinib genes moved | ratio | adagrasib genes >2-fold |
+|---|---|---:|---:|---:|---:|
+| A549 | G12S | 420 | 7,184 | 0.058 | 76 |
+| NCI-H1792 | G12C het | 1,594 | 2,079 | 0.767 | 308 |
+| NCI-H2030 | G12C hom | 1,178 | 9,273 | 0.127 | 285 |
+
+**The allele effect is real**: both G12C lines beat the G12S line on both
+statistics. But the *heterozygous* line shows the larger normalised response, so
+**zygosity does not order the magnitude** -- the opposite of what the line
+choice above assumed.
+
+Which statistic to lead with matters, and the ratio is the wrong one. The
+trametinib normalisation is only valid when the denominators are comparable and
+they are not: trametinib moves 9,273 genes in H2030 against 2,079 in H1792, so
+H2030's ratio inherits a 4.5x larger denominator and collapses. **The effect-size
+count is not a ratio and does not inherit that variance**: adagrasib genes above
+two-fold come to 4.1x and 3.8x A549 for the two G12C lines, which agree closely
+with each other and separate cleanly from G12S. Lead with the count, carry the
+ratio beside it with the caveat.
 
 Cells with at least 1,000 detected genes, counted across 12M (vehicle /
 adagrasib): NCI-H1792 4,949 / 2,311 - A549 4,871 / 2,500 - **NCI-H2030 4,497 /
@@ -357,12 +404,13 @@ protein, and the MEK inhibitor downstream of it does a great deal. So for A549
 this is a prediction against an answer that is already known, and the test is
 whether CellGemma reproduces that 17-fold asymmetry.
 
-**Half two, NCI-H2030: predicted only, for now.** A pseudobulk contrast for
-NCI-H2030 has not been located in Tahoe's table. That is *not* a claim that none
-exists -- the search for it was inconclusive and a failed search has already
-misled this project once today -- but the arm is written as though it will not
-turn up. If it does, the claim upgrades cleanly and nothing below has to be
-retracted.
+**Half two, NCI-H2030: the measured contrast was found, and the arm is
+two-sided.** An earlier version of this section said no pseudobulk contrast for
+NCI-H2030 could be located. That was wrong, and the reason is worth keeping:
+cell lines sit in contiguous but **not lexicographic** blocks in the pseudobulk
+table, so the binary search used to look for it was invalid. H2030 is there, in
+files **984-1005**. The measured numbers are in the table above, and both G12C
+lines separate from G12S on the effect-size count.
 
 So, precisely:
 
@@ -370,22 +418,21 @@ So, precisely:
 |---|---|
 | Adagrasib does little in a KRAS G12S line; trametinib does a lot | **measured** in Tahoe, independently of any prediction |
 | CellGemma reproduces that asymmetry in A549 | **tested** against the measurement |
-| The asymmetry reverses in a G12C homozygous line | **predicted**, not yet validated against a measured contrast |
+| The asymmetry is larger in a G12C line than in G12S | **measured** in Tahoe for both G12C lines (4.1x and 3.8x A549 on adagrasib genes above two-fold) |
+| Zygosity orders the size of the effect | **refuted** -- the heterozygous line shows the larger normalised response |
+| CellGemma reproduces the cross-line asymmetry | **predicted**, awaiting the genotype arm |
 
-Without the second measured contrast the arm is **one-sided validation plus a
-mechanistic contrast**, which is weaker than two-sided but is not nothing: the
-A549 prediction is checked against a real answer, and the direction of the
-cross-line prediction follows from covalent chemistry rather than from the
-model. The writeup says that rather than implying both halves are validated.
+With the second measured contrast in hand the arm is **two-sided**: both halves
+of the comparison have a measured answer for the prediction to be checked
+against, instead of one measured half and one argued from covalent chemistry.
 
-**The cells exist even if the precomputed contrast does not.** NCI-H2030 has
-**4,497 vehicle and 1,924 adagrasib cells** with at least 1,000 detected genes --
-they were counted when the line was chosen. Absence from the precomputed
-pseudobulk table is therefore not absence of ground truth; it is a contrast
-nobody has run. `scripts/18_pseudobulk_contrast.py` computes it from the raw
-cells and emits the same columns `16_benchmark_tahoe.py` consumes, so a found
-contrast and a computed one are interchangeable downstream. That is the cheapest
-available route from a one-sided arm to a two-sided one.
+**And the raw cells are there as a fallback.** NCI-H2030 has **4,497 vehicle and
+1,924 adagrasib cells** with at least 1,000 detected genes, counted when the line
+was chosen. So even where a precomputed contrast is missing for some line, that
+is not absence of ground truth; it is a contrast nobody has run.
+`scripts/18_pseudobulk_contrast.py` computes one from the raw cells and emits
+the same columns `16_benchmark_tahoe.py` consumes, so a found contrast and a
+computed one are interchangeable downstream.
 
 This recommendation changed twice, both times because a count contradicted the
 prior. NCI-H2122 was picked first for genotype similarity, then NCI-H358 as the
@@ -794,11 +841,11 @@ show why were run afterwards -- two of them, by independent routes:
 | CellGemma prediction | 0.585 |
 | real L1000 experiment, A549 (different platform) | **0.610** |
 | real L1000 experiment, HT-29 | 0.540 |
-| **Tahoe technical replicate** (same drug on a second plate, n = 24) | **0.611** |
+| **Tahoe technical replicate** (same drug on a second plate, n = 20) | **0.611** |
 
 CellGemma's 0.585 sits *inside the range set by actual experiments*, and the
 within-platform replicate agrees with the cross-platform number to the third
-digit. With 20-odd compounds the score only moves in steps of about 0.053, so
+digit. With 20 compounds the score only moves in steps of 1/19 = 0.053, so
 0.585 and 0.611 are the same number at this resolution.
 
 The replicate control matters more than the L1000 one, because it removes the
@@ -1174,14 +1221,16 @@ person to touch this will not know.
 
 **Tahoe pools cell lines into shared wells, so two of its cell lines are not two
 experiments.** The first attempt at a replicate ceiling compared each drug's
-A549 response with its own HT-29 response and got **0.99** — which would have
-put the model hopelessly below a near-perfect bar and inverted the conclusion of
+A549 response with its own HT-29 response and got **0.992–0.996** — which would
+have put the model 0.41 below a near-perfect bar and inverted the conclusion of
 this README. It is inflated because a drug's A549 and HT-29 measurements can
 come from the *same well*, sharing dose, batch and handling. They are technical
 siblings, not independent experiments. The honest comparison is the same cell
 line on **different plates**, which is what `0.611` above comes from. The
-original script is left in the tree with a header saying it computes the wrong
-thing, because the mistake is an easy one to make twice.
+original script, `scripts/21_retrieval_ceiling.py`, is left in the tree with a
+header saying it computes the wrong thing rather than deleted, so that anyone
+who later wonders whether the cross-cell-line ceiling was checked finds it
+answered instead of absent.
 
 **Resubmitting a repair array with a different size repartitions everything.**
 A shard's compounds are `items[task_id::n_shards]`, and `n_shards` comes from
@@ -1502,11 +1551,11 @@ have (`scripts/19_retrieval_control.py`):
 | CellGemma prediction, A549 | 0.585 | 0.630 | 3.0% | 21.6% |
 | **real L1000 experiment, A549** (n=157) | **0.610** | **0.657** | **3.2%** | 12.7% |
 | **real L1000 experiment, HT-29** (n=188) | **0.540** | **0.529** | **1.6%** | 11.2% |
-| **Tahoe technical replicate, A549** (n=24) | **0.611** | | | |
+| **Tahoe technical replicate, A549** (n=20) | **0.611** | | | |
 
 A real experiment scores 0.61. The model scores 0.585. **There is almost nothing
-between them.** With 24 compounds the replicate score moves in steps of about
-0.053, so 0.611 and 0.585 are indistinguishable at that resolution.
+between them.** With 20 compounds the replicate score moves in steps of
+1/19 = 0.053, so 0.611 and 0.585 are indistinguishable at that resolution.
 
 This cuts in two directions and the writeup should give both:
 
@@ -1525,7 +1574,7 @@ learned drug-specific biology, tested on the data it was trained on, ought to
 retrieve far better than a foreign platform's experiment. It retrieves the same.
 
 **That objection is now answered, and it is why the replicate control was run.**
-Tahoe ran 24 of the A549 compounds on more than one plate, which gives a
+Tahoe ran 20 of the A549 compounds on more than one plate, which gives a
 same-platform, same-atlas, same-dose comparison with no cross-platform handicap
 at all. A real Tahoe replicate retrieving its own repeat scores **0.611** — the
 same as the foreign platform, and the same as the model. The bound is not an
