@@ -3,23 +3,35 @@
 Scoring every approved drug against lung adenocarcinoma with CellGemma, and
 measuring whether the oracle actually carries the information the method needs.
 
-**The headline answer is no, and there are two independent reasons, the second
-of which is deeper than the first.**
+**The headline answer is no -- and the reason is the method, not the model.**
 
-CellGemma gets individual genes right -- 0.89 direction agreement over 230
-compounds against measured data, beating two null baselines. But asked *which
-measurement belongs to which drug*, it scores **0.585** where 0.5 is nothing
-drug-specific. **The crucial control is that a real L1000 experiment, asked to
-retrieve its own Tahoe measurement, scores 0.610 in A549 and 0.540 in HT-29.**
-A genuine experiment does no better than the model. So the defensible statement
-is not that the model is bad at this: **retrieving drug identity from a
-transcriptional response is near the limit of what the available measurements
-support at all, and the model sits at that limit.**
+> **A generative cell model predicts drug responses about as well as a repeat of
+> the experiment, and the standard screening method fails for both.**
 
-Separately, the statistic that turns gene-level predictions into a ranked
-candidate list correlates with the same statistic computed from real experiments
-at **r = +0.161**, with its top 20 recovering 2 of the 20 a perfect predictor
-would pick.
+CellGemma gets individual genes right: 0.89 direction agreement over 230
+compounds against measured data, beating two null baselines. The statistic that
+turns those predictions into a ranked candidate list does not work -- it
+correlates with the same statistic computed from real experiments at
+**r = +0.161**, and its top 20 recovers 2 of the 20 a perfect predictor would
+pick. What makes that readable is the control: **a real experiment, put through
+the same scoring, fails the same way.**
+
+Asked *which measurement belongs to which drug*, CellGemma scores **0.585**,
+where 0.5 is nothing drug-specific. So does a real experiment. An L1000
+measurement retrieving its own Tahoe measurement of the same compound scores
+**0.610** in A549; and **a technical replicate of Tahoe itself -- the same drug,
+same line, same dose, run on a second plate -- scores 0.611**. Two independent
+routes to the ceiling, one cross-platform and one within-platform, give the same
+number, and the model sits on it. Gene by gene the comparison is starker still:
+**two real replicates of the same experiment correlate at +0.032, while
+CellGemma's predictions correlate with the measurement at +0.145.** The model
+matches the measurement more closely than two repeats of the experiment match
+each other.
+
+The consequence is that a single transcriptional contrast is too noisy to rank
+compounds by signature reversal, whether it comes from a model or from a
+pipette. That is a statement about connectivity scoring, and it is measured from
+this project's own data rather than argued.
 
 Start with [the predictions are
 drug-agnostic](#the-deepest-result-the-predictions-are-drug-agnostic), then [the
@@ -764,10 +776,31 @@ nothing on its own.
 
 ### The ceiling, which has to be quoted beside it
 
-Read alone, 0.585 looks like an indictment. It is not, and the control that
-shows why was run afterwards: **a real L1000 experiment, asked to retrieve its
-own Tahoe measurement of the same compound, scores 0.610 in A549 and 0.540 in
-HT-29.** CellGemma's 0.585 sits *inside the range set by actual experiments*.
+Read alone, 0.585 looks like an indictment. It is not, and the controls that
+show why were run afterwards -- two of them, by independent routes:
+
+| retrieving its own Tahoe A549 measurement | score |
+|---|---:|
+| CellGemma prediction | 0.585 |
+| real L1000 experiment, A549 (different platform) | **0.610** |
+| real L1000 experiment, HT-29 | 0.540 |
+| **Tahoe technical replicate** (same drug on a second plate, n = 24) | **0.611** |
+
+CellGemma's 0.585 sits *inside the range set by actual experiments*, and the
+within-platform replicate agrees with the cross-platform number to the third
+digit. With 20-odd compounds the score only moves in steps of about 0.053, so
+0.585 and 0.611 are the same number at this resolution.
+
+The replicate control matters more than the L1000 one, because it removes the
+objection that L1000 was handicapped by being a foreign platform at a foreign
+dose. This is Tahoe measuring the same drug twice, and it retrieves itself no
+better than the model does.
+
+And the same comparison run gene by gene rather than as a ranking is the
+sharpest single number in the project: **two real replicates of the same
+experiment correlate at a median of +0.032 across genes, while CellGemma's
+predictions correlate with the measurement at +0.145.** The model matches the
+measurement more closely than two repeats of the experiment match each other.
 
 That changes the claim materially. An earlier version of this README said "the
 information is in the data and the model does not have it". That overstated what
@@ -1125,8 +1158,20 @@ rather than a setup gap.
 
 ## Hazards
 
-Three ways this pipeline fails silently. Each is now blocked in code; they are
-recorded because the next person to touch it will not know.
+Four ways this work fails silently. The first is an analysis trap; the other
+three are pipeline bugs, now blocked in code. All are recorded because the next
+person to touch this will not know.
+
+**Tahoe pools cell lines into shared wells, so two of its cell lines are not two
+experiments.** The first attempt at a replicate ceiling compared each drug's
+A549 response with its own HT-29 response and got **0.99** — which would have
+put the model hopelessly below a near-perfect bar and inverted the conclusion of
+this README. It is inflated because a drug's A549 and HT-29 measurements can
+come from the *same well*, sharing dose, batch and handling. They are technical
+siblings, not independent experiments. The honest comparison is the same cell
+line on **different plates**, which is what `0.611` above comes from. The
+original script is left in the tree with a header saying it computes the wrong
+thing, because the mistake is an easy one to make twice.
 
 **Resubmitting a repair array with a different size repartitions everything.**
 A shard's compounds are `items[task_id::n_shards]`, and `n_shards` comes from
@@ -1445,9 +1490,11 @@ have (`scripts/19_retrieval_control.py`):
 | CellGemma prediction, A549 | 0.585 | 0.630 | 3.0% | 21.6% |
 | **real L1000 experiment, A549** (n=157) | **0.610** | **0.657** | **3.2%** | 12.7% |
 | **real L1000 experiment, HT-29** (n=188) | **0.540** | **0.529** | **1.6%** | 11.2% |
+| **Tahoe technical replicate, A549** (n=24) | **0.611** | | | |
 
 A real experiment scores 0.61. The model scores 0.585. **There is almost nothing
-between them.**
+between them.** With 24 compounds the replicate score moves in steps of about
+0.053, so 0.611 and 0.585 are indistinguishable at that resolution.
 
 This cuts in two directions and the writeup should give both:
 
@@ -1458,12 +1505,20 @@ method would pass. Nothing available passes it. Any claim of the form "the model
 carries almost no drug-specific information" has to explain why a real
 experiment carries barely more.
 
-**Against it, and this is the stronger reading.** CellGemma is being scored
-against **its own training distribution** — same platform, same atlas, same
-dose. L1000 is a different platform at a different dose. The model should have
-an enormous advantage here and it does not have one. A model that had learned
-drug-specific biology, tested on the data it was trained on, ought to retrieve
-far better than a foreign platform's experiment. It retrieves the same.
+**Against it, and this used to be the stronger reading.** CellGemma is being
+scored against **its own training distribution** — same platform, same atlas,
+same dose. L1000 is a different platform at a different dose. The model should
+have an enormous advantage here and it does not have one. A model that had
+learned drug-specific biology, tested on the data it was trained on, ought to
+retrieve far better than a foreign platform's experiment. It retrieves the same.
+
+**That objection is now answered, and it is why the replicate control was run.**
+Tahoe ran 24 of the A549 compounds on more than one plate, which gives a
+same-platform, same-atlas, same-dose comparison with no cross-platform handicap
+at all. A real Tahoe replicate retrieving its own repeat scores **0.611** — the
+same as the foreign platform, and the same as the model. The bound is not an
+artefact of comparing across platforms. A single transcriptional contrast simply
+does not carry enough drug-specific information to be retrieved, from anywhere.
 
 Both readings agree on the practical consequence: **ranking compounds by
 connectivity cannot work**, for CellGemma or for L1000, because neither carries
