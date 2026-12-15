@@ -303,6 +303,16 @@ Adagrasib binds the G12C cysteine covalently and does nothing to G12S, so:
 > Adagrasib should separate NCI-H2030 from A549. Trametinib, acting on MEK
 > downstream of KRAS, should hit both.
 
+**The ground truth for half of this already exists, which makes the arm much
+sharper than it was when it was designed.** In Tahoe's measured A549 data,
+adagrasib moves **420 significant genes** and trametinib moves **7,184**. The
+allele-specificity asymmetry is visible in the measurement before any prediction
+is made: adagrasib does almost nothing to a line with no G12C protein, and the
+MEK inhibitor downstream of it does a great deal. So this arm is not "see
+whether the predictions look sensible" -- it is a prediction against a measured
+answer that is already known, with a second measured answer to come from
+NCI-H2030, where the asymmetry should reverse.
+
 This recommendation changed twice, both times because a count contradicted the
 prior. NCI-H2122 was picked first for genotype similarity, then NCI-H358 as the
 field standard; neither survived being counted in the atlas. The check costs
@@ -575,6 +585,37 @@ supplied, and returns `C?` rather than `C` when one was declared unavailable, so
 an incomplete subtraction shows up in the output instead of inflating class C.
 As of 15 Dec, SciPlex 3 and EmeraldBay are not yet subtracted, so the current
 numbers are `C?`.
+
+## First benchmark results
+
+![CellGemma against measured Tahoe responses in A549](docs/benchmark_results.svg)
+
+96 of the benchmark arm's compounds scored against Tahoe's own measured fold
+changes in A549. **375 of the 376 benchmark compounds have measured data
+available**, so this is an early slice of a nearly complete arm rather than a
+convenience sample.
+
+| Metric | Measured | Baseline |
+|---|---:|---|
+| Direction agreement | **0.873** | 0.601 always guessing the dominant direction; 0.519 a coin flip |
+| AUROC, up vs down | **0.890** | 0.500 |
+| Spearman, gene ranking | **0.510** | 0.000 |
+| Top-100 gene agreement | **0.912** | - |
+| Compounds beating their own shuffled baseline | **96%** | - |
+| Compounds beating the majority-direction baseline | **89%** | - |
+
+**Quote the margin, not the headline.** 0.873 direction agreement is not a
+meaningful number on its own, because a fold-change direction is not a coin
+flip: in a cancer line under a drug, one direction dominates. Always guessing
+the dominant direction scores **0.601**, so the result is **+0.234 over the
+baseline a reviewer reaches for first**, and the model beats that baseline on
+89% of compounds individually rather than only in aggregate. The majority
+baseline is reported beside the headline everywhere for that reason.
+
+**And it is class A.** Every compound here is in Tahoe, which is in CellGemma's
+fine-tuning mix, so this measures **recall of training data**. It is a floor --
+failing it would have sunk the project -- and it is not evidence of
+generalisation. The transfer question is class B and is a separate number.
 
 ## What the stability finding changes in this arm
 
