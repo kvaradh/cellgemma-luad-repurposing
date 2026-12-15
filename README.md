@@ -517,7 +517,7 @@ reported in three classes and never pooled into one headline figure.
 | Class | Definition | Comparator | What a correlation there means |
 |---|---|---|---|
 | **A** | in Tahoe | Tahoe pseudobulk DESeq2, same line, same dose | **Recall of training data.** A floor, not a result: failing here sinks everything, passing proves only that the fine-tuning took |
-| **B** | in LINCS L1000 but not Tahoe | measured L1000 A549 signatures | **The nearest thing to measurable generalisation.** Still seen, but reproducing it requires transfer across assay, dose and protocol |
+| **B** | in LINCS L1000 but not Tahoe | measured L1000 A549 signatures | **Intended** as the nearest thing to measurable generalisation. In practice the comparator is unusable: Tahoe and L1000 agree with each other at chance on the same compound, so a score against L1000 cannot separate a good model from a bad one. Reported anyway, and the expectation was recorded in advance |
 | **C** | in none of Tahoe, LINCS, SciPlex 3, EmeraldBay | **none exists** | nothing. No correlation can ever be reported for class C |
 
 **How the library divides.** Measured over the 2,427 launched drugs of the
@@ -672,13 +672,68 @@ reader skim past a tail that a dot strip does not.
 Both numbers are reported because both are the kind of thing that gets found in
 review if it is not stated first.
 
-**Still to come: the measurement ceiling.** How well Tahoe and L1000 agree with
-*each other* about the same compound in A549 is being computed. If cross-platform
-agreement lands near the model's own 0.51 Spearman, then the benchmark has
-reached the **resolution of the assays rather than the limit of the model**, and
-the headline has to be read that way -- "as close to the measurement as two
-measurements are to each other" is a different claim from "0.51 correlation",
-and a stronger one. The number is not in yet and nothing here assumes it.
+### The measurement ceiling, and what it does to the generalisation claim
+
+The ceiling came back and it is not what was expected, so the sentence reserved
+for it has been replaced rather than filled in.
+
+**Tahoe and L1000 do not agree with each other about the same compound in
+A549.** Over 158 compounds measured on both platforms, landmark genes only:
+median Spearman **+0.010**, direction agreement **0.503**. A coin flip.
+
+The pipeline producing that number is demonstrably sound, which is why the
+result has to be taken seriously rather than debugged away:
+
+- Restricting to compounds active on both platforms moves it to +0.024, and that
+  same conditioning lifted the *within*-L1000 reproducibility ceiling from 0.09
+  to 0.70. The lever works where signal exists.
+- The all-gene version is +0.006, so L1000's imputed genes are not the cause.
+- The compounds that do agree are the overwhelming cytotoxics -- panobinostat
+  0.36, idarubicin 0.28, amsacrine 0.20, mitoxantrone 0.19 -- which is a sensible
+  ordering on a tiny signal rather than noise.
+
+It is confounded, and is written up that way: Tahoe is 0.5 µM, A549 L1000 is
+4-10 µM at 24 h, and the assay and the analysis differ as well. This measures
+**platform plus protocol together**, and these two datasets cannot separate
+them.
+
+Three consequences, and the first two are unwelcome.
+
+**1. CellGemma's 0.51 against Tahoe is far above cross-platform agreement, not
+near it.** The hoped-for reading -- "the benchmark has hit the resolution of the
+assays" -- is simply wrong. The model reproduces Tahoe *much better than another
+real experiment does*. On its own fine-tuning data, that reads as recall, and
+the writeup does not soften it.
+
+**2. The class B comparison will land near zero, and that null will say almost
+nothing about the model.** If two real measurements of the same compound in the
+same cell line agree at 0.01, then scoring a prediction learned from one
+platform against the other cannot distinguish a good model from a bad one. **This
+expectation is recorded here before the run, so that it cannot look like an
+excuse invented afterwards**, and the comparison will still be reported rather
+than quietly dropped.
+
+That has a cost worth stating plainly, because it is the honest headline:
+
+> **This project has no measurement of generalisation, and cannot obtain one
+> from the available data.** Class A measures recall of fine-tuning data. Class
+> B's comparator disagrees with class A's comparator at chance, so it cannot
+> measure anything. Class C has no ground truth by construction. That is a
+> property of what has been measured in the world, not a gap in the experimental
+> design, and no amount of GPU time changes it.
+
+What the project does have is three things that are real: a recall benchmark
+that the model passes convincingly and that would have sunk it had it failed; an
+allele-specificity control with one measured side; and a demonstration that the
+classical alternative is weak. Those are worth more stated accurately than a
+generalisation number would be stated loosely.
+
+**3. The coverage argument gets stronger, not weaker.** A catalogue that
+disagrees with another catalogue this badly is a weak alternative to prediction
+*regardless of how much of the library it covers*. The original argument for
+predicting was that half the pharmacopoeia has never been profiled in a lung
+line. The stronger argument is that even where it has been profiled, the profile
+does not replicate across platforms.
 
 ## What the stability finding changes in this arm
 
