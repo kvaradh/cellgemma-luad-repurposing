@@ -190,8 +190,11 @@ def pipeline_overview() -> None:
     # (title, body, is_learned_model, is_terminal)
     STAGES = [
         ("Build prompt",
-         "2,201 approved ChEMBL small molecules x A549 vehicle controls "
-         "from Tahoe-100M, 0.5 uM", False, False),
+         # Shuffle note deliberately NOT here: this box is already at its
+         # five-line budget and anything more overflows it. It lives in the
+         # README caption and in every candidate table instead.
+         "2,201 shuffled approved ChEMBL small molecules x A549 vehicle "
+         "controls from Tahoe, 0.5 uM", False, False),
         ("CellGemma e4b",
          "predicts the ranked +/- gene response; 30 stochastic draws "
          "per compound", True, False),

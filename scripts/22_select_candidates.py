@@ -41,7 +41,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import signed_ranking  # noqa: E402
 from cellgemma_screen.selection import (  # noqa: E402
-    Candidate, coherence, generic_fraction, select,
+    Candidate, coherence, generic_fraction, screened_note, select, thin_classes,
 )
 
 
@@ -108,6 +108,10 @@ def main() -> None:
     ap.add_argument("--per-scaffold", type=int, default=1)
     ap.add_argument("--generic-top", type=int, default=100,
                     help="how much of the response counts as its strong part")
+    ap.add_argument("--library-size", type=int,
+                    help="compounds in the FULL library, when --scored covers "
+                         "only the part of the screen that has finished. "
+                         "Defaults to the row count of --library.")
     ap.add_argument("--out", required=True)
     ap.add_argument("--rejected-out", help="write the rejection reasons too")
     a = ap.parse_args()
@@ -164,9 +168,22 @@ def main() -> None:
 
     sel = select(cands, n=a.n, per_moa=a.per_moa, per_scaffold=a.per_scaffold)
     cov = sel.coverage()
-    print(f"\nselected {cov['n']} compounds across {cov['moa_classes']} "
+
+    # The discovery screen will not finish the whole library before the
+    # deadline, so in general this runs on a prefix of it. The fraction is
+    # computed here and written into every row, so a candidate table cannot be
+    # read as covering the library when it does not.
+    n_library = a.library_size or (len(lib) if a.library else 0)
+    note = screened_note(len(cands), n_library)
+    print(f"\n{note}")
+    print(f"selected {cov['n']} compounds across {cov['moa_classes']} "
           f"mechanism classes and {cov['scaffolds']} scaffolds "
           f"(mechanism entropy {cov['moa_entropy']:.2f} of 1.0)")
+    thin = thin_classes(sel)
+    if thin:
+        print(f"{len(thin)} class(es) had exactly one candidate, so that pick "
+              f"was not chosen over peers: {', '.join(thin[:6])}"
+              + (" ..." if len(thin) > 6 else ""))
     if not sel.picked:
         sys.exit("nothing was selectable -- check that --scored has scorable rows")
 
@@ -177,6 +194,10 @@ def main() -> None:
         "connectivity": c.connectivity, "iqr": c.iqr,
         "genotype_delta": c.genotype_delta, "tier": c.evidence_class,
         "why": sel.reasons[c.name],
+        "class_pool_size": sel.pool_sizes.get(c.moa, 0),
+        "n_screened": len(cands),
+        "n_library": n_library,
+        "screened_note": note,
     } for c in sel.picked])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(a.out, index=False)
