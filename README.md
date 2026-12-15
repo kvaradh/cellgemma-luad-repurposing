@@ -830,9 +830,10 @@ number can mean, so the comparison reports it first. Of 2,427 launched drugs:
 
 | Category | Compounds | What a comparison there measures |
 |---|---:|---|
-| A — in Tahoe | 225 (9%) | recall of training data: a floor, not an accuracy |
-| B — in L1000, not Tahoe | 1,410 (58%) | seen on another platform, under other conditions: the nearest measurable thing to generalisation |
-| C — in neither | 792 (33%) | nothing — no ground truth exists for these by construction |
+| A — in Tahoe or TISCH2 | 227 (9%) | recall of training data: a floor, not an accuracy |
+| B — in L1000, not Tahoe | 1,408 (58%) | seen on another platform, under other conditions: the nearest measurable thing to generalisation |
+| C — in neither | 791 (33%) | nothing — no ground truth exists for these by construction |
+| U — unresolved | 1 (<1%) | could sit inside TISCH2's two unnamed regimens; held out of every claim |
 
 Category B is where the interesting number lives. It asks whether the model
 learned transferable biology or per-dataset artefacts, which is as close to
@@ -859,10 +860,20 @@ matters:
   therapies**, including bortezomib and ibrutinib as single agents, plus
   platinum and taxane chemotherapy. Those are small molecules with structures.
 
-That last one is a live risk rather than a formality: bortezomib is used as a
-positive control elsewhere in this repo, and a screen that nominated ibrutinib
-or bortezomib while the writeup called them unseen would be making a wrong claim
-that a reviewer could catch in one search.
+That last one looked like a live risk — bortezomib is used as a positive control
+elsewhere in this repo, and a screen nominating it while the writeup called it
+unseen would be a wrong claim a reviewer could catch in one search. Resolved by
+transcribing Table A.1: of TISCH2's 20 cohorts, 16 are antibodies, CAR T
+products or radiotherapy and are out of scope because CellGemma takes SMILES.
+Three name a small molecule — bortezomib, ibrutinib, temozolomide — and those
+are now category A. Two are small-molecule regimens the paper does not name,
+"neoadjuvant platinum/taxane chemo" and "targeted anti-myeloma drug regimens".
+
+Every drug those two could plausibly contain is held in category U rather than
+guessed in either direction. **It costs exactly one compound** — nedaplatin —
+because the platinums, taxanes and anti-myeloma agents were all already in
+L1000, so they were never counted as unseen to begin with. The TISCH2 exposure
+was real and worth checking, and it turned out to be almost nil.
 
 So **category C means "not found in the two sources that could be checked"** and
 is an upper bound on what is genuinely unseen. Saying 33% unseen without that
@@ -966,10 +977,9 @@ Ordered by what would most change the conclusion, not by effort.
    compound name, which undercounts: the same molecule under two names reads as
    uncovered. Matching on InChIKey of the parent would tighten the 51% figure in
    whichever direction is true.
-7. **Close the three remaining training-set gaps.** SciPlex 3, EmeraldBay and
-   TISCH2. The first two are compound libraries; the third is a list of about
-   twenty clinical therapy strings and is the one that can produce a wrong
-   claim, because it contains approved small molecules a screen might nominate.
+7. **Close the two remaining training-set gaps.** SciPlex 3 and EmeraldBay.
+   TISCH2 is resolved except for two unnamed regimens, which need the GEO
+   records rather than the paper and currently cost one compound.
 8. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
    the comparison in a G12C line would show whether agreement is a property of
    the model or of one well-profiled line.
