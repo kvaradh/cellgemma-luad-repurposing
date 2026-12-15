@@ -67,6 +67,64 @@ def _match(moa: str, needles: list[str]) -> list[str]:
     return [n for n in needles if n.lower() in m]
 
 
+# CellGemma ships one decoder per dataset it was fine-tuned on, and there are
+# thirteen. Four are compound datasets whose compound lists can be obtained and
+# checked; the rest are genetic-perturbation or atlas datasets, and several have
+# not been checked for compound overlap at all. "Unseen" therefore means "not
+# found in the sources we could check", and the README has to say which those
+# were. Anything stronger is a claim about data nobody has looked at.
+DECODERS = ["dong", "emeraldbay", "hepg2", "jurkat", "k562", "l1000", "norman",
+            "parse", "rpe1", "sciplex", "tahoe", "tisch", "vcc"]
+
+
+def normalise_name(x: str) -> str:
+    """Strip salts, stereo prefixes and punctuation so two catalogues can meet."""
+    import re
+    x = x.lower().strip()
+    x = re.sub(r"\s*\([^)]*\)\s*", " ", x)
+    x = re.sub(r"^\(?[rs]\)-", "", x)
+    return re.sub(r"[^a-z0-9]", "", x)
+
+
+def training_tiers(lib: pd.DataFrame, tahoe: str | None,
+                   lincs: str | None) -> dict[str, str]:
+    """compound -> A (in Tahoe), B (in L1000 only), C (in neither checked source).
+
+    The categories are not degrees of confidence, they are different questions.
+    A measures recall of training data and is a floor, not an accuracy. B is the
+    nearest thing to generalisation that can be measured at all: seen, but seen
+    on another platform under other conditions. C has no ground truth by
+    construction, so nothing about it can be validated against a measurement --
+    only against controls, mechanism and clinical history.
+    """
+    tah: set[str] = set()
+    if tahoe and Path(tahoe).exists():
+        tah = {normalise_name(x) for x in Path(tahoe).read_text().splitlines()
+               if x.strip()}
+    lin_s: set[str] = set()
+    lin_n: set[str] = set()
+    if lincs and Path(lincs).exists():
+        for line in Path(lincs).read_text().splitlines():
+            if "\t" not in line:
+                continue
+            sm, nm = line.split("\t", 1)
+            lin_s.add(sm.strip())
+            if not nm.lower().startswith("brd"):
+                lin_n.add(normalise_name(nm))
+    out: dict[str, str] = {}
+    smiles = dict(zip(lib["name"].astype(str), lib.get(
+        "smiles", pd.Series([""] * len(lib))).astype(str)))
+    for name in lib["name"].astype(str):
+        n = normalise_name(name)
+        if n in tah:
+            out[name] = "A"
+        elif smiles.get(name, "") in lin_s or n in lin_n:
+            out[name] = "B"
+        else:
+            out[name] = "C"
+    return out
+
+
 def load_scores(path: str | None, label: str) -> dict[str, float] | None:
     if not path:
         return None
@@ -108,7 +166,43 @@ def load_cellgemma_rankings(run_dir: str | None) -> dict[str, list[list[str]]]:
 # ---------------------------------------------------------------------------
 
 
-def comparison_1(pred, meas, cg_rankings, cache, report: list[str]) -> None:
+def comparison_0(lib, tiers: dict[str, str], report: list[str]) -> None:
+    """Which compounds CellGemma has seen, before any accuracy is reported."""
+    report.append("## 0. What has the model already seen?\n")
+    if not tiers:
+        report.append("_Skipped: needs `--library`, `--tahoe-compounds` and "
+                      "`--lincs-compounds`._\n")
+        return
+    from collections import Counter
+    c = Counter(tiers.values())
+    n = sum(c.values())
+    report.append(
+        "Every accuracy number below has to be read against this table, because "
+        "**both** datasets available as ground truth are datasets CellGemma was "
+        "fine-tuned on.\n\n"
+        "| Category | Compounds | What a comparison there measures |\n"
+        "|---|---:|---|\n"
+        f"| A — in Tahoe | {c['A']} ({c['A'] / n:.0%}) | recall of training "
+        "data; a floor, not an accuracy |\n"
+        f"| B — in L1000, not Tahoe | {c['B']} ({c['B'] / n:.0%}) | seen on "
+        "another platform: the nearest measurable thing to generalisation |\n"
+        f"| C — in neither | {c['C']} ({c['C'] / n:.0%}) | nothing. No ground "
+        "truth exists for these by construction |\n"
+    )
+    report.append(
+        f"\n**What was actually checked.** CellGemma ships {len(DECODERS)} "
+        "decoders, one per fine-tuning dataset: "
+        + ", ".join(f"`{d}`" for d in DECODERS) + ". Compound lists were "
+        "obtained and checked for `tahoe` and `l1000` only. `sciplex` and "
+        "`emeraldbay` are compound datasets that were not reachable; the "
+        "remaining nine are genetic-perturbation or atlas datasets and were not "
+        "checked. So category C means *not found in the two sources that could "
+        "be checked*, and is an upper bound on what is genuinely unseen.\n"
+    )
+
+
+def comparison_1(pred, meas, cg_rankings, cache, report: list[str],
+                 tiers: dict[str, str] | None = None) -> None:
     """Agreement, at the level of the score and at the level of the genes."""
     report.append("## 1. Do the two methods agree where both have an answer?\n")
     if pred is None or meas is None:
@@ -116,6 +210,20 @@ def comparison_1(pred, meas, cg_rankings, cache, report: list[str]) -> None:
         return
 
     a = rank_agreement(pred, meas)
+    if tiers:
+        report.append("Stratified by what the model had already seen:\n\n"
+                      "| Category | n | Spearman | Kendall |\n|---|---:|---:|---:|\n")
+        for t, what in (("A", "in Tahoe"), ("B", "L1000 only"),
+                        ("C", "neither")):
+            sub_p = {k: v for k, v in pred.items() if tiers.get(k) == t}
+            sub_m = {k: v for k, v in meas.items() if tiers.get(k) == t}
+            st = rank_agreement(sub_p, sub_m)
+            report.append(f"| {t} — {what} | {st.n} | {st.spearman:+.3f} | "
+                          f"{st.kendall:+.3f} |\n")
+        report.append(
+            "\nCategory C can only ever be empty here: a compound with no "
+            "measured profile has nothing to agree with. Its row is printed so "
+            "that absence is visible rather than inferred.\n\n")
     report.append(
         f"Over the **{a.n} compounds scored by both**, against the same disease "
         f"signature and the same connectivity statistic:\n\n"
@@ -357,6 +465,10 @@ def main() -> None:
                     help="data/lincs/siginfo_beta.txt, for the wider coverage "
                          "universes in comparison 3")
     ap.add_argument("--cell", default="A549")
+    ap.add_argument("--tahoe-compounds",
+                    help="newline-separated Tahoe compound names, for tier A")
+    ap.add_argument("--lincs-compounds",
+                    help="SMILES<TAB>name per line, for tier B")
     ap.add_argument("--out", default="results/comparison.md")
     args = ap.parse_args()
 
@@ -395,7 +507,10 @@ def main() -> None:
         "dose Tahoe profiled. Every number below inherits that mismatch.\n\n",
     ]
 
-    comparison_1(pred, meas, cg_rankings, cache, report)
+    tiers = (training_tiers(lib, args.tahoe_compounds, args.lincs_compounds)
+             if lib is not None else {})
+    comparison_0(lib, tiers, report)
+    comparison_1(pred, meas, cg_rankings, cache, report, tiers)
     comparison_2(pred, meas, lib, args.topk, report)
     comparison_3(pred, meas, lib, cache, report,
                  l1000_universes(args.siginfo, args.cell))
