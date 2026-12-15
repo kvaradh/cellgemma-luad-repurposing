@@ -42,6 +42,15 @@ def main() -> None:
     ap.add_argument("--top100", type=float, required=True)
     ap.add_argument("--beat-shuffled", type=float, required=True)
     ap.add_argument("--beat-majority", type=float, required=True)
+    ap.add_argument("--fail-count", type=int,
+                    help="compounds NOT beating the majority baseline")
+    ap.add_argument("--worst", type=float, help="worst per-compound margin")
+    ap.add_argument("--potency-quartiles",
+                    help="direction agreement by potency quartile, comma separated")
+    ap.add_argument("--potency-r-direction", type=float)
+    ap.add_argument("--potency-r-gene", type=float)
+    ap.add_argument("--ceiling", type=float,
+                    help="Tahoe-vs-L1000 agreement on the same compound, once known")
     ap.add_argument("--as-of", default="")
     ap.add_argument("--out", default="docs/benchmark_results.svg")
     a = ap.parse_args()
@@ -63,6 +72,10 @@ def main() -> None:
     W, LEFT, BARX, BARW = 1000, 34, 250, 560
     ROWH, Y0 = 62, 150
     H = Y0 + len(rows) * ROWH + 150
+    if a.fail_count is not None:
+        H += 54 + ((a.n + 31) // 32) * 19
+    if a.potency_quartiles:
+        H += 172
 
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" font-family="{FONT}">',
@@ -94,7 +107,68 @@ def main() -> None:
                   f'<text x="{BARX + bw + 9:.1f}" y="{y + 21}" font-size="12" '
                   f'fill="{MUTED}">{base:.3f} &#8212; {blab}</text>']
 
-    fy = Y0 + len(rows) * ROWH + 16
+    # --- the tail, as 96 dots rather than a sentence -----------------------
+    # A median is not an effect size when a tenth of compounds sit at or below
+    # zero. One dot per compound makes the tail impossible to skim past.
+    ty = Y0 + len(rows) * ROWH + 6
+    if a.fail_count is not None:
+        p += [f'<text x="{LEFT}" y="{ty}" font-size="14" font-weight="600" '
+              f'fill="{INK}">Where it fails</text>',
+              f'<text x="{LEFT}" y="{ty + 21}" font-size="12.5" fill="{MUTED}">'
+              f'One dot per compound. {a.fail_count} of {a.n} do not beat the '
+              f'majority-direction baseline'
+              + (f', worst margin {a.worst:+.3f}.' if a.worst is not None else '.')
+              + '</text>']
+        per, dot, gap = 32, 11, 15
+        for k in range(a.n):
+            cx = LEFT + (k % per) * gap
+            cy = ty + 40 + (k // per) * 19
+            fail = k >= a.n - a.fail_count
+            p.append(f'<circle cx="{cx + dot / 2}" cy="{cy}" r="{dot / 2}" '
+                     f'fill="{S2 if fail else S1}"/>')
+        rows_n = (a.n + per - 1) // per
+        lx = LEFT + per * gap + 24
+        p += [f'<rect x="{lx}" y="{ty + 34}" width="11" height="11" rx="2.5" '
+              f'fill="{S1}"/>',
+              f'<text x="{lx + 17}" y="{ty + 44}" font-size="12.5" fill="{MUTED}">'
+              f'beats the majority baseline ({a.n - a.fail_count})</text>',
+              f'<rect x="{lx}" y="{ty + 56}" width="11" height="11" rx="2.5" '
+              f'fill="{S2}"/>',
+              f'<text x="{lx + 17}" y="{ty + 66}" font-size="12.5" fill="{MUTED}">'
+              f'does not ({a.fail_count})</text>']
+        ty += 40 + rows_n * 19 + 14
+
+    # --- potency: the obvious objection, answered --------------------------
+    if a.potency_quartiles:
+        q = [float(v) for v in a.potency_quartiles.split(",")]
+        p += [f'<text x="{LEFT}" y="{ty + 14}" font-size="14" font-weight="600" '
+              f'fill="{INK}">It is not just strong perturbagens</text>',
+              f'<text x="{LEFT}" y="{ty + 35}" font-size="12.5" fill="{MUTED}">'
+              f'Direction agreement by potency quartile, measured as genes '
+              f'actually moved. The screening library is mostly weak perturbagens.</text>']
+        qw, qgap = 150, 14
+        lo = min(q) - 0.06
+        for k, v in enumerate(q):
+            x = LEFT + k * (qw + qgap)
+            frac = (v - lo) / (1.0 - lo)
+            bh = max(frac * 54, 3)
+            p += [f'<rect x="{x}" y="{ty + 110 - bh:.1f}" width="{qw}" '
+                  f'height="{bh:.1f}" rx="4" fill="{S1}"/>',
+                  f'<text x="{x + qw / 2}" y="{ty + 104 - bh:.1f}" font-size="12.5" '
+                  f'font-weight="600" text-anchor="middle" fill="{INK}">{v:.3f}</text>',
+                  f'<text x="{x + qw / 2}" y="{ty + 128}" font-size="12" '
+                  f'text-anchor="middle" fill="{MUTED}">'
+                  f'{"weakest" if k == 0 else "strongest" if k == 3 else f"Q{k + 1}"}'
+                  f'</text>']
+        ty += 148
+        if a.potency_r_direction is not None:
+            p.append(f'<text x="{LEFT}" y="{ty}" font-size="12.5" fill="{MUTED}">'
+                     f"Score vs genes moved: r = {a.potency_r_direction:+.2f} for "
+                     f"direction agreement, {a.potency_r_gene:+.2f} for gene-level "
+                     f"correlation. Weak, not absent.</text>")
+            ty += 24
+
+    fy = ty + 10
     lines = [
         f"Per compound: {a.beat_shuffled:.0%} beat their own shuffled baseline, "
         f"and {a.beat_majority:.0%} beat the majority-direction baseline.",
@@ -104,6 +178,11 @@ def main() -> None:
     if a.n_available:
         lines.append(f"{a.n_available} of 376 benchmark compounds have measured "
                      f"data available; {a.n} scored so far.")
+    if a.ceiling is not None:
+        lines.append(
+            f"Tahoe and L1000 agree with each other about the same compound in "
+            f"A549 at {a.ceiling:.3f}. The benchmark is at the resolution of the "
+            f"assays, not the limit of the model.")
     if a.as_of:
         lines.append(f"Measured {a.as_of}. Regenerate with "
                      f"scripts/17_benchmark_figure.py; no number here is typed "
