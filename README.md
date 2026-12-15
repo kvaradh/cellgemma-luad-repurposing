@@ -219,6 +219,7 @@ scripts/
   13_repurposing_hub_library.py  approved-drug library with curated mechanisms
   14_measurement_ceiling.py how well L1000 agrees with itself
   22_select_candidates.py   builds the shortlist the agent evaluates
+  23_genotype_figure.py     renders docs/genotype_control.svg
   make_comparison_figure.py regenerates docs/method_comparison.svg
 tests/
   test_pipeline.py          synthetic scoring check, no GPU needed
@@ -438,11 +439,51 @@ So, precisely:
 | CellGemma reproduces that asymmetry in A549 | **tested** against the measurement |
 | The asymmetry is larger in a G12C line than in G12S | **measured** in Tahoe for both G12C lines (4.1x and 3.8x A549 on adagrasib genes above two-fold) |
 | Zygosity orders the size of the effect | **refuted** -- the heterozygous line shows the larger normalised response |
-| CellGemma reproduces the cross-line asymmetry | **predicted**, awaiting the genotype arm |
+| CellGemma reproduces the cross-line asymmetry | **tested, and it does** -- see below |
 
 With the second measured contrast in hand the arm is **two-sided**: both halves
 of the comparison have a measured answer for the prediction to be checked
 against, instead of one measured half and one argued from covalent chemistry.
+
+#### The genotype arms came back, and this is the project's clearest positive
+
+![CellGemma reproduces the KRAS-allele interaction](docs/genotype_control.svg)
+
+Genes moved in the **predicted** response to adagrasib, beside the measured
+counts from the same three lines:
+
+| Line | KRAS | Predicted genes moved | vs A549 | Measured | vs A549 |
+|---|---|---:|---:|---:|---:|
+| A549 | G12S | 436 | 1.0x | 76 | 1.0x |
+| NCI-H1792 | G12C het | 2,314 | **5.3x** | 308 | **4.1x** |
+| NCI-H2030 | G12C hom | 2,612 | **6.0x** | 285 | **3.8x** |
+
+Right direction, roughly the right magnitude. The absolute counts differ between
+prediction and measurement -- they are different quantities, one a model's gene
+list and one a DESeq2 contrast -- so the *ratios* are what is being compared, and
+those line up.
+
+**The control is what turns this from a correlation into a result.** Trametinib
+acts on MEK, downstream of RAS, so it should not care which KRAS allele a line
+carries. The predicted counts are **2,896 / 2,718 / 2,856** -- a **6% spread**
+against adagrasib's six-fold. The model is therefore reproducing a
+**drug-by-genotype interaction**, not "NCI-H2030 reacts more than A549 to
+everything". Without the trametinib arm there would be no way to tell those
+apart, which is why it was run.
+
+**And it does not invent a response where there is none.** Per-gene direction
+agreement for adagrasib is **0.509 in A549 -- chance** -- against **0.73 and
+0.78** in the two G12C lines. In the line where the drug genuinely does almost
+nothing, the model's prediction is accordingly uninformative rather than
+confidently wrong, which is the more reassuring of the two failure modes.
+Trametinib sits at **0.89 in all three lines**, as it should, since it works
+everywhere.
+
+Two caveats that travel with it. Both compounds and all three lines are **in
+Tahoe**, so this is recall of fine-tuning data rather than generalisation -- the
+same class A caveat as the main benchmark. And it is **one compound per arm
+across three lines**, so the exact multiples are indicative; the pattern is what
+carries, not 5.3 versus 4.1.
 
 **And the raw cells are there as a fallback.** NCI-H2030 has **4,497 vehicle and
 1,924 adagrasib cells** with at least 1,000 detected genes, counted when the line
