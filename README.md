@@ -1406,6 +1406,61 @@ So **category C means "not found in the two sources that could be checked"** and
 is an upper bound on what is genuinely unseen. Saying 33% unseen without that
 sentence would be overclaiming.
 
+### The retrieval control: a real experiment does no better
+
+The sharpest test of whether a model knows anything drug-*specific* needs no
+signature and no scoring choice at all. Correlate one predicted response against
+every measured response, and ask where the matching compound's own measurement
+ranks. 0.5 means no drug-specific information; 1.0 is perfect retrieval.
+CellGemma scores a mean of 0.585 and ranks the correct compound first 3.0% of
+the time.
+
+That looks damning until the same test is run with a **real experiment** in
+place of the prediction — an L1000 measurement of the same compound in the same
+cell line, which has every piece of drug-specific information a measurement can
+have (`scripts/19_retrieval_control.py`):
+
+| retrieving its own Tahoe measurement | mean | median | ranked 1st | top 10% |
+|---|---:|---:|---:|---:|
+| CellGemma prediction, A549 | 0.585 | 0.630 | 3.0% | 21.6% |
+| **real L1000 experiment, A549** (n=157) | **0.610** | **0.657** | **3.2%** | 12.7% |
+| **real L1000 experiment, HT-29** (n=188) | **0.540** | **0.529** | **1.6%** | 11.2% |
+
+A real experiment scores 0.61. The model scores 0.585. **There is almost nothing
+between them.**
+
+This cuts in two directions and the writeup should give both:
+
+**In the model's favour.** The retrieval test is bounded by how much
+drug-specific information survives *between datasets at all*, and that bound is
+low — about 0.6, not 1.0. So 0.585 is not the model failing a test a competent
+method would pass. Nothing available passes it. Any claim of the form "the model
+carries almost no drug-specific information" has to explain why a real
+experiment carries barely more.
+
+**Against it, and this is the stronger reading.** CellGemma is being scored
+against **its own training distribution** — same platform, same atlas, same
+dose. L1000 is a different platform at a different dose. The model should have
+an enormous advantage here and it does not have one. A model that had learned
+drug-specific biology, tested on the data it was trained on, ought to retrieve
+far better than a foreign platform's experiment. It retrieves the same.
+
+Both readings agree on the practical consequence: **ranking compounds by
+connectivity cannot work**, for CellGemma or for L1000, because neither carries
+enough drug-specific signal to rank on. That is the honest explanation for the
+38th-percentile baseline, and it does not depend on anything about how the
+signature was built.
+
+### Why the signature cannot be rescued either
+
+The natural fix — rebuild the signature from genes drugs actually move — was
+tried on the cluster and made things worse: Spearman −0.023 from +0.189, top-10
+recall 0 of 10 from 2 of 10. The reason is visible in the next section. The
+responsive genes that survive such a filter are the generic proliferation genes,
+so restricting to them concentrates exactly the drug-agnostic component. The
+section below should be read with that in mind: it diagnoses the problem, it
+does not prescribe intersecting before taking the top k.
+
 ### Why both arms are near-random: the signature and the drugs barely overlap
 
 The classical baseline lands at the 38th percentile on known drugs. The
