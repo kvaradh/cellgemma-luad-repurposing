@@ -147,6 +147,30 @@ def screened_note(n_screened: int, n_library: int) -> str:
             "absent from the sample, not from the library.")
 
 
+def selectivity_note(n_picked: int, pool_total: int) -> str:
+    """What share of the selectable pool the shortlist actually is.
+
+    This is the caveat that bites on a partial screen, and it is not the same
+    one as the screened fraction. The selector fills its 24 slots with 24
+    distinct mechanism classes whether it is drawing from 2,200 compounds or
+    120 -- the round-robin does not degrade. What degrades is the *meaning*:
+    at the full library a 24-compound shortlist is about 2% of what could have
+    been picked, and at a few hundred compounds it is a third of it. A set that
+    is a third of everything selectable is barely a selection, and saying so is
+    cheaper than having a reader work it out.
+    """
+    if pool_total <= 0:
+        return "nothing was selectable"
+    share = n_picked / pool_total
+    base = (f"{n_picked} selected from {pool_total} selectable compounds "
+            f"({share:.0%} of the pool)")
+    if share >= 0.20:
+        return (base + " -- at this share the shortlist is close to *everything*"
+                " that could have been picked, so treat it as a sample of the"
+                " selectable pool rather than as a selection from it")
+    return base
+
+
 def thin_classes(sel: "Selection", min_members: int = 2) -> list[str]:
     """Mechanism classes whose pick was the only candidate the class had.
 

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cellgemma_screen.selection import (  # noqa: E402
     CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, generic_fraction, priority,
-    screened_note, select, thin_classes,
+    screened_note, select, selectivity_note, thin_classes,
 )
 
 
@@ -165,6 +165,29 @@ def test_thin_classes_are_named():
     print("  classes with a single candidate are named, not presented as picks")
 
 
+def test_small_sample_still_spreads_but_says_what_it_is():
+    """The cluster is saturated, so the screen may deliver a few hundred
+    compounds rather than two thousand. The round-robin does not degrade at
+    that size -- it still fills every slot with a distinct mechanism -- so the
+    thing that has to be reported is the share of the pool taken, which does."""
+    small = [cand(f"d{i}", f"moa{i // 2}", f"S{i}") for i in range(60)]
+    sel = select(small, n=24, per_moa=2, per_scaffold=1)
+    assert len(sel.picked) == 24
+    assert sel.moa_classes == 24, sel.moa_classes
+    pool = sum(sel.pool_sizes.values())
+    note = selectivity_note(len(sel.picked), pool)
+    assert "40% of the pool" in note, note
+    assert "everything" in note, note
+    # And at full library scale the same call is quiet.
+    big = [cand(f"d{i}", f"moa{i // 2}", f"S{i}") for i in range(2000)]
+    big_sel = select(big, n=24, per_moa=2, per_scaffold=1)
+    big_note = selectivity_note(24, sum(big_sel.pool_sizes.values()))
+    assert "everything" not in big_note, big_note
+    assert selectivity_note(0, 0) == "nothing was selectable"
+    print("  a small sample still spreads; the share of the pool is what is "
+          "flagged")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -177,4 +200,5 @@ if __name__ == "__main__":
     test_determinism()
     test_partial_library_is_declared()
     test_thin_classes_are_named()
+    test_small_sample_still_spreads_but_says_what_it_is()
     print("All selection assertions passed.")
