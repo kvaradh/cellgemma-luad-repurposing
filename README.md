@@ -844,12 +844,29 @@ retrospective clinical history.
 **What was checked, and what was not.** CellGemma ships thirteen decoders, one
 per fine-tuning dataset: `dong`, `emeraldbay`, `hepg2`, `jurkat`, `k562`,
 `l1000`, `norman`, `parse`, `rpe1`, `sciplex`, `tahoe`, `tisch`, `vcc`. Taken
-from the weights, not the paper. Compound lists were obtained for `tahoe` and
-`l1000` only. `sciplex` and `emeraldbay` are compound datasets that were not
-reachable from here; the remaining nine are genetic-perturbation or atlas
-datasets. So **category C means "not found in the two sources that could be
-checked"** and is an upper bound on what is genuinely unseen. Saying 33% unseen
-without that sentence would be overclaiming.
+from the weights, not the paper — and the mapping from those filenames to
+datasets is a reading of the names, since the report says only that a decoder is
+trained per dataset and per training partition.
+
+Compound lists were obtained and checked for `tahoe` and `l1000`. Eight of the
+remainder contain no compounds at all: `norman` is CRISPRa in K562, `k562`,
+`rpe1`, `jurkat` and `hepg2` are CRISPRi, `vcc` is single-gene knockdown, and
+`dong` and `parse` are PBMC cytokine screens. Three gaps remain, and one of them
+matters:
+
+- `sciplex` and `emeraldbay` — compound datasets, not reachable from here.
+- `tisch` — **single-cell clinical data whose perturbations are real
+  therapies**, including bortezomib and ibrutinib as single agents, plus
+  platinum and taxane chemotherapy. Those are small molecules with structures.
+
+That last one is a live risk rather than a formality: bortezomib is used as a
+positive control elsewhere in this repo, and a screen that nominated ibrutinib
+or bortezomib while the writeup called them unseen would be making a wrong claim
+that a reviewer could catch in one search.
+
+So **category C means "not found in the two sources that could be checked"** and
+is an upper bound on what is genuinely unseen. Saying 33% unseen without that
+sentence would be overclaiming.
 
 ### 1. Agreement — not yet, and it needs two things
 
@@ -949,9 +966,10 @@ Ordered by what would most change the conclusion, not by effort.
    compound name, which undercounts: the same molecule under two names reads as
    uncovered. Matching on InChIKey of the parent would tighten the 51% figure in
    whichever direction is true.
-7. **Check the remaining fine-tuning sources.** SciPlex 3 and EmeraldBay
-   compound lists would tighten category C; the nine genetic-perturbation and
-   atlas decoders should be checked rather than assumed compound-free.
+7. **Close the three remaining training-set gaps.** SciPlex 3, EmeraldBay and
+   TISCH2. The first two are compound libraries; the third is a list of about
+   twenty clinical therapy strings and is the one that can produce a wrong
+   claim, because it contains approved small molecules a screen might nominate.
 8. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
    the comparison in a G12C line would show whether agreement is a property of
    the model or of one well-profiled line.
