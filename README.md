@@ -715,6 +715,80 @@ is cheap here and simpler to explain**, which is what it actually is.
 > 5 percentage points per compound missed, so 0.80 and 0.90 are one or two
 > compounds apart, not meaningfully different. A rerun at 376 is queued.
 
+### A bug that put unmeasured compounds in ranked positions
+
+Found by running the hit scorer early against benchmark compounds, which is the
+argument for running it early.
+
+The disease signature is 300 genes and CellGemma names a few hundred to a few
+thousand of about 17,800, so **expected overlap is roughly six genes**. The
+statistic returned `0.0` on zero overlap, and 0.0 ranks -- so a compound nobody
+measured sat mid-table looking like a measured neutral. Adagrasib and bortezomib
+both came back at exactly `+0.000`, which is what exposed it.
+
+**The opposite direction is the dangerous one.** A tiny overlap produces a real
+number off almost nothing: **vilanterol scored +1.618, the strongest signal in
+the entire set, off a median of three overlapping genes.** A screen that
+reported that as its top hit would have been reporting an artefact of output
+length.
+
+Output length varies roughly tenfold between compounds, so this is a property of
+the **compound**, not of the signature: **83 of 206 compounds (40%) name fewer
+than five signature genes per draw**. `connectivity()` now returns NaN below
+that threshold, `aggregate()` refuses to summarise mostly-unscorable draws, and
+`04_score.py` removes those compounds from the ranking and prints how many it
+dropped. A compound the model said too little about is **not scored weakly, it
+is not scored**.
+
+> **The obvious alternative fix is wrong, and it is worth knowing why before
+> anyone reaches for it.** The signature's strongest genes are lung-identity
+> genes, and only **8 of the top 150** are expressed in A549 at all, so
+> restricting the signature to genes the cell expresses looks clearly correct.
+> It is not: **86% of a typical output's genes are not in that output's own
+> prompt**, so the model does not stay inside the cell it is shown, and the
+> restriction would discard most of what it can reach.
+
+### The pipeline reproduces, and the control was free
+
+![The same molecule, scored twice, independently](docs/reproducibility.svg)
+
+Tahoe lists several drugs in two salt forms. The salts differ in SMILES, so they
+ran as **separate compounds, on separate shards, with separately drawn control
+cells** -- while being the same molecule in solution. Six such pairs were already
+sitting in the compound list.
+
+| Pair | Gap between the two runs |
+|---|---:|
+| larotrectinib | 0.018 |
+| neratinib | 0.033 |
+| belumosudil | 0.050 |
+| irinotecan | 0.058 |
+| fluvoxamine | 0.081 |
+| crizotinib | 0.107 |
+
+**Median within-pair gap 0.054, against 0.317 between random compounds, on a
+scale spanning 1.45.** Six-fold tighter, which says control-cell sampling, prompt
+construction and scoring all reproduce across runs that shared nothing.
+
+It does not test whether the predictions are *right* -- only that the pipeline
+returns the same answer when asked the same question. That is worth separating,
+and the figure says so.
+
+### Why mid-pack positive controls are the correct result
+
+The scorer used to print "if these are not near the top, stop and fix the
+pipeline". **That instruction was wrong**, and it has been replaced.
+
+A549 is **EGFR wild-type and KRAS G12S**. Erlotinib and adagrasib have no target
+in it, and bortezomib is pan-cytotoxic -- the selectivity panel exists
+specifically to push compounds like those down. **Mid-pack is the correct
+outcome for this cell line**, and a pipeline that put them at the top would be
+showing that the selectivity filter was not working.
+
+What would actually indicate a fault is different and more specific: a
+genotype-*matched* control scoring near zero, or a control that cannot be scored
+at all. The scorer now says that instead.
+
 ### The measurement ceiling, and what it does to the generalisation claim
 
 The ceiling came back and it is not what was expected, so the sentence reserved
