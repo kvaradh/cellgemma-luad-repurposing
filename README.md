@@ -167,14 +167,62 @@ versus non-oncology is the easy number; **positives versus other-cancer is the
 one that means something**, and if the second collapses while the first looks
 strong, that is the result and it gets reported as such.
 
-**A decoy is not an evidence-free compound, and the AUROC has to be read that
-way.** `non_oncology` labels a drug's *approved indication*, not the state of
-the literature about it. Loratadine is the worked example: it has real
-lung-cancer literature -- antihistamines and survival -- and on five verified
-citations the agent returned STRONG. That may well be a correct reading of
-genuine papers rather than a hallucination, which is precisely why it cannot be
-scored as a miss without comment. The stratum names what the drug is approved
-for; it does not assert that nothing has been published.
+#### Baseline arm: results over all 54 drugs
+
+The **single-pass baseline** has run to completion -- 54 of 54 drugs, **0
+refusals, 0 retrieval errors**. The graph arm is the comparison this exists to
+make and is not in yet; everything below is the baseline alone.
+
+| | Pooled | vs other-cancer | vs non-oncology |
+|---|---:|---:|---:|
+| AUROC, all 54 drugs | **0.933** | **0.908** | 0.958 |
+| AUROC, the 39 the model actually judged | **0.917** | **0.904** | 0.932 |
+
+**The stratification worry did not materialise, and that is now a measured
+statement rather than an assumption.** 0.908 against other-cancer is close to
+0.958 against non-oncology, so the agent is *not* winning by recognising
+whether a compound is an oncology drug at all. Splitting the decoys was still
+the right call: it is the only reason this can be said instead of hoped.
+
+**Quoting 0.933 alone would credit the model with the verifier's work, so both
+rows are reported.** Ten of the thirty decoys never reach the LLM: with zero
+verified citations the single pass returns `INSUFFICIENT_EVIDENCE` directly, so
+a **deterministic filter** made that call, not a language model. Five come from
+each decoy stratum, and **no positive gets a free win this way**. Over the 39
+drugs the model genuinely judged -- 22 positives and 17 decoys -- AUROC is
+**0.917**, and against other-cancer **0.904**. The pooled figure is the system's
+performance; the second is the model's contribution to it, and conflating them
+is the easiest way to oversell an agent.
+
+**It hedges rather than disengages**, which is visible in the verdicts where the
+model did run:
+
+| Stratum | STRONG | PLAUSIBLE | WEAK | INSUFFICIENT |
+|---|---:|---:|---:|---:|
+| luad_approved | **18** | 2 | 2 | 0 |
+| other_cancer | 0 | 6 | 1 | 2 |
+| non_oncology | 0 | 3 | 3 | 2 |
+
+Not one decoy drew a STRONG verdict from the model, and not one positive was
+called INSUFFICIENT. Mean verdict score is **2.73** for positives against
+**0.81** for decoys.
+
+**Zero hallucinated citations out of 54.** The citation drop rate is **77.7%**,
+and that number is reported *separately and with its meaning spelled out*: it
+counts on-topic search hits the verifier rejected, which is the verifier working
+rather than the model inventing. Reporting a 77.7% drop rate as a hallucination
+rate would be the single most misleading thing this project could print, which
+is why the two metrics were split.
+
+**A decoy is not an evidence-free compound, and that sets the ceiling on any
+AUROC against this panel.** `non_oncology` and `other_cancer` label a drug's
+*approved indication*, not the state of the literature about it. Two worked
+examples came back STRONG from the agent: **loratadine**, where there is real
+antihistamine-and-survival literature, and **palbociclib**, where there is
+genuine NSCLC literature on CDK4/6 inhibitors. Neither looks like an error. So
+the ceiling on AUROC against this panel is set by the mismatch between approved
+indication and published evidence, not by the agent -- and a perfect score
+against it would be the suspicious result, not the good one.
 
 **Refusals are counted, not scored.** `claude-opus-5-5` returns
 `stop_reason="refusal"` with no content on prompts whose retrieved literature is
