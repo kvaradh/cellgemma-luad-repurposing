@@ -1710,6 +1710,12 @@ sentence would be overclaiming.
 
 ![A real experiment does no better than the model](docs/retrieval_control.svg)
 
+> This figure was rendered at the half sample and shows 0.585 where the complete
+> arm gives **0.595**; the replicate and L1000 ceilings are unchanged. The
+> conclusion does not move -- the model was on the ceiling then and is on it now
+> -- but the figure is a version behind the table below it, and that is said here
+> rather than left for a reader to notice.
+
 The sharpest test of whether a model knows anything drug-*specific* needs no
 signature and no scoring choice at all. Correlate one predicted response against
 every measured response, and ask where the matching compound's own measurement
