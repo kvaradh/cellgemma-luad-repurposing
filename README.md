@@ -476,6 +476,34 @@ reported in three classes and never pooled into one headline figure.
 | **B** | in LINCS L1000 but not Tahoe | measured L1000 A549 signatures | **The nearest thing to measurable generalisation.** Still seen, but reproducing it requires transfer across assay, dose and protocol |
 | **C** | in none of Tahoe, LINCS, SciPlex 3, EmeraldBay | **none exists** | nothing. No correlation can ever be reported for class C |
 
+**How the library divides.** Measured over the 2,427 launched drugs of the
+Broad Drug Repurposing Hub (the set the classical arm is scored on; the ChEMBL
+discovery library is counted separately above):
+
+| Class | Compounds | Share | Matched on |
+|---|---:|---:|---|
+| **A** -- in Tahoe | 225 | 9% | normalised name against Tahoe's 379-compound list |
+| **B** -- in L1000, not Tahoe | 1,410 | 58% | exact SMILES or name |
+| **C** -- in neither | **792** | **33%** | absence from both |
+
+Rank agreement is reported **stratified by class**, so the memorisation number
+and the transfer number cannot be quoted as one figure -- which is the single
+easiest way to accidentally overstate this project's result.
+
+**The 33% is an upper bound, not a measurement.** Only 2 of the 13 decoders have
+been checked for compound overlap, so a compound profiled in one of the other 11
+would currently land in C. How hard the bound is varies by dataset, and it is
+worth being specific rather than hiding behind "unchecked":
+
+- `norman` is CRISPRa gene pairs; `k562`, `rpe1` and `jurkat` are genetic
+  perturbation screens; `tisch` is a tumour atlas; `vcc` is the Virtual Cell
+  Challenge. None of these is likely to contain small molecules at all, so the
+  exposure from them is small.
+- `sciplex` and `emeraldbay` are small-molecule sets and are the real exposure.
+  Their compound identities are being fetched.
+- `dong`, `hepg2` and `parse` are **not yet characterised**, and nothing is
+  asserted about them here until they are. That is three unknowns, named.
+
 **Class C is the class this project most wants to make a claim about, and it is
 the one with no measurement.** That is not an oversight in the experiment; it is
 structural. A compound nobody has ever profiled has nothing to be compared
