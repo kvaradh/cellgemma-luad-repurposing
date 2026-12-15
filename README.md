@@ -617,6 +617,35 @@ fine-tuning mix, so this measures **recall of training data**. It is a floor --
 failing it would have sunk the project -- and it is not evidence of
 generalisation. The transfer question is class B and is a separate number.
 
+### Two confounds, checked
+
+**It is not just strong perturbagens.** The obvious objection is that a model
+only predicts compounds that do something dramatic, which would be useless on a
+screening library made mostly of weak perturbagens. By potency quartile --
+potency measured as genes actually moved -- direction agreement runs **0.846,
+0.848, 0.927, 0.864** from weakest to strongest. The correlation between a
+compound's score and how many genes it moved is **+0.16** for direction
+agreement and **+0.29** for gene-level correlation: weak, not absent. Accuracy
+is mildly potency-dependent and does not collapse on the quiet compounds.
+
+**The tail is longer than the median suggests, and the median is not the
+result.** The model fails to beat the majority-direction baseline on **11 of 96
+compounds**, worst case **-0.546**. That is more than one compound in ten at or
+below zero, and no median is an effect size under those conditions. The figure
+shows one dot per compound for exactly this reason -- a summary statistic lets a
+reader skim past a tail that a dot strip does not.
+
+Both numbers are reported because both are the kind of thing that gets found in
+review if it is not stated first.
+
+**Still to come: the measurement ceiling.** How well Tahoe and L1000 agree with
+*each other* about the same compound in A549 is being computed. If cross-platform
+agreement lands near the model's own 0.51 Spearman, then the benchmark has
+reached the **resolution of the assays rather than the limit of the model**, and
+the headline has to be read that way -- "as close to the measurement as two
+measurements are to each other" is a different claim from "0.51 correlation",
+and a stronger one. The number is not in yet and nothing here assumes it.
+
 ## What the stability finding changes in this arm
 
 The baseline sweep established two things about the scoring that apply to the
