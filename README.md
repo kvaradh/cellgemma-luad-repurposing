@@ -1299,6 +1299,53 @@ So **category C means "not found in the two sources that could be checked"** and
 is an upper bound on what is genuinely unseen. Saying 33% unseen without that
 sentence would be overclaiming.
 
+### Why both arms are near-random: the signature and the drugs barely overlap
+
+The classical baseline lands at the 38th percentile on known drugs. The
+compound-level CellGemma score does not predict the measured response either
+(Spearman +0.161, p = 0.063, top-20 recovering 2 of 20 against a chance
+expectation of 3). Two methods failing the same way is usually the method's
+fault, and `scripts/18_signature_responsiveness.py` shows it is.
+
+At the set level nothing looks wrong: the signature's 300 genes move about as
+often as any gene — 7.4% of signature gene-compound pairs are significant
+against 6.4% overall, a median of 15 moved per compound. But the weighted-KS
+statistic does not weight genes equally. It leans hardest on the *extremes* of
+the signature, and in a solid tumour those are tissue-identity genes:
+
+| gene | signature LFC | contrasts | significantly moved |
+|---|---:|---:|---:|
+| SFTPC | −8.1 | 74 | **0 (0%)** |
+| SLC6A4 | −8.0 | 378 | 3 (1%) |
+| ITLN2 | −7.0 | 79 | **0 (0%)** |
+| AGER | −6.9 | 396 | 12 (3%) |
+| CLDN18 | −6.7 | 395 | 3 (1%) |
+| COL11A1 | +6.4 | 393 | 9 (2%) |
+| FAM83A | +6.4 | 396 | 28 (7%) |
+| MMP11 | +5.5 | 268 | 1 (0%) |
+
+Surfactant protein C is the single most tumour-depleted gene in lung
+adenocarcinoma, and **not one of 375 compounds moved it**. 81 of the 300
+signature genes were never significantly moved by any compound.
+
+The genes that *do* move — TOP2A in 251 of 396 contrasts, CYP24A1 in 226, RRM2,
+CENPF — are proliferation and xenobiotic-response genes that happen to sit in
+the signature. So the score is driven by a handful of generic
+proliferation genes while the genes that actually define the disease contribute
+nothing but noise at the heaviest weights.
+
+**This is a limitation of the method, and it applies identically to both arms.**
+A tumour-versus-normal signature describes the difference between cancerous and
+healthy *tissue*; a drug in a dish perturbs proliferation and stress. The two
+are close to orthogonal where the statistic looks hardest. Neither CellGemma nor
+L1000 is being shown to fail here — connectivity scoring of a bulk tumour
+signature against a cell-line response is.
+
+That is worth stating as a finding rather than burying: it is the most likely
+reason a twenty-year-old method keeps producing hit lists dominated by
+cytotoxics, and it predicts that any repurposing screen built this way will do
+the same.
+
 ### Checking the Tahoe benchmark for the two obvious attacks
 
 The Tahoe arm reports direction agreement 0.873 against a shuffled baseline of
