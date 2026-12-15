@@ -30,29 +30,65 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-XENA = "https://gdc-hub.s3.us-east-1.amazonaws.com/download/"
-FILES = {
-    "counts": "TCGA-LUAD.htseq_counts.tsv.gz",
-    "pheno": "TCGA-LUAD.GDC_phenotype.tsv.gz",
-    "snv": "TCGA-LUAD.mutect2_snv.tsv.gz",
+# Xena renamed its GDC datasets when GDC moved from HTSeq to STAR counts, and
+# the old keys now 403. Candidates are tried in order; the first that answers
+# wins. If all fail, pass local paths with --counts / --pheno / --snv instead:
+# the download is incidental, the pipeline only needs the tables.
+CANDIDATES = {
+    "counts": [
+        "https://gdc-hub.s3.us-east-1.amazonaws.com/download/TCGA-LUAD.star_counts.tsv.gz",
+        "https://gdc.xenahubs.net/download/TCGA-LUAD.star_counts.tsv.gz",
+        "https://gdc.xenahubs.net/download/TCGA-LUAD.htseq_counts.tsv.gz",
+    ],
+    "pheno": [
+        "https://gdc-hub.s3.us-east-1.amazonaws.com/download/TCGA-LUAD.clinical.tsv.gz",
+        "https://gdc.xenahubs.net/download/TCGA-LUAD.GDC_phenotype.tsv.gz",
+    ],
+    "snv": [
+        "https://gdc-hub.s3.us-east-1.amazonaws.com/download/TCGA-LUAD.somaticmutation_wxs.tsv.gz",
+        "https://gdc.xenahubs.net/download/TCGA-LUAD.mutect2_snv.tsv.gz",
+    ],
 }
 DRIVERS = ["EGFR", "KRAS", "ALK"]
 
 
-def fetch(name: str, cache: Path) -> Path:
+def fetch(name: str, cache: Path, override: str | None = None) -> Path:
+    """Local path wins; otherwise try each candidate URL in order."""
+    if override:
+        p = Path(override)
+        if not p.exists():
+            sys.exit(f"--{name} given but {p} does not exist")
+        print(f"  using local {p}")
+        return p
+
     cache.mkdir(parents=True, exist_ok=True)
-    dest = cache / FILES[name]
-    if dest.exists():
-        print(f"  cached {dest.name}")
-        return dest
-    url = XENA + FILES[name]
-    print(f"  downloading {FILES[name]} ...")
-    try:
-        urllib.request.urlretrieve(url, dest)
-    except Exception as e:
-        sys.exit(f"download failed: {url}\n{e}\n"
-                 "Check the URL at https://xenabrowser.net/datapages/")
-    return dest
+    for url in CANDIDATES[name]:
+        dest = cache / url.rsplit("/", 1)[-1]
+        if dest.exists():
+            print(f"  cached {dest.name}")
+            return dest
+        print(f"  trying {url.rsplit('/', 1)[-1]} ...")
+        try:
+            urllib.request.urlretrieve(url, dest)
+            print(f"  got {dest.name}")
+            return dest
+        except Exception as e:
+            print(f"    {type(e).__name__}: {e}")
+            dest.unlink(missing_ok=True)
+
+    sys.exit(
+        f"\nEvery source for '{name}' failed.\n\n"
+        "This step needs ordinary internet; run it on the cluster LOGIN node,\n"
+        "or download the tables anywhere and pass them with --counts / --pheno\n"
+        "/ --snv. The pipeline does not care where they came from -- it needs\n"
+        "a counts matrix, a sample-type column, and (for --by-genotype) a\n"
+        "mutation table.\n\n"
+        "Current dataset names are listed at https://xenabrowser.net/datapages/\n"
+        "(search TCGA-LUAD). The GDC API at api.gdc.cancer.gov is the most\n"
+        "robust alternative if Xena has renamed things again.\n\n"
+        "Any gene,lfc table works as a signature: if TCGA is unreachable, a\n"
+        "published LUAD tumour-vs-normal DE table can be dropped straight into\n"
+        "data/signatures/ and 04_score.py will consume it.")
 
 
 def ensembl_to_symbol(idx: pd.Index, mapping: Path | None) -> pd.Index:
@@ -108,11 +144,15 @@ def main() -> None:
     ap.add_argument("--by-genotype", action="store_true",
                     help="also emit EGFR / KRAS / ALK / wild-type signatures")
     ap.add_argument("--min-samples", type=int, default=10)
+    ap.add_argument("--counts", help="local counts table, skips the download")
+    ap.add_argument("--pheno", help="local phenotype table")
+    ap.add_argument("--snv", help="local mutation table")
     args = ap.parse_args()
 
     cache = Path(args.cache)
-    counts = pd.read_csv(fetch("counts", cache), sep="\t", index_col=0)
-    pheno = pd.read_csv(fetch("pheno", cache), sep="\t", index_col=0, low_memory=False)
+    counts = pd.read_csv(fetch("counts", cache, args.counts), sep="\t", index_col=0)
+    pheno = pd.read_csv(fetch("pheno", cache, args.pheno), sep="\t",
+                        index_col=0, low_memory=False)
     counts.index = ensembl_to_symbol(counts.index, Path(args.gene_map) if args.gene_map else None)
     counts = counts[~counts.index.duplicated(keep="first")]
 
@@ -140,7 +180,7 @@ def main() -> None:
     write(differential(counts, tumour, normal), "luad_all")
 
     if args.by_genotype:
-        snv = pd.read_csv(fetch("snv", cache), sep="\t", low_memory=False)
+        snv = pd.read_csv(fetch("snv", cache, args.snv), sep="\t", low_memory=False)
         sample_col = next(c for c in snv.columns if "sample" in c.lower())
         gene_col = next(c for c in snv.columns if c.lower() in ("gene", "hugo_symbol"))
 

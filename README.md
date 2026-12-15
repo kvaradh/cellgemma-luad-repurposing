@@ -131,6 +131,7 @@ scripts/
   06_build_signature.py     TCGA signatures, optionally by genotype (CPU)
   07_budget_sweep.py        measures the cost of truncation and fewer draws
   08_manifest.py            writes RESULTS.md from what has actually landed
+  09_model_check.py         refusal check before the first evidence run
   make_concept_figures.py   regenerates the two explainer figures
   dump_prompt.py            print assembled prompt bytes, for diffing
   make_validation_figure.py regenerates docs/selectivity_validation.svg
@@ -326,6 +327,29 @@ drug appearing three times could have looked like a reproducible hit.
 The population is nameable, which is the property that makes it defensible: it
 is not "the first 2,201 compounds", it is "approved small molecules in ChEMBL
 as of 2026-12-15, deduplicated by parent InChIKey".
+
+### The real size of the discovery screen
+
+Measured against the LINCS L1000 compound set (28,574 SMILES from the LINCS
+2020 `compoundinfo` table, which supersedes the GSE92742/GSE70138 metadata):
+
+| Class | Compounds | Share |
+|---|---:|---:|
+| `seen` -- exact InChIKey in LINCS | 1,171 | 53.2% |
+| `near_seen` -- skeleton match only | 224 | 10.2% |
+| **`unseen` -- the real discovery set** | **806** | **36.6%** |
+
+**63% of the library would have been mislabelled as unseen chemistry.** Without
+this check the generalisation claim -- the project's central result -- would
+have been inflated nearly threefold, reported over 2,201 compounds when only
+806 are genuinely novel to the model.
+
+806 is still a real screen, and it is now an honest number.
+
+Still outstanding: SciPlex 3 and EmeraldBay are also in CellGemma's fine-tuning
+mix and are not yet subtracted, so 806 is an **upper bound** on the discovery
+set. Both are small next to LINCS, but the README should say "unseen by LINCS
+and Tahoe" until they are folded in.
 
 ### Three match classes, not two
 
