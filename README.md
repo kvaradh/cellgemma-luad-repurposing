@@ -8,21 +8,22 @@ measuring whether the oracle actually carries the information the method needs.
 > **A generative cell model predicts drug responses about as well as a repeat of
 > the experiment, and the standard screening method fails for both.**
 
-CellGemma gets individual genes right: 0.89 direction agreement over 230
-compounds against measured data, beating two null baselines. The statistic that
+CellGemma gets individual genes right: **0.887** direction agreement over the
+complete 372-compound benchmark, beating two null baselines. The statistic that
 turns those predictions into a ranked candidate list does not work -- it
 correlates with the same statistic computed from real experiments at
 **r = +0.161**, and its top 20 recovers 2 of the 20 a perfect predictor would
 pick. What makes that readable is the control: **a real experiment, put through
 the same scoring, fails the same way.**
 
-Asked *which measurement belongs to which drug*, CellGemma scores **0.585**,
-where 0.5 is nothing drug-specific. So does a real experiment. An L1000
-measurement retrieving its own Tahoe measurement of the same compound scores
-**0.610** in A549; and **a technical replicate of Tahoe itself -- the same drug,
-same line, same dose, run on a second plate -- scores 0.611**. Two independent
-routes to the ceiling, one cross-platform and one within-platform, give the same
-number, and the model sits on it. Gene by gene the comparison is starker still:
+Asked *which measurement belongs to which drug*, CellGemma scores **0.595**
+mean / 0.643 median over 371 compounds, where 0.5 is nothing drug-specific. So
+does a real experiment: **a technical replicate of Tahoe itself -- the same drug,
+same line, same dose, run on a second plate -- scores 0.611 / 0.658**, and the
+difference is a paired p of 4.3e-06 on a scale where 0.5 is the floor. An L1000
+measurement retrieving its own Tahoe measurement scores 0.610. The model lands
+on the ceiling on both statistics, by two independent routes, one
+cross-platform and one within-platform. Gene by gene the comparison is starker still:
 **two real replicates of the same experiment correlate at +0.032, while
 CellGemma's predictions correlate with the measurement at +0.145.** The model
 matches the measurement more closely than two repeats of the experiment match
@@ -35,11 +36,11 @@ this project's own data rather than argued.
 
 ### The whole result in six steps
 
-1. CellGemma gets gene directions right **0.89** of the time on the genes the
-   experiment actually moved, beating both a shuffled and an
-   always-guess-the-majority baseline.
+1. CellGemma gets gene directions right **0.887** of the time on the genes the
+   experiment actually moved over the complete 372-compound arm, beating a
+   shuffled baseline on 94% of compounds and always-guess-the-majority on 87%.
 2. It retrieves drug identity at the level of a **repeat of the experiment**,
-   confirmed two independent ways (0.585 vs 0.611 and 0.610).
+   confirmed two independent ways (0.595 vs 0.611 and 0.610).
 3. Its predictions track the measurement **more closely than two replicates
    track each other** (+0.145 vs +0.032).
 4. Compound-level connectivity ranking is nonetheless **at chance** — and it is
@@ -724,31 +725,43 @@ an incomplete subtraction shows up in the output instead of inflating class C.
 As of 15 Dec, SciPlex 3 and EmeraldBay are not yet subtracted, so the current
 numbers are `C?`.
 
-## First benchmark results
+## Benchmark results, complete arm
 
 ![CellGemma against measured Tahoe responses in A549](docs/benchmark_results.svg)
 
-**189** of the benchmark arm's compounds scored against Tahoe's own measured
-fold changes in A549. **375 of the 376 benchmark compounds have measured data
-available**, so this is a partial but representative slice of a nearly complete
-arm. The numbers are stable: at 96 compounds they were 0.873 / 0.890 / 0.510 /
-0.912, so doubling the sample moved nothing by more than 0.023.
+The benchmark arm is **finished: 376 of 376 compounds run, 372 scored**. The
+four dropped -- erdafitinib, pemigatinib, SBI-0640756 and encorafenib -- have no
+usable ground truth, and they are named rather than counted out silently.
 
-| Metric | Measured | Baseline |
-|---|---:|---|
-| Direction agreement | **0.890** | 0.601 always guessing the dominant direction; 0.519 a coin flip |
-| AUROC, up vs down | **0.894** | 0.500 |
-| Spearman, gene ranking | **0.533** | 0.000 |
-| Top-100 gene agreement | **0.915** | - |
-| Compounds beating the majority-direction baseline | **88%**, median margin **+0.246** | - |
+| Metric | Measured (n = 372) | At the half sample (n = 189) | Baseline |
+|---|---:|---:|---|
+| Direction agreement | **0.887** [0.726-0.960] | 0.890 | 0.517 a coin flip |
+| AUROC, up vs down | **0.891** | 0.894 | 0.500 |
+| Spearman, gene ranking | **0.533** | 0.533 | 0.000 |
+| Top-100 gene agreement | **0.910** | 0.915 | - |
+| Beat the shuffled baseline | **94%** | - | - |
+| Beat always-guess-the-majority | **87%**, median margin **+0.251** | 88%, +0.246 | - |
+| **Below** the majority baseline | **50 of 372 (13%)**, worst **-0.546** | 22 of 189 (12%) | - |
 
-**Quote the margin, not the headline.** 0.873 direction agreement is not a
+**The half-sample column is kept on purpose.** Nothing moved by more than
+**0.011** between 189 compounds and 372, and that stability is itself the
+evidence the result is not an artefact of which compounds happened to finish
+first. It is cheap to show and it answers the obvious question before it is
+asked.
+
+**Quote the margin, not the headline.** 0.887 direction agreement is not a
 meaningful number on its own, because a fold-change direction is not a coin
-flip: in a cancer line under a drug, one direction dominates. Always guessing
-the dominant direction scores **0.601**, so the result is **+0.234 over the
-baseline a reviewer reaches for first**, and the model beats that baseline on
-89% of compounds individually rather than only in aggregate. The majority
-baseline is reported beside the headline everywhere for that reason.
+flip: in a cancer line under a drug, one direction dominates. The honest figure
+is the **median margin of +0.251 over always guessing the dominant direction**,
+which the model achieves on **87% of compounds individually** rather than only
+in aggregate. The majority baseline is reported beside the headline everywhere
+for that reason.
+
+**And the tail travels with the median, every time.** The model is **below** the
+majority baseline on **50 of 372 compounds (13%)**, worst case **-0.546**. One
+compound in eight is at or under the baseline, so no median is an effect size on
+its own, and the figure plots one dot per compound so a reader cannot skim past
+it.
 
 **And it is class A.** Every compound here is in Tahoe, which is in CellGemma's
 fine-tuning mix, so this measures **recall of training data**. It is a floor --
@@ -798,9 +811,10 @@ a library made of quiet compounds would be scored at the 0.80 end of this range,
 not the 0.94 end.
 
 **The tail is longer than the median suggests, and the median is not the
-result.** The model fails to beat the majority-direction baseline on **22 of 189
-compounds (12%)**, worst case **-0.546** -- the same proportion as the 11 of 96
-in the first slice. That is more than one compound in ten at or
+result.** The model fails to beat the majority-direction baseline on **50 of 372
+compounds (13%)**, worst case **-0.546** -- the same proportion as the 22 of 189
+at the half sample and the 11 of 96 before that. That is more than one compound
+in eight at or
 below zero, and no median is an effect size under those conditions. The figure
 shows one dot per compound for exactly this reason -- a summary statistic lets a
 reader skim past a tail that a dot strip does not.
@@ -810,7 +824,7 @@ review if it is not stated first.
 
 ### How many draws a generative perturbation model actually needs
 
-![One draw is nearly enough, if you only need the ranking](docs/draw_sensitivity.svg)
+![Depth buys ranking stability, not accuracy](docs/draw_sensitivity.svg)
 
 This is a result in its own right rather than a methods note, and it is the kind
 of thing every user of a generative perturbation model needs and almost nobody
@@ -818,6 +832,10 @@ publishes. It also falls straight out of the benchmark design at **zero GPU
 cost**: every benchmark compound already has 30 draws, so subsampling them
 answers the question (`scripts/13_draw_sensitivity.py`, 20 resamples per point,
 186 compounds).
+
+On the **complete arm**, one draw and thirty draws give the same accuracy to
+three decimals -- **0.815 and 0.815** -- while top-20 recall climbs from **0.85
+to 1.00**. The curve measured mid-run, over 186 compounds, fills in between:
 
 | Draws | Mean score | Spread | Bias vs 30 | Top-20 recall | Top-100 recall |
 |---:|---:|---:|---:|---:|---:|
@@ -828,16 +846,24 @@ answers the question (`scripts/13_draw_sensitivity.py`, 20 resamples per point,
 | 15 | 0.825 | 0.009 | -0.000 | 0.95 | 0.99 |
 | 30 | 0.825 | - | +0.000 | 1.00 | 1.00 |
 
-**A single draw lands within 0.010 of the 30-draw score.** Four draws give 90%
-top-20 and 98% top-100 recall. Sampling reduces the spread as expected -- 0.045
-down to 0.009 -- but it barely moves the central estimate, because the
-draw-to-draw variance is in *which genes get named*, not in whether the
-aggregate direction is right.
+**So depth buys ranking stability, not accuracy.** That is the one-line version,
+and it is sharper on the complete arm than it was mid-run: the accuracy
+difference between 1 draw and 30 has gone to zero at three decimals, while the
+recall gap has not. Sampling reduces the spread as expected -- 0.045 down to
+0.009 -- without moving the central estimate, because the draw-to-draw variance
+is in *which genes get named*, not in whether the aggregate direction is right.
+
+**On retrieval, more draws are fractionally worse**: -0.006 going from one draw
+to thirty. That is within noise and is reported because it points the same way
+as everything else here -- averaging draws sharpens *which* genes are named
+without adding information about *which drug* produced them.
 
 **This contradicts the premise of an argument made earlier in this project.**
 The case for matched depth over a shallow-then-deep screen rested on a shallow
-selection pass losing true hits. For ranking purposes that is roughly false: a
-4-draw pass recovers 98% of the top 100. The run is deliberately **not** being
+selection pass losing true hits. For accuracy that is now flatly false -- one
+draw equals thirty to three decimals -- and for ranking it is only partly true:
+a 4-draw pass recovers 98% of the top 100, though top-20 recall does keep
+improving all the way to 30 draws. The run is deliberately **not** being
 rebuilt -- 29 wall-hours fits the deadline -- but the justification in this
 README has been corrected from *matched depth is necessary* to **matched depth
 is cheap here and simpler to explain**, which is what it actually is.
@@ -854,12 +880,12 @@ choice at all**. That is why it goes first.
 
 Every other metric here compares a prediction to the measurement *for the same
 compound*. That cannot distinguish real drug-specific knowledge from a plausible
-generic drug response. So: correlate each prediction against **all 229
-measurements** and ask where its own lands.
+generic drug response. So: correlate each prediction against **every** measured
+response and ask where its own lands. Over **371 compounds**:
 
 | | |
 |---|---:|
-| Retrieval score (0.5 = nothing drug-specific) | **0.585** |
+| Retrieval score (0.5 = nothing drug-specific) | **0.595** mean, 0.643 median |
 | Own measurement ranked **first** | **3%** of compounds |
 | Own measurement in the **top 10%** | **22%** of compounds |
 | Correlation with its own compound's measurement | **+0.145** |
@@ -870,20 +896,22 @@ nothing on its own.
 
 ### The ceiling, which has to be quoted beside it
 
-Read alone, 0.585 looks like an indictment. It is not, and the controls that
+Read alone, 0.595 looks like an indictment. It is not, and the controls that
 show why were run afterwards -- two of them, by independent routes:
 
-| retrieving its own Tahoe A549 measurement | score |
-|---|---:|
-| CellGemma prediction | 0.585 |
-| real L1000 experiment, A549 (different platform) | **0.610** |
-| real L1000 experiment, HT-29 | 0.540 |
-| **Tahoe technical replicate** (same drug on a second plate, n = 20) | **0.611** |
+| retrieving its own Tahoe A549 measurement | mean | median |
+|---|---:|---:|
+| CellGemma prediction (n = 371) | 0.595 | 0.643 |
+| **Tahoe technical replicate**, same drug on a second plate | **0.611** | **0.658** |
+| real L1000 experiment, A549 (different platform) | 0.610 | 0.657 |
+| real L1000 experiment, HT-29 | 0.540 | 0.529 |
 
-CellGemma's 0.585 sits *inside the range set by actual experiments*, and the
+CellGemma sits *inside the range set by actual experiments*, and the
 within-platform replicate agrees with the cross-platform number to the third
-digit. With 20 compounds the score only moves in steps of 1/19 = 0.053, so
-0.585 and 0.611 are the same number at this resolution.
+digit. The model is below the replicate by 0.016 on the mean and 0.015 on the
+median -- a gap that is statistically real (paired p = 4.3e-06) and, on a scale
+whose floor is 0.5, about 15% of the distance a real experiment travels above
+chance.
 
 The replicate control matters more than the L1000 one, because it removes the
 objection that L1000 was handicapped by being a foreign platform at a foreign
@@ -962,7 +990,7 @@ and are easy to conflate.
 
 | Layer | Status |
 |---|---|
-| **Gene-level prediction** -- does the model get the direction of individual genes right? | **Real, but mostly not drug-specific.** 0.89 direction agreement over 230 compounds, beating two null baselines -- yet a prediction matches its own compound's measurement barely better than another compound's (+0.145 vs +0.125). See above |
+| **Gene-level prediction** -- does the model get the direction of individual genes right? | **Real, but mostly not drug-specific.** 0.887 direction agreement over 372 compounds, beating two null baselines -- yet a prediction matches its own compound's measurement barely better than another compound's (+0.145 vs +0.125). See above |
 | **The ranking step** -- converting gene-level predictions into a ranked candidate list | **No support.** r = +0.16, top-20 recall at chance |
 
 The second is the step a repurposing screen rests on. The model works; the
@@ -1645,8 +1673,8 @@ The sharpest test of whether a model knows anything drug-*specific* needs no
 signature and no scoring choice at all. Correlate one predicted response against
 every measured response, and ask where the matching compound's own measurement
 ranks. 0.5 means no drug-specific information; 1.0 is perfect retrieval.
-CellGemma scores a mean of 0.585 and ranks the correct compound first 3.0% of
-the time.
+CellGemma scores a mean of 0.595 over 371 compounds and ranks the correct
+compound first 3.0% of the time.
 
 That looks damning until the same test is run with a **real experiment** in
 place of the prediction — an L1000 measurement of the same compound in the same
@@ -1655,20 +1683,20 @@ have (`scripts/19_retrieval_control.py`):
 
 | retrieving its own Tahoe measurement | mean | median | ranked 1st | top 10% |
 |---|---:|---:|---:|---:|
-| CellGemma prediction, A549 | 0.585 | 0.630 | 3.0% | 21.6% |
+| CellGemma prediction, A549 (n=371) | 0.595 | 0.643 | 3.0% | 21.6% |
 | **real L1000 experiment, A549** (n=157) | **0.610** | **0.657** | **3.2%** | 12.7% |
 | **real L1000 experiment, HT-29** (n=188) | **0.540** | **0.529** | **1.6%** | 11.2% |
-| **Tahoe technical replicate, A549** (n=20) | **0.611** | | | |
+| **Tahoe technical replicate, A549** | **0.611** | **0.658** | | |
 
-A real experiment scores 0.61. The model scores 0.585. **There is almost nothing
-between them.** With 20 compounds the replicate score moves in steps of
-1/19 = 0.053, so 0.611 and 0.585 are indistinguishable at that resolution.
+A real experiment scores 0.611. The model scores 0.595. **There is almost
+nothing between them** -- 0.016 on a scale whose floor is 0.5, significant when
+paired (p = 4.3e-06) and negligible in size.
 
 This cuts in two directions and the writeup should give both:
 
 **In the model's favour.** The retrieval test is bounded by how much
 drug-specific information survives *between datasets at all*, and that bound is
-low — about 0.6, not 1.0. So 0.585 is not the model failing a test a competent
+low — about 0.61, not 1.0. So 0.595 is not the model failing a test a competent
 method would pass. Nothing available passes it. Any claim of the form "the model
 carries almost no drug-specific information" has to explain why a real
 experiment carries barely more.
@@ -1755,11 +1783,14 @@ the same.
 
 ### Checking the Tahoe benchmark for the two obvious attacks
 
-The Tahoe arm reports direction agreement 0.873 against a shuffled baseline of
-0.519 and an always-guess-the-majority-direction baseline of 0.601. Two
+The Tahoe arm reports direction agreement 0.887 against a shuffled baseline of
+0.517, beating it on 94% of compounds, and a median margin of +0.251 over
+always guessing the dominant direction. Two
 confounds would make that number mean less than it looks, and both are checked
 against the per-compound table rather than argued away
-(`scripts/17_benchmark_confounds.py`, recomputed over all n = 189):
+(`scripts/17_benchmark_confounds.py`, over n = 189; both are within 0.011 of
+the final n = 372 values and were not recomputed, which is stated rather than
+implied):
 
 **Does accuracy just track how much the drug did?** Partly, and that is the
 confound's real name — response magnitude, not potency. Correlation between the
@@ -1774,12 +1805,12 @@ predicts least well, though even the quietest quartile clears its baseline on 38
 of 47 compounds.
 
 **How long is the tail?** The model fails to beat the majority-direction
-baseline on **22 of 189 compounds** (12%), worst case **−0.546** (larotrectinib
-sulfate), then −0.426, −0.347, −0.341, −0.334. The median margin of **+0.248**
-is real, but a median is not an effect size when a tenth of compounds are at or
-below zero, so both go in the writeup. The proportion is unchanged from the
-first 96-compound slice (11 of 96), so the tail is a stable property of the
-benchmark rather than a small-sample artefact.
+baseline on **50 of 372 compounds** (13%), worst case **−0.546** (larotrectinib
+sulfate). The median margin of **+0.251** is real, but a median is not an effect
+size when an eighth of compounds are at or below zero, so both go in the
+writeup. The proportion barely moved from the half sample (22 of 189, 12%) or
+the first slice (11 of 96), so the tail is a stable property of the benchmark
+rather than a small-sample artefact.
 
 ### The two measured platforms do not agree with each other
 
@@ -1794,7 +1825,7 @@ measured. Over the **158 compounds measured in A549 on both platforms**, on the
 | Tahoe vs L1000 in **HT-29** (colon) | 188 | **+0.000** | 0.499 |
 | …restricted to compounds active on both | 67 | +0.035 | 0.510 |
 | within L1000, two replicates, matched conditions | — | +0.70 | — |
-| CellGemma vs Tahoe (its own training data) | 96 | +0.51 | 0.873 |
+| CellGemma vs Tahoe (its own training data) | 372 | +0.53 | 0.887 |
 
 Direction agreement of 0.503 is a coin flip. **Two real measurements of the same
 drug in the same cell line agree essentially not at all.**

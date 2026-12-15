@@ -42,6 +42,16 @@ def main() -> None:
     ap.add_argument("--top100", type=float, required=True)
     ap.add_argument("--beat-shuffled", type=float, default=None)
     ap.add_argument("--beat-majority", type=float, required=True)
+    # The per-compound MEDIAN of (model - majority), which is not the
+    # difference of the two medians: median of differences and difference of
+    # medians are not the same statistic, and the first is the one that
+    # describes a typical compound. Pass it rather than letting the figure
+    # subtract two bars and imply the wrong one.
+    ap.add_argument("--median-margin", type=float,
+                    help="median per-compound margin over the majority baseline")
+    ap.add_argument("--majority-n", type=int,
+                    help="compounds the majority baseline was measured over, "
+                         "if not --n")
     ap.add_argument("--fail-count", type=int,
                     help="compounds NOT beating the majority baseline")
     ap.add_argument("--worst", type=float, help="worst per-compound margin")
@@ -68,7 +78,8 @@ def main() -> None:
     # (label, measured, baseline value, baseline label)
     rows = [
         ("Direction agreement", a.direction, a.direction_majority,
-         "always guess the dominant direction"),
+         "always guess the dominant direction"
+         + (f" (n={a.majority_n})" if a.majority_n else "")),
         ("Direction agreement", a.direction, a.direction_chance,
          "coin flip"),
         ("AUROC, up vs down", a.auroc, 0.5, "chance"),
@@ -193,13 +204,24 @@ def main() -> None:
     lines = [
         f"Per compound: {a.beat_majority:.0%} beat the majority-direction "
         f"baseline.",
-        f"The median margin over majority-direction is "
-        f"+{a.direction - a.direction_majority:.3f}. That is the number to "
-        f"quote, not {a.direction:.3f} on its own.",
+        (f"The median per-compound margin over majority-direction is "
+         f"+{a.median_margin:.3f}. That is the number to quote, not "
+         f"{a.direction:.3f} on its own."
+         if a.median_margin is not None else
+         f"Quote the margin over the majority baseline, not {a.direction:.3f} "
+         f"on its own."),
     ]
     if a.n_available:
-        lines.append(f"{a.n_available} of 376 benchmark compounds have measured "
-                     f"data available; {a.n} scored so far.")
+        # 376 is the size of the benchmark arm. Hardcoding it is deliberate:
+        # the arm's size is a design decision, not a measurement.
+        missing = 376 - a.n
+        lines.append(
+            f"All 376 benchmark compounds are run; {a.n} scored."
+            + (f" {missing} have no usable ground truth and are named in the "
+               f"README rather than dropped silently." if missing else "")
+            if a.n_available <= a.n else
+            f"{a.n_available} of 376 benchmark compounds have measured data "
+            f"available; {a.n} scored so far.")
     if a.ceiling is not None:
         lines.append(
             f"Tahoe and L1000 agree with each other about the same compound in "
