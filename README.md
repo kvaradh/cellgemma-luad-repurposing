@@ -695,18 +695,28 @@ generalisation. The transfer question is class B and is a separate number.
 
 **It is not just strong perturbagens.** The obvious objection is that a model
 only predicts compounds that do something dramatic, which would be useless on a
-screening library made mostly of weak perturbagens. By potency quartile --
-potency measured as genes actually moved -- direction agreement runs **0.846,
-0.848, 0.927, 0.864** from weakest to strongest (measured on the 96-compound
-slice; not yet recomputed at 189). The correlation between a compound's score
-and how many genes it moved is **+0.16** for direction agreement and **+0.29**
-for gene-level correlation: weak, not absent. Accuracy
-is mildly potency-dependent and does not collapse on the quiet compounds.
+screening library made mostly of weak perturbagens. Recomputed over all **189**
+compounds, by potency quartile -- potency measured as genes actually moved --
+direction agreement runs **0.799, 0.891, 0.941, 0.922** from weakest to
+strongest, against a majority-direction baseline that is flat across the
+quartiles (0.595 / 0.615 / 0.603 / 0.589). So the **margin over majority** runs
+**+0.205, +0.243, +0.299, +0.306**, and the quietest quartile still beats its
+own baseline on 38 of 47 compounds.
+
+At 189 the potency dependence is clearer than it looked on the first
+96-compound slice, which gave 0.846 / 0.848 / 0.927 / 0.864 and no clean trend.
+The correlation between a compound's score and how many genes it moved is
+**+0.23** for direction agreement and **+0.32** for gene-level correlation
+(**+0.16** and **+0.29** on the 96-slice). The honest reading: accuracy **is**
+potency-dependent, and the weakest quarter of the library -- compounds moving
+108 to 843 genes -- is predicted materially worse than the rest. It does not
+collapse there, but a screening library made of quiet compounds would be scored
+at the 0.80 end of this range, not the 0.94 end.
 
 **The tail is longer than the median suggests, and the median is not the
-result.** The model fails to beat the majority-direction baseline on **12% of
-compounds** -- 11 of 96 in the first slice, worst case **-0.546**, and 88%
-beating it at 189. That is more than one compound in ten at or
+result.** The model fails to beat the majority-direction baseline on **22 of 189
+compounds (12%)**, worst case **-0.546** -- the same proportion as the 11 of 96
+in the first slice. That is more than one compound in ten at or
 below zero, and no median is an effect size under those conditions. The figure
 shows one dot per compound for exactly this reason -- a summary statistic lets a
 reader skim past a tail that a dot strip does not.
@@ -1593,19 +1603,25 @@ The Tahoe arm reports direction agreement 0.873 against a shuffled baseline of
 0.519 and an always-guess-the-majority-direction baseline of 0.601. Two
 confounds would make that number mean less than it looks, and both are checked
 against the per-compound table rather than argued away
-(`scripts/17_benchmark_confounds.py`, n = 96):
+(`scripts/17_benchmark_confounds.py`, recomputed over all n = 189):
 
-**Does accuracy just track how much the drug did?** Mostly no. Correlation
-between the number of genes a compound actually moved and its score is weak —
-Spearman +0.16 for direction agreement, +0.29 for the gene-level correlation.
-By quartile of potency, direction agreement runs 0.846, 0.848, 0.927, 0.864.
-That matters for the screen: the library is mostly weak perturbagens, and the
-benchmark does not appear to be a statement about strong ones only.
+**Does accuracy just track how much the drug did?** Partly. Correlation between
+the number of genes a compound actually moved and its score is +0.23 for
+direction agreement and +0.32 for the gene-level correlation over 189 compounds
+(+0.16 / +0.29 on the first 96). By quartile of potency, direction agreement
+runs 0.799, 0.891, 0.941, 0.922, against a flat majority baseline, so the margin
+over majority runs +0.205, +0.243, +0.299, +0.306. That matters for the screen:
+the library is mostly weak perturbagens, and those are the compounds the model
+predicts least well — though even the quietest quartile clears its baseline by
+0.2 and does so on 38 of 47 compounds.
 
 **How long is the tail?** The model fails to beat the majority-direction
-baseline on **11 of 96 compounds**, worst case −0.546. The median margin of
-+0.234 is real, but a median is not an effect size when a tenth of compounds are
-at or below zero, so both go in the writeup.
+baseline on **22 of 189 compounds** (12%), worst case **−0.546** (larotrectinib
+sulfate), then −0.426, −0.347, −0.341, −0.334. The median margin of **+0.248**
+is real, but a median is not an effect size when a tenth of compounds are at or
+below zero, so both go in the writeup. The proportion is unchanged from the
+first 96-compound slice (11 of 96), so the tail is a stable property of the
+benchmark rather than a small-sample artefact.
 
 ### The two measured platforms do not agree with each other
 
