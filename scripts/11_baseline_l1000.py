@@ -96,6 +96,16 @@ def main() -> None:
                          "score; CMap treats low-TAS profiles as inactive rather "
                          "than as evidence of no effect")
     ap.add_argument("--qc-pass-only", action="store_true", default=True)
+    ap.add_argument("--no-qc", dest="qc_pass_only", action="store_false",
+                    help="keep signatures CMap's own QC rejects. Costs "
+                         "precision per profile and buys coverage; "
+                         "15_baseline_sweep.py measures which wins")
+    ap.add_argument("--consolidation", choices=["median", "consensus"],
+                    default="median",
+                    help="median: score each of a compound's profiles and take "
+                         "the median. consensus: average the profiles weighted "
+                         "by transcriptional activity, then score once, which "
+                         "is closer to how CMap itself consolidates")
     ap.add_argument("--out", default="results/baseline_l1000.csv")
     args = ap.parse_args()
 
@@ -135,8 +145,18 @@ def main() -> None:
     for n, (name, idxs) in enumerate(sorted(by_compound.items()), 1):
         if n % 1000 == 0:
             print(f"  scored {n}/{len(by_compound)}", flush=True)
-        rankings = [cache.ranking(i, restrict_to=gene_space) for i in idxs]
-        rankings = [r for r in rankings if r]
+        if args.consolidation == "consensus":
+            w = np.nan_to_num([cache.sigs[i].tas for i in idxs], nan=0.0) + 1e-3
+            prof = np.average(cache.matrix[idxs].astype(np.float32), axis=0,
+                              weights=w)
+            order = np.argsort(-prof, kind="stable")
+            keep_set = (None if gene_space is None else gene_space)
+            ranked = [cache.genes[j] for j in order
+                      if keep_set is None or cache.genes[j] in keep_set]
+            rankings = [ranked] if ranked else []
+        else:
+            rankings = [cache.ranking(i, restrict_to=gene_space) for i in idxs]
+            rankings = [r for r in rankings if r]
         if not rankings:
             continue
         agg = aggregate([connectivity(r, target) for r in rankings])

@@ -137,6 +137,12 @@ def main() -> None:
     ap.add_argument("--l1000", default="data/l1000_a549")
     ap.add_argument("--signature", required=True, help="primary (paired)")
     ap.add_argument("--signature-alt", required=True, help="sensitivity (unpaired)")
+    ap.add_argument("--panel", action="append", default=[],
+                    help="off-target signature for the selectivity filter; "
+                         "repeat per cohort. With a panel the ranking key is "
+                         "selectivity, as it is in 04_score.py, so the "
+                         "configuration is chosen for the pipeline that is "
+                         "actually reported rather than an unfiltered one.")
     ap.add_argument("--library", required=True, help="needs a moa column")
     ap.add_argument("--topk", type=int, default=100)
     ap.add_argument("--out", default="results/baseline_sweep.csv")
@@ -186,24 +192,48 @@ def main() -> None:
             key = (path, k)
             if key not in sig_cache:
                 sig_cache[key] = load_sig(path, k)
-            up, dn = members(sig_cache[key], genes)
-            out: dict[str, float] = {}
-            for name, idxs in by_compound.items():
-                sel = [i for i in idxs if keep[i]]
-                if not sel:
-                    continue
-                if consol == "median":
-                    out[name] = float(np.median(
-                        [connectivity_idx(orders[i], up, dn, weights) for i in sel]))
-                else:
-                    # One consensus profile per compound, weighted by how much
-                    # each measurement moved the transcriptome, then ranked
-                    # once. This is closer to how CMap itself consolidates.
-                    w = np.nan_to_num(tas[sel], nan=0.0) + 1e-3
-                    prof = np.average(mat[sel], axis=0, weights=w)
-                    out[name] = connectivity_idx(
-                        np.argsort(-prof, kind="stable"), up, dn, weights)
-            scored[which] = out
+            # The target signature and every panel member are scored with the
+            # same statistic on the same consolidated profiles. Selectivity is
+            # then panel mean minus target, exactly as scoring.selectivity
+            # defines it, and it becomes the ranking key when a panel exists.
+            sig_paths = [path] + args.panel
+            per_sig: list[dict[str, float]] = []
+            for sp in sig_paths:
+                kk = (sp, k)
+                if kk not in sig_cache:
+                    sig_cache[kk] = load_sig(sp, k)
+                up, dn = members(sig_cache[kk], genes)
+                out: dict[str, float] = {}
+                for name, idxs in by_compound.items():
+                    sel = [i for i in idxs if keep[i]]
+                    if not sel:
+                        continue
+                    if consol == "median":
+                        out[name] = float(np.median(
+                            [connectivity_idx(orders[i], up, dn, weights)
+                             for i in sel]))
+                    else:
+                        # One consensus profile per compound, weighted by how
+                        # much each measurement moved the transcriptome, then
+                        # ranked once. Closer to how CMap consolidates.
+                        w = np.nan_to_num(tas[sel], nan=0.0) + 1e-3
+                        prof = np.average(mat[sel], axis=0, weights=w)
+                        out[name] = connectivity_idx(
+                            np.argsort(-prof, kind="stable"), up, dn, weights)
+                per_sig.append(out)
+            target_scores = per_sig[0]
+            if len(per_sig) > 1:
+                # A hit is SELECTIVE: negative against the target and not
+                # against everything else. Lower is better, so that the sort
+                # direction is the same as for raw connectivity.
+                scored[which] = {
+                    c: target_scores[c] - float(np.mean(
+                        [p[c] for p in per_sig[1:] if c in p]))
+                    for c in target_scores
+                    if all(c in p for p in per_sig[1:])
+                }
+            else:
+                scored[which] = target_scores
 
         a, b = scored["primary"], scored["alt"]
         ag = rank_agreement(a, b)
