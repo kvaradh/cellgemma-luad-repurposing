@@ -14,3 +14,4 @@ anndata
 langgraph
 anthropic
 requests
+rdkit

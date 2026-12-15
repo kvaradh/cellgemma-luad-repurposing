@@ -22,6 +22,9 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cellgemma_screen.chem import canonical_record, classify, reconcile  # noqa: E402
+
 CHEMBL = "https://www.ebi.ac.uk/chembl/api/data/molecule"
 HEADERS = {"User-Agent": "cellgemma-luad-screen/0.1"}
 
@@ -81,7 +84,14 @@ def main() -> None:
     ap.add_argument("--min-phase", type=int, default=4,
                     help="4 = approved only; 2 widens toward ~15k")
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--seen-compounds", help="newline-separated Tahoe/LINCS drug names")
+    ap.add_argument("--training-smiles", action="append", default=[],
+                    help="csv (name,smiles) of compounds in CellGemma's "
+                         "fine-tuning sets. Repeat per source: Tahoe, LINCS, "
+                         "SciPlex, EmeraldBay. Compounds are matched on "
+                         "InChIKey, never on name.")
+    ap.add_argument("--extra-library", action="append", default=[],
+                    help="csv (name,smiles) merged in, e.g. Tahoe's own SMILES "
+                         "when ChEMBL is unavailable")
     ap.add_argument("--out", default="data/library.parquet")
     ap.add_argument("--shuffle-seed", type=int, default=0,
                     help="library order is randomised so that any partial run, "
@@ -93,21 +103,64 @@ def main() -> None:
     df = pd.DataFrame(fetch_chembl(args.min_phase, args.limit))
     df = df.drop_duplicates(subset="smiles").reset_index(drop=True)
 
-    seen: set[str] = set()
-    if args.seen_compounds:
-        seen = {
-            ln.strip().lower()
-            for ln in Path(args.seen_compounds).read_text().splitlines()
-            if ln.strip()
-        }
-    else:
-        print("WARNING: no --seen-compounds given. Every compound is marked tier B,\n"
-              "         which makes the seen/unseen generalisation result meaningless.\n"
-              "         Export the Tahoe drug list and rerun before interpreting hits.")
+    # --- canonicalise every source through one path -------------------------
+    groups = {"chembl": [c for c in (canonical_record(r.name, r.smiles, "chembl")
+                                     for r in df.itertuples()) if c]}
+    for extra in args.extra_library:
+        e = pd.read_csv(extra)
+        tag = Path(extra).stem
+        groups[tag] = [c for c in (canonical_record(r.name, r.smiles, tag)
+                                   for r in e.itertuples()) if c]
 
-    df["tier"] = ["A" if n.lower() in seen else "B" for n in df["name"]]
+    rep = reconcile(groups)
+    print(f"\ncanonicalised: {rep['n_unique']} unique compounds from "
+          f"{rep['per_source']}")
+    print(f"  in more than one source : {rep['n_shared']}")
+    print(f"  raw SMILES disagreed    : {rep['raw_smiles_differed']} "
+          f"(collapsed by InChIKey)")
+    if rep["name_conflicts"]:
+        print(f"  WARNING: {len(rep['name_conflicts'])} names map to more than one "
+              f"structure -- one source may be wrong:")
+        for n, keys in list(rep["name_conflicts"].items())[:5]:
+            print(f"    {n}: {keys}")
+
+    # --- seen / near_seen / unseen against the fine-tuning sets --------------
+    seen_keys: set[str] = set()
+    seen_skel: set[str] = set()
+    for src in args.training_smiles:
+        t = pd.read_csv(src)
+        for r in t.itertuples():
+            c = canonical_record(r.name, r.smiles, "train")
+            if c:
+                seen_keys.add(c.inchikey)
+                seen_skel.add(c.skeleton)
+    if not seen_keys:
+        print("\nWARNING: no --training-smiles given. Every compound will be marked\n"
+              "         'unseen', which makes the generalisation result meaningless.\n"
+              "         CellGemma was fine-tuned on Tahoe, LINCS L1000, SciPlex and\n"
+              "         EmeraldBay -- all four are needed for an honest split.")
+
+    rows = []
+    for c in rep["merged"].values():
+        cls = classify(c, seen_keys, seen_skel)
+        rows.append({
+            "name": c.name, "smiles": c.source_smiles,
+            "canonical_smiles": c.canonical_smiles, "inchikey": c.inchikey,
+            "skeleton": c.skeleton, "source": c.source, "match_class": cls,
+            "tier": {"seen": "A", "near_seen": "A*", "unseen": "B"}[cls],
+        })
+    df = pd.DataFrame(rows)
     df.loc[df["name"].isin(POSITIVES), "tier"] = "C"
     df["control_role"] = df["name"].map(POSITIVES).fillna("")
+
+    print("\nmatch classes:")
+    print(df["match_class"].value_counts().to_string())
+    n_near = int((df.match_class == "near_seen").sum())
+    if n_near:
+        print(f"\n  {n_near} compounds share a skeleton with a training compound but\n"
+              f"  differ in stereochemistry or protonation. They are tier A* and must\n"
+              f"  NOT be counted as unseen chemistry -- doing so overstates the\n"
+              f"  generalisation claim, which is the project's central result.")
 
     missing = sorted(set(POSITIVES) - set(df["name"]))
     if missing:
