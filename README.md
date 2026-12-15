@@ -385,6 +385,21 @@ fine-tuned on Tahoe-100M, LINCS L1000, SciPlex 3 and EmeraldBay. Pass each with
 `--training-smiles`; with Tahoe alone, compounds LINCS profiled would be
 mislabelled unseen and the generalisation claim would be inflated.
 
+## Working in this tree
+
+Several sessions write to this checkout at once. Two consequences:
+
+- **Stage explicit paths, not `git add -A`.** A blanket add sweeps another
+  session's in-flight files into your commit, so the message no longer
+  describes the change. Some of the early commits here did that; the files are
+  correct, the attribution is not.
+- **Re-read a file before editing it.** It may have changed since you last
+  looked.
+
+`python -m pip install -r requirements.txt` before running the tests: parts of
+the suite need `scipy` and `rdkit`, and a missing one looks like a test failure
+rather than a setup gap.
+
 ## Hazards
 
 Three ways this pipeline fails silently. Each is now blocked in code; they are
