@@ -122,7 +122,20 @@ def main() -> None:
     df = pd.DataFrame(rows)
 
     if args.library:
-        lib = read_table(args.library)[["name", "tier", "control_role"]]
+        lib = read_table(args.library)
+        need = ["name", "tier", "control_role"]
+        missing = [c for c in need if c not in lib.columns]
+        if missing:
+            # A raw pandas KeyError here reads as a bug in the scorer when it is
+            # actually the wrong library file -- 02_build_library.py writes these
+            # columns, a bare name/moa/target table does not.
+            sys.exit(
+                f"--library {args.library} is missing {missing}.\n"
+                f"It has: {list(lib.columns)}\n"
+                "Pass the table 02_build_library.py writes, which carries the "
+                "evidence tier and the control role, not a plain annotation table."
+            )
+        lib = lib[need]
         df = df.merge(lib, left_on="drug", right_on="name", how="left").drop(columns="name")
         # Empty roles arrive as NaN from csv and as "" from parquet; normalise,
         # otherwise str(NaN) == "nan" and every compound looks like a control.

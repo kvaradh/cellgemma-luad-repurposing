@@ -30,10 +30,6 @@ comparison that the README quotes is reported in `FINDINGS.md` instead.
   `scripts/freeze.sh` from the cached rankings and are not committed.
 * **The cached rankings themselves** (`runs/`). Tens of thousands of generated
   gene lists. They live on the cluster.
-* **One analysis script.** `22_replicate_ceiling.py`, which computes the honest
-  0.611 plate-replicate ceiling, is still only in the cluster checkout. The
-  seven other analyses written there are committed under `scripts/` as the
-  exact versions that produced the tables above.
 * **Any input data.** Tahoe, LINCS, ChEMBL and the Repurposing Hub are fetched
   by the scripts, not redistributed here. See the README's licence section:
   ChEMBL is share-alike, so committing a derived library file would carry a
