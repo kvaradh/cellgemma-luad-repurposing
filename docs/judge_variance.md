@@ -52,6 +52,18 @@ in the reading of a fixed dossier.
 Stopped at ten drugs and three repeats because the headline was already clear
 and further spend would refine a number that does not change the conclusion.
 
+**Update, later the same evening.** A full-panel version was attempted and
+reached 43 of 54 drugs before dying with no traceback; the 11 it never reached
+are all `non_oncology`, so its strata are badly unbalanced and no rate from it
+is quoted anywhere -- the figure could only fall as the decoys came in. A
+17-drug recovery run is queued. The partial data does support something better
+than a rate, though: **nothing moved among the drugs called STRONG and nothing
+moved anywhere in `luad_approved`, and both movers sit at the low-confidence end
+with few verified citations** (bortezomib on 3, ruxolitinib on 2). So the
+movement concentrates where the evidence is thin and the label sits near a
+boundary, rather than being arbitrary -- which is also the answer to the second
+limit above, and it came from more drugs rather than more repeats, as predicted.
+
 ## One thing found on the way, which is not about variance
 
 Two decoys were not rejected. **Ruxolitinib** (`other_cancer`) returned

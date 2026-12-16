@@ -397,6 +397,19 @@ movers are preferentially the borderline cases -- that needs more drugs, not
 more repeats. And three repeats would most likely read a label that wobbles one
 run in ten as stable.
 
+**A full-panel version of this is in progress and its rate is deliberately not
+quoted here.** The first attempt reached 43 of 54 drugs, and the 11 it did not
+reach are all non-oncology, so the decoy strata are under-sampled and any rate
+computed now would be carried by approved lung drugs that sit at STRONG with
+plenty of citations -- it can only move down as the decoys arrive. What the
+partial data does already support, and what is the more defensible claim
+anyway, is **where** the movement lives: nothing moved among the drugs called
+STRONG and nothing moved anywhere in `luad_approved`, while both movers sit at
+the low-confidence end with few verified citations. **Instability concentrates
+where the evidence is thin and the label sits near a boundary**, which is a
+different and more useful statement than "the label is noisy". The numbers go in
+once the recovery run finishes.
+
 What follows for how the result is reported is unchanged: **the dossier is the
 deliverable and the label is an annotation**, and a one-notch difference between
 two compounds or two runs is not a finding.

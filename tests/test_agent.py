@@ -106,8 +106,9 @@ def main() -> int:
     ok8 = check_resume_retries_failures()
     ok9 = check_targets_are_opt_in()
     ok10 = check_dossier_labels_target_level_sources()
+    ok11 = check_setup_failures_are_not_candidates()
 
-    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10]
+    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]
     print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
     return 0 if all(oks) else 1
 
@@ -504,6 +505,71 @@ def check_dossier_labels_target_level_sources() -> bool:
 
     if ok:
         print("  ok: both kinds of source are headed separately and named")
+    return ok
+
+def check_setup_failures_are_not_candidates() -> bool:
+    """A misconfiguration must stop the run, not become 24 ERROR rows.
+
+    The per-candidate try/except is right for transient faults. It is wrong for
+    a missing API key: without the key every candidate fails identically, so
+    the broad except turns one mistake into an all-errors dossier and a bill
+    for every literature search that ran before each model call. Measured in a
+    shell with the key unsourced, which is exactly how the morning pass would
+    be run by accident.
+    """
+    import importlib.util
+    import os
+
+    spec = importlib.util.spec_from_file_location(
+        "ev4", str(Path(__file__).resolve().parent.parent
+                   / "scripts" / "05_evidence.py"))
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+
+    print("\n--- case: a setup failure stops the run ---")
+    ok = True
+
+    saved = os.environ.pop("ANTHROPIC_API_KEY", None)
+    try:
+        try:
+            ev.preflight("claude-opus-5")
+            print("  FAIL: preflight passed with no API key")
+            ok = False
+        except SystemExit as exc:
+            if "ANTHROPIC_API_KEY" not in str(exc):
+                print(f"  FAIL: unhelpful message: {exc}")
+                ok = False
+    finally:
+        if saved is not None:
+            os.environ["ANTHROPIC_API_KEY"] = saved
+
+    class Row:
+        def __init__(self, drug):
+            self.drug, self.label, self.connectivity, self.moa = drug, -1, 0.0, ""
+
+    class Panel:
+        def __init__(self, names): self.names = names
+        def itertuples(self): return [Row(n) for n in self.names]
+
+    class AuthenticationError(Exception):
+        pass
+
+    def always_auth_error(llm, drug, *a):
+        raise AuthenticationError("invalid x-api-key")
+
+    try:
+        ev.run_arms({"graph": always_auth_error},
+                    Panel(["first", "second", "third"]),
+                    lambda _p: "", "connectivity")
+        print("  FAIL: an auth failure became an ERROR row instead of stopping")
+        ok = False
+    except SystemExit as exc:
+        if "setup failure" not in str(exc):
+            print(f"  FAIL: stopped, but unclear why: {exc}")
+            ok = False
+
+    if ok:
+        print("  ok: no key fails before the loop; an auth error stops the run")
     return ok
 
 
