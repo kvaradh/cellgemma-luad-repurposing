@@ -53,8 +53,10 @@ class StubLLM:
 
 def run_case(name, corpus, llm, expect_rounds=None, expect_verdict=None, max_rounds=3):
     CORPUS.clear(); CORPUS.update(corpus)
+    # Stub the BACKEND, not the dispatcher, so the real dispatch logic
+    # stays under test everywhere it is exercised.
     E.search_epmc = stub_search
-    A.search_epmc = stub_search
+    A.search_literature = stub_search
     A.gather = lambda d, t=None: E.Evidence(drug=d)
     out = A.run_agent(llm, "TestDrug", targets=["EGFR"], max_rounds=max_rounds)
     ok = True
@@ -109,8 +111,10 @@ def main() -> int:
     ok10 = check_dossier_labels_target_level_sources()
     ok11 = check_setup_failures_are_not_candidates()
     ok12 = check_health_check_verdicts()
+    ok13 = check_retrieval_fallback()
 
-    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12]
+    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12,
+           ok13]
     print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
     return 0 if all(oks) else 1
 
@@ -268,8 +272,8 @@ def check_late_outage_keeps_earlier_citations() -> bool:
     CORPUS.update({"aspirin": [
         ("40000001", "Aspirin inhibits growth in lung adenocarcinoma cells"),
     ]})
-    orig = A.search_epmc
-    A.search_epmc = fail_after_first
+    orig = A.search_literature
+    A.search_literature = fail_after_first
     try:
         # The critic is told to ask for more, so the graph reaches a second
         # round and hits the outage with citations already in hand.
@@ -278,7 +282,7 @@ def check_late_outage_keeps_earlier_citations() -> bool:
         print("  FAIL: a late outage discarded the earlier rounds"); ok = False
         out = {}
     finally:
-        A.search_epmc = orig
+        A.search_literature = orig
 
     if out:
         if not out.get("citations"):
@@ -293,7 +297,7 @@ def check_late_outage_keeps_earlier_citations() -> bool:
     def fail_always(query: str, page_size: int = 10, retries: int = 3):
         raise E.RetrievalFailed("read timeout")
 
-    A.search_epmc = fail_always
+    A.search_literature = fail_always
     try:
         A.run_agent(StubLLM(), "aspirin", max_rounds=3)
         print("  FAIL: an outage with nothing retrieved must fail the candidate")
@@ -301,7 +305,7 @@ def check_late_outage_keeps_earlier_citations() -> bool:
     except E.RetrievalFailed:
         pass
     finally:
-        A.search_epmc = orig
+        A.search_literature = orig
 
     if ok:
         print("  ok: late outage keeps evidence and is recorded; "
@@ -383,6 +387,87 @@ def check_resume_retries_failures() -> bool:
     if ok:
         print("  ok: failures retried, incomplete searches named not hidden, "
               "last row per drug wins")
+    return ok
+
+
+def check_retrieval_fallback() -> bool:
+    """A second index, with the distinction that makes it safe.
+
+    Three properties, each of which is a way this could go wrong:
+      * an UNREACHABLE first backend falls through to the second;
+      * a first backend that ANSWERS wins even with nothing to report, because
+        an empty result from a healthy index is a finding about the literature
+        and retrying it elsewhere silently concatenates two different corpora
+        into one apparent search;
+      * every citation records which index produced it, because the delivered
+        results came from Europe PMC and a PubMed-served run is a different
+        corpus rather than a repeat of the same one.
+    """
+    from cellgemma_screen import evidence as EV
+
+    print("\n--- case: the retrieval fallback ---")
+    ok = True
+    orig_e, orig_p = EV.search_epmc, EV.search_pubmed
+    try:
+        def down(q, page_size=10, retries=4):
+            raise EV.RetrievalFailed("503")
+
+        def answers_empty(q, page_size=10, retries=4):
+            return []
+
+        def answers(q, page_size=10, retries=3):
+            return [EV.Citation(pmid="1", pmcid=None, title="t", year="2024",
+                                journal="J", abstract="a", source="pubmed")]
+
+        EV.search_epmc, EV.search_pubmed = down, answers
+        got = EV.search_literature("q")
+        if len(got) != 1 or got[0].source != "pubmed":
+            print("  FAIL: an unreachable first backend did not fall through")
+            ok = False
+
+        EV.search_epmc = answers_empty
+        if EV.search_literature("q") != []:
+            print("  FAIL: an empty answer from a healthy index was retried "
+                  "against the second, which concatenates two corpora")
+            ok = False
+
+        EV.search_epmc, EV.search_pubmed = down, down
+        try:
+            EV.search_literature("q")
+            print("  FAIL: both backends down did not raise RetrievalFailed")
+            ok = False
+        except EV.RetrievalFailed as exc:
+            if "europepmc" not in str(exc) or "pubmed" not in str(exc):
+                print("  FAIL: the failure does not name both backends")
+                ok = False
+    finally:
+        EV.search_epmc, EV.search_pubmed = orig_e, orig_p
+
+    # The parser is the other half: a real efetch payload, shaped as NCBI
+    # returns it, must come back as a citation with its source stamped.
+    xml = """<PubmedArticleSet><PubmedArticle><MedlineCitation>
+      <PMID>12345</PMID><Article><ArticleTitle>Selinexor in lung cancer</ArticleTitle>
+      <Abstract><AbstractText Label="BACKGROUND">XPO1 inhibition</AbstractText>
+      <AbstractText Label="RESULTS">tumour growth fell</AbstractText></Abstract>
+      <Journal><Title>J Thorac Oncol</Title><JournalIssue><PubDate><Year>2024</Year>
+      </PubDate></JournalIssue></Journal></Article></MedlineCitation></PubmedArticle>
+      </PubmedArticleSet>"""
+    c = EV._pubmed_parse(xml)
+    if (len(c) != 1 or c[0].pmid != "12345" or c[0].source != "pubmed"
+            or "XPO1" not in c[0].abstract or "tumour growth" not in c[0].abstract
+            or c[0].year != "2024"):
+        print(f"  FAIL: the PubMed parser produced {c}")
+        ok = False
+    else:
+        # The same verification rule, applied to a record from the other index.
+        v = EV.verify_citation(c[0], "selinexor")
+        if not v.verified or v.basis != "drug":
+            print("  FAIL: a PubMed record is not verified by the same rule")
+            ok = False
+
+    if ok:
+        print("  ok: falls through on an outage, never on an empty answer, "
+              "and every record names its index")
     return ok
 
 
@@ -616,20 +701,30 @@ def check_health_check_verdicts() -> bool:
     spec.loader.exec_module(hc)
     ok = True
 
-    def fake(probe_results, control):
-        """Replace probe() with a canned sequence: probes then the control."""
+    def fake(probe_results, control, fallback=(False, "PubMed did not answer "
+                                                "either")):
+        """Replace probe() with a canned sequence: probes then the control.
+
+        The second index is stubbed too. Left live it would reach the network,
+        and then a test of the verdict logic would pass or fail on whether
+        PubMed happened to be up.
+        """
         seq = list(probe_results) + [control]
         it = iter(seq)
         hc.probe = lambda *a, **k: next(it)
+        hc.fallback_probe = lambda *a, **k: fallback
 
     full = {"ok": True, "status": 200, "seconds": 1.0, "n": 8}
     empty = {"ok": True, "status": 200, "seconds": 1.0, "n": 0}
     dead = {"ok": False, "status": 503, "seconds": 1.0, "error": "HTTP 503"}
     n = len(hc.PROBES)
 
+    answered = (True, "PubMed answered the probe with 5 records")
     cases = [
         ("all probes full, control empty", [full] * n, empty, 0, "VERDICT: START"),
         ("all probes dead", [dead] * n, dead, 2, "DO NOT START"),
+        ("all probes dead, second index up", [dead] * n, dead, 1,
+         "START, DEGRADED", answered),
         ("probes full but control unanswered", [full] * n, dead, 0,
          "control query did not answer"),
         ("service answers everything with nothing", [empty] * n, empty, 2,
@@ -637,8 +732,11 @@ def check_health_check_verdicts() -> bool:
         ("majority of probes failed", [dead] * (n - 1) + [full], dead, 2,
          "VERDICT: WAIT"),
     ]
-    for name, probes, control, want_status, want_text in cases:
-        fake(probes, control)
+    for case in cases:
+        name, probes, control, want_status, want_text = case[:5]
+        fallback = case[5] if len(case) > 5 else (False, "PubMed did not "
+                                                  "answer either")
+        fake(probes, control, fallback)
         status, lines = hc.check()
         text = "\n".join(lines)
         if status != want_status:
