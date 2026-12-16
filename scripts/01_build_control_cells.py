@@ -105,8 +105,6 @@ def select_from_obs(
       transcriptional variance, so a pool that is accidentally all cycling
       cells makes every prediction a prediction about cycling cells.
     """
-    import pandas as pd  # local: this path is optional
-
     notes: list[str] = []
     need = {"cell_name", "drug", "gene_count", "pass_filter"}
     missing = need - set(rows.columns)

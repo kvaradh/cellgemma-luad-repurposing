@@ -12,7 +12,6 @@ figures render inline on GitHub.
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

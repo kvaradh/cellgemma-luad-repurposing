@@ -10,7 +10,6 @@ great on all four compounds; only `delta` separates them.
 from __future__ import annotations
 
 import random
-import subprocess
 import sys
 import tempfile
 from pathlib import Path

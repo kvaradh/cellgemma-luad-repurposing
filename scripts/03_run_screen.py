@@ -68,8 +68,6 @@ def main() -> None:
     ap.add_argument("--revision", help="pin the model revision")
     args = ap.parse_args()
 
-    import pandas as pd
-
     lib = read_table(args.library)
     drugs = [
         SmallMolecule(r.name_, r.smiles, args.concentration, args.unit)
