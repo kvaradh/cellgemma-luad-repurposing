@@ -93,7 +93,7 @@ decoys, which is the comparison with any content in it, the two arms are within
 "the loop is the worse classifier" is true and is not very true: it pays for
 its extra searching almost entirely on the decoys that were never hard.
 
-**The baseline's headline is 0.917, not 0.933.** The free-wins deduction below
+**The baseline's headline is 0.900, not 0.933.** The free-wins deduction below
 applies to the single pass: a deterministic verifier settles 10 of 30 decoys
 with no model call at all, and no positive gets that. The 0.933 / 0.903 row is
 a like-for-like comparison of the two systems; it is not a claim about either
@@ -148,7 +148,7 @@ graph arm's numbers are in the comparison table above.
 | | Pooled | vs other-cancer | vs non-oncology |
 |---|---:|---:|---:|
 | AUROC, all 54 drugs | **0.933** | **0.908** | 0.958 |
-| AUROC, the 39 the model actually judged | **0.917** | **0.904** | 0.932 |
+| AUROC, the 44 the model actually judged | **0.900** | **0.863** | 0.938 |
 
 **The stratification worry did not materialise, and that is now a measured
 statement rather than an assumption.** 0.908 against other-cancer is close to
@@ -156,13 +156,23 @@ statement rather than an assumption.** 0.908 against other-cancer is close to
 whether a compound is an oncology drug at all. Splitting the decoys was still
 the right call: it is the only reason this can be said instead of hoped.
 
+The gap does widen once the verifier's free wins are removed. Over the 44 drugs
+the model actually judged it is 0.863 against other-cancer and 0.938 against
+non-oncology, so some of the apparent evenness in the pooled row was the
+deterministic filter clearing five decoys from each stratum. The conclusion
+survives, because 0.863 is still a long way above chance on the stratum that is
+meant to be hard, but the honest version of the claim is the narrower one.
+
 **Quoting 0.933 alone would credit the model with the verifier's work, so both
 rows are reported.** Ten of the thirty decoys never reach the LLM: with zero
 verified citations the single pass returns `INSUFFICIENT_EVIDENCE` directly, so
 a **deterministic filter** made that call, not a language model. Five come from
-each decoy stratum, and **no positive gets a free win this way**. Over the 39
-drugs the model genuinely judged -- 22 positives and 17 decoys -- AUROC is
-**0.917**, and against other-cancer **0.904**. The pooled figure is the system's
+each decoy stratum, and **no positive gets a free win this way**. Over the 44
+drugs the model genuinely judged -- 24 positives and 20 decoys -- AUROC is
+**0.900**, and against other-cancer **0.863**. (An earlier version of this
+section reported 0.917 over 39 drugs. That figure came from a run that lost
+three drugs to Europe PMC and does not recompute from the committed panel
+output, so it is superseded by the numbers here, every one of which does.) The pooled figure is the system's
 performance; the second is the model's contribution to it, and conflating them
 is the easiest way to oversell an agent.
 
