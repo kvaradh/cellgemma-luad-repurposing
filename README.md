@@ -357,11 +357,15 @@ sometimes, depending on the prompt" is the honest summary and a reader who finds
 only one of the two numbers would be misled.
 
 **The verdict label is not stable across runs, and that is a measured
-property rather than a caveat.** A rehearsal on 16 December re-ran candidates
-the evaluation had already assessed, with the same prompt shape and the same
-verified citations, and **loratadine came back PLAUSIBLE where it had been
-STRONG**. Nothing about the evidence changed; the degree the model assigned to
-it did. Two consequences, and the second is the one that matters:
+property rather than a caveat.** A rehearsal on 16 December re-ran one
+candidate the evaluation had already assessed -- **loratadine, which came back
+PLAUSIBLE where it had been STRONG**. The two runs finished on the *identical*
+three verified citations, so nothing about the evidence behind the verdict
+changed; the degree the model assigned to it did. (Only one drug in that
+rehearsal was assessed twice: the other two are not a comparison, because one
+of them errored on the first run. And the citation sets matched at the end, not
+at every round along the way.) Two consequences, and the second is the one that
+matters:
 
 - Do not read a one-notch difference between two compounds, or between two
   runs, as a finding. The label has run-to-run variance of about that size.
@@ -370,18 +374,113 @@ it did. Two consequences, and the second is the one that matters:
   showed the loop's weakness is confidence rather than search. It is now also
   an observation: a reader who grades a candidate on its label would get a
   different answer on a rerun, and a reader who reads the citations would not.
-  [`docs/example_dossier.md`](docs/example_dossier.md) is a real one.
+  [`docs/loratadine_trace.md`](docs/loratadine_trace.md) walks the two runs node
+  by node.
+
+##### When the loop stops, and what it actually did
+
+The honest version first: **the stopping rule is the model saying it has
+enough, with a hard cap of three rounds behind it.** It is not a principled
+criterion -- no information-gain threshold, no convergence test, no budget
+argument. `cellgemma_screen/agent.py` is explicit about it:
+
+- `critique` is shown the verdict and the verified citations and asked to reply
+  `SUPPORTED` or `NEEDS_EVIDENCE`. `needs_more = "NEEDS_EVIDENCE" in text and
+  round < MAX_ROUNDS`, and `route` sends the graph back to `plan_query` when
+  `needs_more` is true. So one more round happens when the critic says the
+  claim is not yet supported.
+- There is one deterministic shortcut, taken with no model call: if there are
+  **no verified citations at all**, or the verdict is already
+  `INSUFFICIENT_EVIDENCE`, the loop retries without asking. That is the branch
+  that drives most of the long runs.
+- `MAX_ROUNDS = 3` is a hard cap. `chair` cannot force a stop -- it runs once,
+  after the loop, and only writes the final verdict. Nothing else can end the
+  loop early.
+
+What that rule did across the 54-drug evaluation. Every number below comes
+out of `python3 scripts/26_rounds_summary.py`, which reads the committed
+`results/evidence_panel_both.json` -- stdlib only, no GPU, no key, so it can be
+checked from a clone:
+
+| rounds | drugs | mean verdict score | verified citations | citations dropped by `verify` |
+|---|---|---|---|---|
+| 1 | 10 | 2.80 | 4.5 | 3.5 |
+| 2 | 10 | 2.40 | 4.6 | 10.5 |
+| 3 (cap) | 34 | 1.24 | 1.8 | 15.0 |
+
+**34 of 54 drugs (63%) hit the cap rather than stopping on their own**; mean
+2.44 rounds. By stratum: approved NSCLC drugs 2.00 rounds with 9 of 24 at the
+cap, other-cancer decoys 2.87 with 13 of 15 at the cap, non-oncology decoys 2.73
+with 12 of 15. So the loop stops quickly exactly where the literature is thick
+and runs to the cap where it is thin -- which is the behaviour you would design,
+reached by a rule that was not designed for it.
+
+**Extra rounds did not buy evidence.** A drug that stopped on its own carried a
+mean of 4.5 verified citations; a drug that ran to the cap carried **1.8**, and
+had four times as many hits rejected by `verify` (15.0 against 3.5). **24 of the
+132 retrieval rounds (18%) returned no new records at all.** The loop was not
+finding more and judging it; it was searching more and finding the same nothing.
+A rule that stopped once a round added no verified citation would have cut
+most of the cost, and on the one candidate where that was traced in detail it
+would have prevented a label change that no new evidence justified (below).
+That is the obvious next version and it is not implemented here.
+
+**Of the 34 that hit the cap, 16 got there without the critic being consulted
+at all** -- they had no verified citation, so the deterministic shortcut retried
+them. Another 14 ended with the critic still saying `NEEDS_EVIDENCE` and the cap
+overruling it. The remaining 4 had the critic say `SUPPORTED` on the third
+round, which is ambiguous: the agreement and the cap coincide and the trace
+cannot say which ended the loop.
+
+**One candidate shows the whole mechanism.** Loratadine was run twice on the
+same cache with the same model.
+[`docs/loratadine_trace.md`](docs/loratadine_trace.md) has the node-by-node
+trace; the short version is that both runs assessed PLAUSIBLE in round 1 and
+STRONG in round 2, and then one critic said `SUPPORTED` and stopped while the
+other said `NEEDS_EVIDENCE` on the same verdict and the same three citations.
+The extra round retrieved six records, **all six failed verification**, and the
+assessor -- looking at an unchanged citation set -- came back PLAUSIBLE. The
+reported verdict was decided by when the critic happened to stop, not by what
+the search found. On the merits PLAUSIBLE is the better-supported label, and
+the run that reached it had seen no more evidence than the run that did not.
+
+**The drugs that ran longest are also the unstable ones.** All three
+disagreements between the graph arm and the single pass sit at two rounds or
+more: loratadine PLAUSIBLE -> STRONG (3 rounds), docetaxel WEAK ->
+INSUFFICIENT_EVIDENCE (3), sertraline WEAK -> PLAUSIBLE (2). The rounds are
+where the two systems part company, in both directions -- the loop was more
+honest on docetaxel and more credulous on sertraline.
+
+So to answer the question directly: **you cannot tell when to stop from
+inside this loop as written.** A four-level label sitting on top of a
+nondeterministic stopping rule is not reproducible, and a grader who reruns it
+will see that. The citations are reported as the result and the label as an
+annotation for exactly this reason.
 
 **A failed search and an absence of literature are now told apart, and the
 distinction earned itself in the first rehearsal.** Europe PMC timed out on
-**disulfiram** across four attempts. Under the earlier code that returned an
-empty list, which is indistinguishable from the service answering and having
-nothing -- so disulfiram would have been written up as a compound with no
-literature. With retrieval failures raised rather than swallowed it was recorded
-as a failure instead, and the rerun recovered it as PLAUSIBLE with two verified
-citations. An outage silently burying a real candidate is the exact failure this
-project is built to avoid elsewhere, and here it was caught in the first run
-after the fix rather than in principle.
+**disulfiram** across four attempts. Under the earlier code a transport failure
+returned an empty list, which is indistinguishable from the service answering
+and having nothing to return.
+
+Being precise about what that would have cost, because the first version of
+this paragraph overstated it: the timeout hit a **later** round, whose query
+the model had written, after two rounds had already retrieved successfully. So
+disulfiram would not have vanished -- it would have been assessed on rounds 1
+and 2 and reported as if the search had finished. The damage is the silence,
+not a lost candidate: an under-evidenced verdict presented as a complete one,
+with nothing in the output to say a search had failed.
+
+The handling now distinguishes the two cases. A candidate is failed outright
+only when **nothing was ever retrieved**; when earlier rounds already found
+citations, the failed query is recorded in the trace, `retrieval_failures` is
+incremented, and the assessment proceeds on what is in hand with the dossier
+saying in bold that the search was incomplete and the candidate should be
+rerun. The earlier fix raised the exception out of the retrieve node in every
+case, which threw away citations that earlier rounds had already verified and
+forced the whole candidate to be redone -- a regression introduced by the fix
+itself, and the reason this path is now split. In the rehearsal the rerun
+recovered disulfiram as PLAUSIBLE with two verified citations.
 
 **Open Targets is optional and is currently unreachable.** The numeric
 target-disease association printed beside the prose comes from Open Targets;
@@ -449,6 +548,9 @@ file needs to run, because that is the question a reader actually has.
 ```
 README.md            this file: gap, approach, method, how to run it
 docs/results.md      the evidence for every result the README states in one line
+docs/loratadine_trace.md  one candidate's two runs node by node: why the same
+                     evidence produced two different labels
+docs/publishing-checklist.md  the repository practices used here, with sources
 FINDINGS.md          the lab notebook, in the order things were measured, with
                      the wrong earlier versions kept and marked
 RESULTS.md           GENERATED by 08_manifest.py from the run cache, so it is
@@ -539,6 +641,8 @@ scripts/   -- measure whether any of it means anything
   refresh_for_comparison.sh    cuts the cached rankings into JSONL batches for
                                the comparison arm
   25_summarise.py              result tables -> shell variables, so no number is typed
+  26_rounds_summary.py         what the agent's stopping rule did: rounds per
+                               drug, cap hits, citations bought per round
   dump_prompt.py               print the assembled prompt bytes, for diffing
 scripts/   -- figures, all generated, none drawn
   make_concept_figures.py      reversal_concept, agent_architecture, pipeline_overview
@@ -594,6 +698,7 @@ one everything else depends on.
 | why the ranking step fails | [`results/failure_mode.csv`](results/failure_mode.csv) and [the central negative result](docs/results.md#the-central-negative-result-the-ranking-step-does-not-work) |
 | that the selector cannot become a top-N | `python3 tests/test_selection.py` |
 | the agent's evaluation panel and its labels | [`assets/evidence_panel.csv`](assets/evidence_panel.csv) |
+| when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
 
 ### Where each step runs
@@ -1534,13 +1639,17 @@ python3 scripts/05_evidence.py --candidates results/candidates.csv \
 `api.anthropic.com` is blocked from the UCSF cluster's proxy, so this runs on a
 laptop, never on a compute node.
 
-[`docs/example_dossier.md`](docs/example_dossier.md) is a real dossier from
-that rehearsal, so you can see the deliverable before spending an hour on it.
-
 **It is safe to interrupt and rerun.** Each candidate is journalled to
-`results/evidence.jsonl` as it finishes and a rerun skips what is already
-there, so an interruption costs the candidate in flight rather than the run. A
-candidate whose call fails -- a refusal, a Europe PMC outage, an unparseable
+`results/evidence.jsonl` as it finishes and a rerun skips the candidates that
+produced an assessment, so an interruption costs the candidate in flight rather
+than the run. A candidate whose row is `ERROR` or `REFUSED` is **not** treated
+as done and is retried, and only the last row per drug is read back, so a
+retried candidate appears once. Counting a failure as finished was a real bug
+here: with one `ERROR` row in the journal the pass reported "3 of 3 already
+done, 0 to go" and the only way to retry the failed candidate was to delete the
+journal and pay for all 24 again.
+
+A candidate whose call fails -- a refusal, a Europe PMC outage, an unparseable
 reply -- is recorded with verdict `ERROR` and **excluded from every metric**,
 because scoring a failed search as "no evidence found" would turn an outage
 into a finding. The model is pinned to `claude-opus-5`: `claude-opus-5-5`
@@ -1571,6 +1680,13 @@ missing path and what writes it -- so it is a Tier 3 command, not a first
 command to try from a clone. It is CPU only, finishes in under a minute, and can
 be rerun whenever more shards finish. Paths are overridable with `RUN_DIR`,
 `BENCH_DIR`, `SIGNATURE`, `LIBRARY`, `RESULTS`, `N_CANDIDATES`.
+
+**What has and has not been exercised:** `freeze.sh` and
+`22_select_candidates.py` have been run end to end only against a *synthetic*
+run cache built for the purpose -- six steps, 24 candidates, every figure and
+`RESULTS.md` written -- which is how two real bugs in `08_manifest.py` were
+found. Neither has ever run against the real cluster cache, because that cache
+is on the cluster. Only the evidence pass has been rehearsed on real data.
 
 Two deliberate properties, both of which exist because of a failure that
 actually happened:

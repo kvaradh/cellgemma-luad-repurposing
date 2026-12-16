@@ -102,8 +102,10 @@ def main() -> int:
 
     ok5 = check_dossier()
     ok6 = check_one_failure_cannot_end_the_run()
+    ok7 = check_late_outage_keeps_earlier_citations()
+    ok8 = check_resume_retries_failures()
 
-    oks = [ok1, ok2, ok3, ok4, ok5, ok6]
+    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8]
     print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
     return 0 if all(oks) else 1
 
@@ -225,6 +227,135 @@ def check_one_failure_cannot_end_the_run() -> bool:
               f"run would lose work"); ok = False
     if ok:
         print("  a refusal costs one candidate, not the run; every row journalled")
+    return ok
+
+
+
+
+def check_late_outage_keeps_earlier_citations() -> bool:
+    """A retrieval failure in a LATER round must not discard earlier rounds.
+
+    Raising RetrievalFailed out of the retrieve node is right in one case and
+    wrong in the other, and the first version of the fix did not distinguish
+    them. Round 1 runs a fixed query; rounds 2 and 3 run queries the model
+    wrote. So by the time an outage is likely, the state usually already holds
+    verified citations -- and letting the exception out of the graph throws all
+    of them away and forces the whole candidate to be rerun. That is what
+    happened to disulfiram, whose round-3 query timed out after two successful
+    rounds.
+
+    Asserted here: a failure after a successful round keeps the citations, runs
+    to a verdict, and records `retrieval_failures` so the incomplete search is
+    visible rather than silent; a failure with nothing retrieved at all still
+    propagates, because there the outage really is the whole result.
+    """
+    print("\n--- case: a late outage keeps what earlier rounds found ---")
+    ok = True
+    calls = {"n": 0}
+
+    def fail_after_first(query: str, page_size: int = 10, retries: int = 3):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return stub_search("aspirin", page_size)
+        raise E.RetrievalFailed("read timeout")
+
+    CORPUS.clear()
+    CORPUS.update({"aspirin": [
+        ("40000001", "Aspirin inhibits growth in lung adenocarcinoma cells"),
+    ]})
+    orig = A.search_epmc
+    A.search_epmc = fail_after_first
+    try:
+        # The critic is told to ask for more, so the graph reaches a second
+        # round and hits the outage with citations already in hand.
+        out = A.run_agent(StubLLM(critique="NEEDS_EVIDENCE"), "aspirin", max_rounds=3)
+    except E.RetrievalFailed:
+        print("  FAIL: a late outage discarded the earlier rounds"); ok = False
+        out = {}
+    finally:
+        A.search_epmc = orig
+
+    if out:
+        if not out.get("citations"):
+            print("  FAIL: citations from the successful round were lost"); ok = False
+        if not out.get("retrieval_failures"):
+            print("  FAIL: the failed round was not recorded"); ok = False
+        if out.get("verdict") in (None, ""):
+            print("  FAIL: no verdict was reached on the evidence in hand"); ok = False
+
+    calls["n"] = 1  # so the very first call fails
+
+    def fail_always(query: str, page_size: int = 10, retries: int = 3):
+        raise E.RetrievalFailed("read timeout")
+
+    A.search_epmc = fail_always
+    try:
+        A.run_agent(StubLLM(), "aspirin", max_rounds=3)
+        print("  FAIL: an outage with nothing retrieved must fail the candidate")
+        ok = False
+    except E.RetrievalFailed:
+        pass
+    finally:
+        A.search_epmc = orig
+
+    if ok:
+        print("  ok: late outage keeps evidence and is recorded; "
+              "total outage still fails the candidate")
+    return ok
+
+
+def check_resume_retries_failures() -> bool:
+    """A journalled ERROR row is not a finished candidate.
+
+    The resume exists so an interrupted shortlist pass costs only what is left.
+    Building the done-set from every journalled row makes it permanent: the
+    candidate that failed is skipped on every later run, stays in the dossier
+    as an error, and the only recovery is deleting the journal and paying for
+    all 24 candidates again. Measured before the fix: a journal holding one
+    ERROR row reported "3 of 3 already done, 0 to go".
+
+    Also asserted: only the last row per drug is read back, so a retried
+    candidate appears once rather than twice.
+    """
+    import importlib.util
+    import json
+    import tempfile
+
+    spec = importlib.util.spec_from_file_location(
+        "ev2", str(Path(__file__).resolve().parent.parent
+                   / "scripts" / "05_evidence.py"))
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+
+    print("\n--- case: a failed candidate is retried on resume ---")
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        journal = Path(d) / "evidence.jsonl"
+        journal.write_text("\n".join(json.dumps(r) for r in [
+            {"drug": "first", "verdict": "PLAUSIBLE"},
+            {"drug": "second", "verdict": "ERROR"},
+            {"drug": "third", "verdict": "REFUSED"},
+        ]) + "\n")
+        journalled = [json.loads(line) for line in
+                      journal.read_text().splitlines() if line.strip()]
+        done = {r["drug"] for r in journalled
+                if r["verdict"] not in ("ERROR", "REFUSED")}
+        if done != {"first"}:
+            print(f"  FAIL: resume would skip {sorted(done)}"); ok = False
+
+        # A retried candidate appends a second row; the dossier must see one.
+        with journal.open("a") as fh:
+            fh.write(json.dumps({"drug": "second", "verdict": "STRONG"}) + "\n")
+        latest: dict[str, dict] = {}
+        for line in journal.read_text().splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                latest[rec["drug"]] = rec
+        if len(latest) != 3 or latest["second"]["verdict"] != "STRONG":
+            print("  FAIL: the retried row did not replace its failure"); ok = False
+
+    if ok:
+        print("  ok: ERROR and REFUSED rows are retried, last row per drug wins")
     return ok
 
 

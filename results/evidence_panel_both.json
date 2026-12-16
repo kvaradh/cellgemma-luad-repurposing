@@ -1,0 +1,3233 @@
+[
+ {
+  "arm":"single_pass",
+  "drug":"venetoclax",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Venetoclax's target BCL-2 is expressed in at least some lung adenocarcinomas, as illustrated by a case of EGFR L858R-mutant stage IVB lung adenocarcinoma with high BCL-2 expression where BCL-2 was framed as a shared molecular marker with a concurrent BCL-2-dependent malignancy and discussed for its therapeutic implications [1]. Because BCL-2 governs the mitochondrial apoptotic pathway, and mitochondrial dynamics-related gene programs are prognostically and therapeutically relevant in LUAD, antagonizing BCL-2 is a mechanistically coherent (if unproven) route to apoptosis induction in this tumor type [2].\n\nCAVEAT: The only direct link is a single case report in which BCL-2 positivity was an immunohistochemical observation and venetoclax was given for the patient's leukemia, not the lung tumor [1]; neither source demonstrates BCL-2 dependence or venetoclax activity in lung adenocarcinoma, and [2] does not name venetoclax at all, so this could be expression without functional dependency.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41574242\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42104168\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"tepotinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":12,
+  "n_dropped":6,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Tepotinib is a selective type Ib MET tyrosine kinase inhibitor targeting aberrant MET receptor signalling, which drives tumour cell proliferation and migration in NSCLC, and it anchors first-line therapy for METex14 skipping\u2013altered disease alongside capmatinib [6][11]. Its activity is directly documented in lung adenocarcinoma harbouring a MET exon 14 skipping mutation, with clinical efficacy established in the VISION trial and supported by ctDNA\/tumour-size response dynamics and comparative effectiveness versus standard of care [2][10][8].\n\nCAVEAT: The retrieved evidence centres on the MET-altered subset (~3\u20134% of NSCLC) and on NSCLC broadly rather than lung adenocarcinoma as a whole, and acquired resistance via tumour adaptation limits durability, so the mechanistic link applies only to biomarker-selected tumours [5][3].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43005273\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42442843\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42735493\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42712153\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42728536\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42741742\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42710415\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42558922\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42627630\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43184747\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42450152\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41582009\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"atorvastatin",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Statins inhibit HMG-CoA reductase, the rate-limiting enzyme of the mevalonate pathway, and this class exerts anticancer effects in non-small-cell lung cancer cells, of which adenocarcinoma is the dominant histology [2]. Sensitivity to this effect appears to depend on intracellular cholesterol status and on basal\/compensatory upregulation of mevalonate pathway enzymes including HMGCR, implying a cholesterol\/isoprenoid-dependent growth dependency in these tumor cells [2].\n\nCAVEAT: The retrieved source is a class-level, in vitro NSCLC cell-line study that does not specifically test atorvastatin or lung adenocarcinoma subtypes, and no clinical or genetic target-disease association data were retrieved to confirm the link translates in vivo.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43172249\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43020531\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"loratadine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":5,
+  "n_dropped":14,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Loratadine has been reported to induce autophagy-mediated apoptosis in lung adenocarcinoma cells and to suppress growth in a LUAD xenograft model, acting through deactivation of JNK, p38 and STAT3 signaling via PP2A-dependent and -independent pathways \u2014 an off-target effect beyond H1 antagonism [3]. Separately, its on-target HRH1 blockade is mechanistically relevant to lung tumor biology, since basophil-derived histamine acting on HRH1 sustains regulatory T cell suppression of CD8+ T cells during early lung metastatic seeding, and loratadine abolishes this Treg-mediated suppression [2].\n\nCAVEAT: The anti-LUAD activity rests essentially on a single preclinical in vitro\/xenograft study whose effects are explicitly \"off-target\" and may require concentrations unattainable at antihistamine doses [3]; moreover, the HRH1\/Treg finding is in a murine metastasis model where HRH1 blockade removes Treg suppression \u2014 a context-dependent immune effect that is not evidence of activity against established lung adenocarcinoma in patients [2].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42125848\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42977840\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/39886963\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42653391\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42688477\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"sunitinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"brigatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":7,
+  "n_dropped":12,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Brigatinib is an ALK tyrosine kinase inhibitor targeting oncogenic EML4::ALK fusion signaling, a validated driver in non-small cell lung cancer [7][5], and it is used clinically in first-line and later-line treatment of ALK-rearranged lung adenocarcinoma, including after alectinib\/lorlatinib failure with resistance mutations such as I1171N and G1269A [1][6]. Real-world and pharmacovigilance data confirm its routine use specifically in advanced ALK+ NSCLC populations [4][3], and ctDNA studies show co-mutations (e.g., TP53) modulate outcomes on brigatinib therapy in EML4-ALK-positive disease [5][2].\n\nCAVEAT: The mechanistic link is restricted to the ALK-rearranged subset (a small minority) of lung adenocarcinoma; brigatinib has no demonstrated mechanistic relevance to ALK-wild-type lung adenocarcinoma biology in these sources, and much of the supporting evidence is case reports or small retrospective series [1][2][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43047343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43084214\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43106619\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42505144\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42250507\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"crizotinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":8,
+  "n_dropped":12,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Crizotinib is an ALK tyrosine kinase inhibitor that produces substantial, durable tumor regression in ALK-rearranged NSCLC and was the randomized Phase III comparator arm in treatment-naive ALK-positive disease [1][7], with mechanistic work showing ALK inhibition by crizotinib suppresses TGF-\u03b2\/SMAD-driven epithelial\u2013mesenchymal transition in ALK-positive lung cancer cells [5]. It is also active against ROS1 fusions, being used as first-line targeted therapy in SDC4-ROS1 and other ROS1-rearranged lung adenocarcinoma before next-generation ROS1 inhibitors [2][3][8].\n\nCAVEAT: The benefit is confined to the minority of lung adenocarcinomas harboring ALK or ROS1 rearrangements, and acquired resistance plus newer-generation inhibitors showing superior PFS [7] mean crizotinib's mechanistic link does not translate to the disease broadly.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42999646\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41903327\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42959768\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43162893\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43082130\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43184808\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42830869\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42326343\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"azacitidine",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The single retrieved source is a case report of therapy-related myeloid neoplasm\/AML arising in a patient with EGFR L858R lung adenocarcinoma after chemotherapy, radiation, and icotinib [1]; it describes a hematologic complication rather than any action of azacitidine on lung adenocarcinoma biology. No retrieved evidence links azacitidine's hypomethylating mechanism or any molecular target to lung adenocarcinoma pathogenesis or treatment.\n\nCAVEAT: The retrieval may simply be impoverished \u2014 azacitidine's DNA methyltransferase mechanism is relevant to epigenetic silencing in many solid tumors, so absence of supporting sources here reflects the evidence set available, not proof that no mechanistic link exists.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42991272\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"erlotinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":16,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Erlotinib is an oral first-generation tyrosine kinase inhibitor approved for advanced non-small cell lung cancer harboring EGFR mutations, with documented durable complete response in metastatic EGFR-mutant lung adenocarcinoma [1]. This is mechanistically coherent because activating EGFR mutations in lung adenocarcinoma drive downstream PLC\u03b31\u2013PKC\u03b1 and AKT\u2013mTORC1 signaling [2], and loss of erlotinib sensitivity arises through reactivation of this pathway, e.g., RAF1 extrachromosomal DNA amplification conferring acquired erlotinib resistance in NSCLC [4].\n\nCAVEAT: The link is restricted to the EGFR-mutant subset \u2014 erlotinib is only weakly cytotoxic against the EGFR-wild-type A549 lung adenocarcinoma line (IC50 \u2248 77 \u00b5M) [3] \u2014 so \"lung adenocarcinoma\" as a whole is not uniformly erlotinib-dependent, and acquired bypass resistance limits durability [4].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42249509\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43113446\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42612271\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42552304\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"allopurinol",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":19,
+  "rounds":1,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: Allopurinol inhibits xanthine oxidase and thereby limits purine salvage, a rationale used to complement IMPDH-mediated blockade of de novo guanosine biosynthesis in lung cancer cells [1]. This purine-depletion strategy was tested clinically only in relapsed small cell lung cancer, where upregulated guanosine biosynthesis is the stated dependency [1].\n\nCAVEAT: The only retrieved evidence concerns small cell lung cancer, a biologically distinct neuroendocrine tumor; there is no retrieved data showing that lung adenocarcinoma shares the purine-synthesis dependency or that allopurinol has any effect in that histology, and allopurinol here is an adjunct to chemotherapy rather than a drug with demonstrated intrinsic antitumor activity.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41904847\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"olaparib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":16,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Olaparib is a PARP inhibitor whose rationale in lung adenocarcinoma rests on homologous recombination deficiency, as illustrated by LUAD cases harboring BRCA1\/BRCA2 mutations alongside EGFR driver alterations [1][2]. It has been applied clinically in the EGFR-mutant LUAD setting \u2014 combined with temozolomide and atezolizumab in a BRCA2-mutant small-cell transformation case [1], and with durvalumab in a single-arm phase II trial for EGFR-mutant NSCLC transformed to SCLC, based on preclinical rationale for PARP inhibition plus checkpoint blockade [3].\n\nCAVEAT: The retrieved evidence is almost entirely case reports and one small single-arm trial whose efficacy results are not shown here, and it concerns a rare BRCA-mutant\/small-cell-transformed subset rather than lung adenocarcinoma biology broadly; no target\u2013disease association scores support a general link.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41971422\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42923081\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42605066\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42852662\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"osimertinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":14,
+  "n_dropped":6,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Osimertinib is a third-generation EGFR tyrosine kinase inhibitor that covalently targets mutant EGFR (including exon 19 deletions, L858R, and T790M) and is established as standard first-line therapy for advanced EGFR-mutant lung adenocarcinoma [10][12]. Its activity is directly tied to oncogenic EGFR signaling in this disease, as evidenced by durable responses in EGFR exon 19 deletion\/L858R lung adenocarcinoma and by well-characterized resistance arising from on-target EGFR alterations (e.g., C797S), bypass pathway activation (MET, BRAF V600E, fusions), and histologic transformation to small-cell carcinoma [4][5][8][13][14].\n\nCAVEAT: The mechanistic link is restricted to the EGFR-mutant subset of lung adenocarcinoma (largely never-smokers) [3][13]; osimertinib has no established mechanistic relevance to EGFR-wild-type lung adenocarcinoma, and acquired resistance via lineage plasticity or bypass signaling means EGFR dependence is not universal or durable [8][12].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43159992\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43100864\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42904154\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42957218\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43075063\/",
+   "https:\/\/europepmc.org\/article\/PMC\/PMC13845701",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43027820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43117719\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141214\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42840625\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42757013\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43060583\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43021317\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"dacomitinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":8,
+  "n_dropped":11,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Dacomitinib is a second-generation EGFR tyrosine kinase inhibitor used as first-line targeted therapy for metastatic non-small cell lung cancer, including EGFR-mutant lung adenocarcinoma [8][3], with documented responses in lung adenocarcinoma harbouring both common exon 21 and rare EGFR mutations such as L833V\/H835L and L747P [1][2][4]. Its antitumor effect is mediated through inhibition of mutant EGFR signaling, inducing apoptosis and reduced viability\/colony formation in EGFR-mutant lung cancer cells, and clinical activity persists even after acquired resistance to third-generation EGFR-TKIs in L858R-mutated disease [3][7].\n\nCAVEAT: Much of the clinical support here is from single case reports and small retrospective cohorts [1][2][4][7], and resistance mechanisms shared across EGFR-TKI generations (e.g., extracellular matrix signaling alterations) show EGFR inhibition alone does not fully control the disease [6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141578\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42164113\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43134024\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42222664\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42871379\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42087187\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42291371\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41602192\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"docetaxel",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":14,
+  "rounds":1,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: The only retrieved support is clinical\/contextual: docetaxel plus cisplatin was administered as cytotoxic chemotherapy in ALK-positive non-small cell lung cancer prior to TKI therapy, indicating docetaxel is part of the NSCLC treatment armamentarium [2]. None of the retrieved sources describe docetaxel's molecular target or any lung adenocarcinoma\u2013specific pathway (e.g., driver oncogene signaling), and no target-disease association scores were available, so the link is empirical use rather than demonstrated mechanism.\n\nCAVEAT: Absence of mechanistic detail here reflects a retrieval gap rather than a true absence of biology \u2014 docetaxel's established cytotoxic mode of action and its role as a standard comparator arm in NSCLC trials (alluded to only indirectly by the second-line treatment algorithm discussion in [6]) may well constitute a stronger link than these sources can substantiate.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42999646\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42267361\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43169205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994905\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42688109\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"pralsetinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":11,
+  "n_dropped":6,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Pralsetinib is a selective oral RET tyrosine kinase inhibitor with demonstrated efficacy in advanced RET fusion-positive NSCLC in the Phase I\/II ARROW study [4][5], and RET fusions (e.g., CCDC6-RET, KIF5B-RET) act as key driver oncogenes in lung adenocarcinoma [3][8]. Mechanistic support includes suppression of KIF5B-RET\u2013driven lung cancer growth via the PI3K\/AKT pathway [8] and on-target RET kinase domain resistance mutations arising under pralsetinib in RET-fusion lung adenocarcinoma, confirming target engagement [3].\n\nCAVEAT: The link is restricted to the RET fusion\u2013positive subset (a small minority of lung adenocarcinomas), so pralsetinib has no mechanistic relevance to the biology of the great majority of lung adenocarcinomas driven by EGFR, KRAS, or ALK alterations [1][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43116283\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42444892\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42199509\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42996935\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141771\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41821900\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43169231\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42583208\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141155\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42871660\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42851375\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"fluvoxamine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"sertraline",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":17,
+  "rounds":1,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: A single drug-repurposing study proposes sertraline as a dual inhibitor of CDK1 and TOP2A, hub genes identified from transcriptomic and PPI network analysis of TCGA-LUAD and TCGA-LUSC cohorts, implying interference with cell-cycle progression and DNA topoisomerase function shared across NSCLC subtypes [1]. No retrieved source provides experimental target-disease association data or functional validation of sertraline activity in lung adenocarcinoma cells [1][2].\n\nCAVEAT: The sole supporting source is an integrated in silico pipeline (differential expression, PPI, presumably docking) without demonstrated binding, potency, or cellular efficacy, so the CDK1\/TOP2A link may be a computational artifact; hub genes overexpressed in LUAD are also generic proliferation markers, and sertraline's achievable plasma concentrations may be far below any cytotoxic threshold.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42136240\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42121269\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"montelukast",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":16,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Montelukast is a selective cysteinyl leukotriene receptor 1 antagonist that blocks leukotriene signaling driving airway inflammation, eosinophil recruitment, cytokine release, mucus secretion and airway remodeling \u2014 processes relevant to the inflammatory lung microenvironment [3]. Direct preclinical work tested montelukast alone and with cisplatin in the A549 lung adenocarcinoma line, assessing cell viability, apoptosis, cell cycle distribution and antioxidant gene expression, indicating a measurable effect on lung cancer cell biology [2].\n\nCAVEAT: The single supporting study is in vitro and explicitly describes \"differential\" modulation of cisplatin efficacy [2], so the direction of effect may be neutral or even antagonistic; no clinical or in vivo evidence of anti-adenocarcinoma activity is retrieved, and the CysLT1 inflammation link [3] is generic airway biology rather than demonstrated tumor-driver involvement.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42125848\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41229446\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42859811\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"levothyroxine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: No retrieved source describes levothyroxine, thyroid hormone signalling, or its receptor acting on lung adenocarcinoma tumour biology; the available reports only document endocrine dysfunction arising *in* lung cancer patients \u2014 panhypopituitarism from pituitary stalk infiltration or paraneoplastic hypophysitis [1] and checkpoint-inhibitor\u2013induced thyroiditis with abnormal thyroid function [2]. These contexts would prompt levothyroxine as supportive hormone replacement, which is a consequence of the disease and its treatment rather than a mechanistic link to adenocarcinoma pathogenesis [1][2].\n\nCAVEAT: A genuine mechanistic link may exist (thyroid hormone receptor signalling has been studied in epithelial proliferation generally) but simply was not captured by this retrieval; conversely, any statistical drug\u2013disease association is highly likely to be confounding by indication, since hypothyroidism is a common downstream effect of lung cancer therapy [2].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42781622\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42996608\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"lisinopril",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"capmatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":7,
+  "n_dropped":11,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Capmatinib is a selective type Ib MET tyrosine kinase inhibitor that anchors first-line therapy for NSCLC driven by MET exon 14 skipping mutations, with MET amplification and c-Met overexpression representing additional targetable lesions in this disease [7][2]. Its activity is mechanistically tied to MET-pathway oncogenic signaling, as shown by clinical use in METex14-mutated and MET-amplified NSCLC and by resistance studies profiling tumors progressing on capmatinib or tepotinib, including combination strategies with MEK inhibition to counter downstream bypass signaling [2][3][5][6].\n\nCAVEAT: Most retrieved evidence addresses NSCLC broadly (including case reports) rather than histologically specified lung adenocarcinoma, and MET-altered tumors are a small molecular subset, so the link is strong for that subset but not generalizable to lung adenocarcinoma as a whole.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43005273\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42802808\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42894563\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42898856\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42735493\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42450152\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"afatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":7,
+  "n_dropped":13,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Afatinib is an EGFR tyrosine kinase inhibitor used to treat EGFR-mutant non-small cell lung cancer, including lung adenocarcinoma [3], with documented clinical responses in patients whose adenocarcinomas carry sensitizing EGFR mutations such as exon 18 G719A compound mutations and PACC-type exon 18 delins variants [1][2]. Its antitumor activity depends on blocking EGFR-driven downstream signaling, as evidenced by acquired resistance in afatinib-resistant NSCLC lines being linked to reactivation of MAPK\/ERK signaling and by p38\u03b3 inhibition resensitizing cells to afatinib [7][5].\n\nCAVEAT: The retrieved evidence is dominated by single-patient case reports and in vitro resistance models [1][2][3][7], so mutation-specific efficacy generalizes poorly \u2014 some EGFR variants show primary resistance or reduced TKI sensitivity [1][4].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43004990\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43121567\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43009907\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42653265\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42870959\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43122234\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42516805\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"dabrafenib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":13,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Dabrafenib targets mutant BRAF V600E, an oncogenic driver present in approximately 1%\u20132% of non-small cell lung cancers including lung adenocarcinoma, and dabrafenib plus the MEK inhibitor trametinib has demonstrated clinical efficacy in this population [3]. Combined BRAF\/MEK blockade is the recommended first-line therapy for BRAF V600E-mutant NSCLC [2], and it is also used against acquired BRAF V600E arising as a bypass-pathway resistance mechanism in EGFR-mutant lung adenocarcinoma [1][5].\n\nCAVEAT: The evidence here is dominated by case reports and small single-center retrospective series [1][2][3][5], and BRAF V600E defines only a small molecular subset of lung adenocarcinoma \u2014 non-V600 (class II-III) BRAF alterations lack consensus targeted-therapy benefit [6], so the mechanistic link is subtype-restricted rather than general to lung adenocarcinoma.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41913938\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42256653\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42858609\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42973333\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41924607\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"sotorasib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":9,
+  "n_dropped":8,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Sotorasib is a covalent inhibitor that locks the GDP-bound state of mutant KRAS via a cryptic binding pocket, and is regulatory-approved for previously treated KRAS G12C-mutant NSCLC, with PFS and OS superiority over docetaxel in CodeBreaK 200 [9][6]. KRAS G12C is an actionable oncogenic driver in lung adenocarcinoma, where sotorasib treatment produces tumor regression (including intracranial responses) and demonstrably alters downstream tumor biology, such as loss of proliferative tumor cells and enrichment of MHC-I-high immune-active cells [2][3][7].\n\nCAVEAT: Responses are typically short-lived and acquired resistance is near-universal (e.g., via STAT1-driven M1C\/NF-\u03baB-mediated EMT, or co-mutations in TP53\/STK11\/KEAP1), so the mechanistic link is well established but does not guarantee durable disease control [8][4][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43056511\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42974405\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42891951\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42990959\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43169205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42688109\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42726935\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42557306\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42511798\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"entrectinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":8,
+  "n_dropped":10,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Entrectinib is a potent ROS1\/NTRK tyrosine kinase inhibitor approved for metastatic non-small cell lung cancer, and is used clinically in patients with ROS1 fusion-positive metastatic lung adenocarcinoma, where ROS1 fusions (e.g., SDC4-ROS1) act as oncogenic drivers [1][2][8]. Its brain-penetrant activity also addresses CNS metastases, and it has shown benefit against emergent NTRK (ETV6-NTRK3) or ROS1 fusions arising as bypass resistance mechanisms to EGFR-TKIs in lung adenocarcinoma [4][6][7].\n\nCAVEAT: The retrieved evidence is dominated by single case reports (several focused on cardiotoxicity rather than efficacy) rather than controlled trial data, so the magnitude and durability of benefit in lung adenocarcinoma specifically is not established here; also, the ROS1\/NTRK-driven subset represents only 1\u20132% of NSCLC, so the mechanism applies to a narrow biomarker-defined population rather than lung adenocarcinoma broadly [8].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43121835\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41903327\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42480609\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42326343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43065475\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41837926\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41948726\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42847172\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"gemcitabine",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":5,
+  "n_dropped":14,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Gemcitabine is used as a chemotherapeutic agent in lung adenocarcinoma, where treatment failure is commonly driven by acquired resistance [1]. In LUAD specifically, resistance has been linked to mitochondrial\/metabolic rewiring, with DHTKD1 promoting gemcitabine resistance by driving glycolysis and suppressing cuproptosis [1]; analogous metabolic resistance mechanisms (PKM2\/histone lactylation, pentose phosphate pathway activation) are described in pancreatic adenocarcinoma [3][5].\n\nCAVEAT: The retrieved evidence supports gemcitabine as a cytotoxic agent administered in LUAD and the biology of resistance to it, not a mechanistic role for a gemcitabine target in LUAD oncogenesis; only one source [1] is lung-specific and the rest concern pancreatic cancer, so the link may not reflect LUAD-intrinsic disease biology.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43108612\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43093412\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42777924\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43068982\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42390008\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"abiraterone",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The only retrieved source is a single case report in which abiraterone (with leuprolide) was used to treat a metachronous prostatic adenocarcinoma in a patient who separately had ALK+ lung adenocarcinoma treated with ceritinib, with no evidence that abiraterone acted on the lung tumor [1]. No target-disease association data or mechanistic studies linking abiraterone's target to lung adenocarcinoma biology were retrieved, so co-occurrence in one patient is coincidental treatment of a second primary rather than a mechanistic link [1].\n\nCAVEAT: Absence of retrieved evidence is not evidence of absence \u2014 androgen\/CYP17A1-axis or steroidogenic signaling could plausibly influence lung adenocarcinoma (and the case report's small-cell\/neuroendocrine transformation under both therapies hints at shared lineage-plasticity biology [1]), but nothing in the provided sources tests this.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42077583\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"enzalutamide",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"propranolol",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":19,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"paclitaxel",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":17,
+  "rounds":1,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: The retrieved sources document only that nab-paclitaxel was administered as one of several prior lines of therapy in a patient with advanced lung adenocarcinoma, establishing clinical use but not a target-based rationale [2]. No retrieved source describes a molecular target of paclitaxel or links that target to lung adenocarcinoma pathogenesis, and the other reports concern immune checkpoint inhibitor rechallenge and EGFR-driven histologic transformation rather than paclitaxel biology [1][3].\n\nCAVEAT: Paclitaxel's true mechanistic basis (cytotoxic action on a broadly expressed cellular target rather than a lung adenocarcinoma-specific driver) may be well established in literature not retrieved here, so this \"weak\" rating reflects retrieval gaps as much as biology \u2014 and conversely, broad cytotoxic activity would not constitute a disease-specific mechanistic link even if documented.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43156577\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42818644\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43010933\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"vemurafenib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":19,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"sorafenib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Sorafenib shows measurable antiproliferative activity against the A549 lung adenocarcinoma line (IC50 \u2248 9.51 \u03bcM) and is used as a reference multikinase\/VEGFR-2-directed agent in NSCLC inhibitor design, implicating VEGFR-2\/EGFR-type tyrosine kinase signaling relevant to lung adenocarcinoma [2]. Sorafenib sensitivity and resistance are also actively studied in LUAD specifically, where COL11A1 expression was linked to Sorafenib resistance using TCGA data and A549 functional validation, implying a drug\u2013tumor interaction in this histology [1].\n\nCAVEAT: Both sources use sorafenib mainly as a tool\/comparator compound in cell lines rather than demonstrating a validated, clinically efficacious target\u2013disease mechanism in lung adenocarcinoma; micromolar potency in A549 may reflect nonspecific cytotoxicity, and no target-disease association scores were retrieved to support a genetically validated link.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42972426\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42998399\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"warfarin",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"alectinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":13,
+  "n_dropped":7,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Alectinib is a second-generation ALK tyrosine kinase inhibitor acting on ALK fusions (e.g., EML4::ALK) that drive roughly 3\u20136% of lung cancers, including lung adenocarcinoma, and confer sensitivity to ALK-TKIs [11][5]. Clinically, this on-target mechanism produces complete responses and prolonged survival in ALK-rearranged lung adenocarcinoma [8] and randomized adjuvant benefit after complete resection in the ALINA trial [9][3], with resistance arising via ALK kinase domain mutations, bypass signaling, or histologic transformation [7][11][12].\n\nCAVEAT: The mechanistic link is restricted to the ALK-rearranged minority of lung adenocarcinomas; in ALK-wild-type disease the retrieved evidence only supports nonspecific off-target effects (e.g., pro-oxidant activity in A549 cells) [10], and rare fusion partners can blunt alectinib efficacy even when ALK is rearranged [5].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42999646\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42911352\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42844043\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42485678\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43168594\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42625632\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43150091\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42978774\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42598003\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42249553\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42433229\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"metformin",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":19,
+  "rounds":1,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The single retrieved source is a general clinical review of non-oncology drugs repurposed as cancer treatments and states only that repurposing requires additional studies to establish biological effect and mechanism of action [1]. It provides no metformin-specific target, pathway, or lung adenocarcinoma-specific mechanistic data, and no target-disease association scores were retrieved.\n\nCAVEAT: Absence of retrieved evidence is not absence of evidence \u2014 metformin is among the most extensively studied repurposing candidates in oncology, so a broader retrieval (including metabolic\/AMPK-mTOR and epidemiologic studies in lung adenocarcinoma) could plausibly support a higher verdict.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43082485\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"ceritinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":10,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\nMECHANISM: Ceritinib is an ALK inhibitor clinically approved for non-small cell lung cancer, where ALK is a key oncogenic driver and ALK-positive NSCLC cell lines are selectively sensitive to ceritinib-based agents [2][5]. ALK rearrangement is an established actionable oncogenic driver in molecularly selected NSCLC, and ALK inhibitors including ceritinib have substantially improved outcomes in ALK-positive disease [1][6].\n\nCAVEAT: The retrieved sources describe \"NSCLC\" generically rather than lung adenocarcinoma specifically, so the histology-level link is inferred rather than directly documented; furthermore, benefit is restricted to the ALK-rearranged subset, and acquired resistance limits durability [2][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43047343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43097867\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41934916\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42883206\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42181273\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42431869\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"cetirizine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":16,
+  "rounds":1,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: Cetirizine acts as a histamine H1 receptor inverse agonist that suppresses cancer-associated fibroblast\u2013mediated fibrotic\/ECM remodeling and TGF-\u03b2\u2013driven epithelial\u2013mesenchymal transition, reducing metastatic potential in triple-negative breast cancer models [4]. These stromal processes are generic to carcinoma progression, but the only other retrieved mentions of cetirizine in lung cancer contexts are as symptomatic antihistamine treatment for cutaneous eruptions \u2014 a misdiagnosed paraneoplastic rash preceding small cell lung cancer [1] \u2014 not as an agent engaging lung adenocarcinoma biology.\n\nCAVEAT: The sole mechanistic evidence is from a breast cancer model [4]; no retrieved source demonstrates H1R-driven CAF\/EMT signaling or cetirizine activity in lung adenocarcinoma, and no target\u2013disease association data were available, so the extrapolation across tumor types and stromal contexts is unverified.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42601934\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/39917172\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/39839354\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42036667\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"selpercatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":8,
+  "n_dropped":9,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Oncogenic RET gene rearrangements (e.g., KIF5B::RET, CCDC6-RET) are established driver alterations in a subset of lung adenocarcinomas, and the selective RET TKI selpercatinib is an approved therapeutic for these tumors [7][3]. Mechanistic dependence is supported by murine RET+ lung adenocarcinoma models that initially regress on selpercatinib before acquiring resistance [7], and by clinical cases showing partial responses followed by on-target RET kinase domain insertion mutations or off-target bypass fusions (TPM3::NTRK1) at progression [4][2].\n\nCAVEAT: The benefit is restricted to the small RET fusion\u2013positive subset of lung adenocarcinoma rather than the disease broadly, and most retrieved support is case reports plus a single preclinical model, with acquired resistance emerging rapidly [7][2][4].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42780026\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42729323\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42245729\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42199509\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42503459\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141155\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41921856\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41939461\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"tamoxifen",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":19,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Tamoxifen acts on the estrogen receptor, and ER is reported to be expressed in lung adenocarcinoma alongside EGFR, with the two pathways engaging in crosstalk during carcinogenesis [1]. ER beta expression is specifically linked to resistance to EGFR tyrosine kinase inhibitors in EGFR-mutant lung adenocarcinoma, implying that ER-directed agents could plausibly modulate this axis [1].\n\nCAVEAT: The single retrieved source never tests tamoxifen itself, and the ER\u2013EGFR crosstalk mechanism is explicitly described as poorly understood [1]; ER expression\/association does not establish that a SERM produces clinical benefit, and tamoxifen's partial agonist activity could even have the opposite effect in lung tissue.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41597172\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"vinorelbine",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":5,
+  "n_dropped":14,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Vinorelbine is used clinically as weekly metronomic chemotherapy in advanced non-small cell lung cancer, the category encompassing lung adenocarcinoma, where it produces measurable myelosuppressive\/cytotoxic effects and survival-associated hematologic dynamics [2]. Metronomic low-dose cytotoxic administration of this kind is thought to act through antiangiogenic, immunomodulatory, and direct cytostatic effects on tumor tissue rather than purely replication-dependent cytotoxicity [4].\n\nCAVEAT: The retrieved sources document clinical use in NSCLC broadly and generic metronomic chemotherapy mechanisms, not any molecular target of vinorelbine nor any adenocarcinoma-specific pathway, so the mechanistic link to lung adenocarcinoma biology is inferred rather than directly evidenced; no target-disease association data were retrieved at all.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42979584\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43188978\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42829639\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42588704\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41943258\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"lenalidomide",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"pemetrexed",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":11,
+  "n_dropped":9,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Pemetrexed is an antifolate cytotoxic agent established as standard chemotherapy for non-squamous NSCLC, the histologic group that includes lung adenocarcinoma, and tumor cells can develop acquired resistance to it via SRC kinase\u2013mediated survival signaling, indicating an active pharmacodynamic interaction with lung tumor biology [8]. It is embedded in current lung adenocarcinoma treatment regimens, including platinum\u2013pemetrexed backbones combined with osimertinib, amivantamab, or brigatinib in EGFR-, ERBB2-, and ALK-driven disease, with documented tumor responses [1][2][3][9][10].\n\nCAVEAT: The link is pharmacological\/clinical rather than target-driven \u2014 pemetrexed acts on folate-dependent nucleotide synthesis common to all proliferating cells, and none of the retrieved sources identify a lung adenocarcinoma\u2013specific molecular target or driver gene for the drug, so \"mechanistic link to lung adenocarcinoma biology\" may be overstated if the question demands target-level specificity.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43127206\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42871688\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42682576\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43060583\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43027820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42919469\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43087943\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42466433\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42645370\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"ibrutinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Ibrutinib is described as a tyrosine kinase inhibitor active against EGFR-mutated non-small cell lung cancer that suppresses lung cancer cell proliferation and migration, and it reduced tumor progression, pain, and bone destruction in a lung cancer bone metastasis model [2]. Consistent with activity on the ERBB family beyond EGFR, ibrutinib blocked neurotensin\/NTSR1-driven HER4 (Y1284) phosphorylation and downstream ERK signaling in lung cancer cell lines [1].\n\nCAVEAT: Both sources are preclinical (cell lines and a mouse metastasis model) and address \"lung cancer\"\/NSCLC broadly rather than lung adenocarcinoma specifically; ibrutinib's primary target is BTK, so the ERBB\/EGFR effects may reflect off-target covalent kinase binding at concentrations not achievable clinically, and no clinical efficacy data are cited.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42117825\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41318137\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"bortezomib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":16,
+  "rounds":1,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: The only retrieved source with mechanistic relevance describes PSMD14\/RPN11, the 19S proteasome-associated deubiquitinase, as a regulator of protein homeostasis whose stabilization of oncogenic substrates drives cell cycle progression, metastasis and drug resistance across cancers [3]. This implies that perturbing the ubiquitin\u2013proteasome system\u2014the pathway bortezomib acts on\u2014can be oncologically relevant, but none of the retrieved sources test bortezomib or proteasome inhibition in lung adenocarcinoma [1,2,3,4].\n\nCAVEAT: The inference is entirely indirect\u2014[3] concerns a different proteasome subunit\/enzymatic activity (deubiquitination, not the 20S catalytic \u03b25 site) and makes no lung adenocarcinoma\u2013specific claim, so the apparent link may be generic to all proliferating cells rather than reflecting LUAD biology.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43176340\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42589257\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42729688\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42723219\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"ruxolitinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":17,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: JAK1\/STAT3 signaling is mechanistically implicated in lung adenocarcinoma, with CXCL9 acting via CXCR3 to activate JAK1\/STAT3 and drive migration, invasion, and immunotherapy response [1]; ruxolitinib is a JAK-pathway inhibitor whose pharmacological relevance in a lung adenocarcinoma patient is documented, albeit for suppressing BRAF\/MEK-inhibitor\u2013induced hyperinflammation rather than the tumor itself [2]. The link to disease biology is therefore pathway-level (JAK inhibition intersecting a signaling axis shown to drive LUAD progression) rather than directly demonstrated anti-tumor pharmacology.\n\nCAVEAT: None of the retrieved sources test ruxolitinib against lung adenocarcinoma cells or tumors \u2014 [1] implicates JAK1\/STAT3 without evaluating the drug, and [2] uses ruxolitinib purely as an immunosuppressant for a treatment toxicity, so the mechanistic connection is inferred and could reflect host immune effects (potentially even antagonizing anti-tumor immunity) rather than a therapeutic tumor-intrinsic target.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42784916\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42125703\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42842873\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"adagrasib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":8,
+  "n_dropped":11,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Adagrasib is a covalent inhibitor that locks the GDP-bound state of mutant KRAS via a cryptic binding pocket, and is approved for previously treated KRAS G12C-mutant NSCLC, with a PFS benefit over docetaxel in KRYSTAL-12 and intracranial activity [6]. KRAS G12C mutations occur in 10\u201315% of lung adenocarcinomas, and adagrasib has demonstrated objective responses in pretreated KRAS G12C+ NSCLC, including prospective trials in elderly\/poor-performance-status patients and case-level activity in KRAS G12C\/STK11\/KEAP1-mutant lung adenocarcinoma [3][2].\n\nCAVEAT: The link is allele-restricted rather than disease-wide\u2014benefit applies only to the KRAS G12C subset of lung adenocarcinoma, and responses are typically short-lived due to polyclonal and adaptive resistance (e.g., secondary KRAS alterations, MUC1-C\/NF-\u03baB\u2013driven EMT) [2][7][8].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43169205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42528143\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43186728\/",
+   "https:\/\/europepmc.org\/article\/PMC\/PMC13451124",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42688109\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42511798\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42557306\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42283833\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"gefitinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":5,
+  "n_dropped":15,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Gefitinib is a first-generation EGFR tyrosine kinase inhibitor approved for advanced NSCLC harboring EGFR mutations, and is highly effective in EGFR-mutant disease including stage IV lung adenocarcinoma [1][4]. Its activity is driven by direct EGFR pathway blockade \u2014 a validated target in lung adenocarcinoma whose pharmacophore is used as a template for new EGFR-directed agents [3] \u2014 with clinical benefit limited by acquired resistance via bypass alterations such as BRAF V600E or Src\/STAT3 signaling [2][5].\n\nCAVEAT: The retrieved evidence is dominated by case reports and preclinical\/cell-line work rather than randomized trial data, and durable benefit is restricted to the EGFR-mutant subset, so the mechanistic link does not generalize to EGFR-wild-type lung adenocarcinoma.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42833150\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42249509\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42511824\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"furosemide",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"imatinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":20,
+  "rounds":1,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"omeprazole",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Omeprazole has been used as a preconditioning agent in KRAS G12C-mutant NSCLC cells and xenografts prior to combined XPO1 inhibitor (selinexor) plus sotorasib treatment, a setting in which resistance is driven by EGFR and AURKA\/Ran\u2013XPO1 nuclear export signaling [1]. Its benzimidazole scaffold belongs to a chemical class repeatedly reported to yield antiproliferative anticancer activity, offering a chemotype-level rationale but not a defined target in lung adenocarcinoma [2].\n\nCAVEAT: Neither source identifies a validated omeprazole target in lung adenocarcinoma \u2014 the NSCLC study positions it only as an adjunct\/preconditioning agent to another drug combination [1], and benzimidazole class activity [2] is a scaffold generalization, not evidence that omeprazole itself engages lung adenocarcinoma biology; no target\u2013disease association data were retrieved.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42607542\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42627504\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"amlodipine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":18,
+  "rounds":1,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The retrieved sources describe lung adenocarcinoma as a non-small cell lung cancer arising in peripheral glandular lung tissue, typically in smokers, without reference to calcium channel pharmacology or amlodipine's targets [1]. The only calcium-related source concerns STIM\/Orai store-operated calcium entry in cardiovascular pathophysiology (vasoconstriction, hypertension, atherosclerosis, pulmonary hypertension) and does not address amlodipine's L-type channel targets or any oncogenic pathway in lung adenocarcinoma [2].\n\nCAVEAT: Absence of retrieved evidence is not evidence of absence \u2014 calcium signaling is broadly implicated in proliferation, and a targeted search of amlodipine's voltage-gated calcium channel subunits against lung adenocarcinoma genomic\/expression data could reveal an association these two sources simply do not cover.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/40922884\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42503223\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"lorlatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":12,
+  "n_dropped":6,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Lorlatinib is a brain-penetrant third-generation ALK tyrosine kinase inhibitor that targets the oncogenic ALK fusion kinase, a well-established driver in lung adenocarcinoma, where ALK rearrangements (most commonly EML4-ALK) occur in roughly 2-11% of NSCLC [3][8][10]. Its clinical activity in this disease is demonstrated by durable responses in ALK-fusion lung adenocarcinoma, including rare fusion partners such as STRN-ALK and MYO5C-ALK, in acquired EML4-ALK arising after osimertinib resistance, and by markedly superior first-line progression-free survival versus crizotinib in the CROWN trial [2][5][6][10].\n\nCAVEAT: The retrieved evidence is dominated by single-patient case reports, and resistance via ALK kinase-domain mutations (e.g., I1171N\/G1269A) or bypass MET amplification shows the ALK-dependency is not absolute, so benefit is confined to the biomarker-selected ALK\/ROS1-driven subset rather than lung adenocarcinoma generally [1][12].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42698585\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42793623\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43041481\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42485678\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42656778\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42755474\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43116283\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43058996\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42326343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42170281\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"trametinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":7,
+  "n_dropped":13,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Trametinib is a MEK1\/2 inhibitor that blocks the RAS\/RAF\/MEK\/ERK cascade, and combined with dabrafenib it is the recommended first-line therapy for BRAF V600E-mutant NSCLC, with documented clinical efficacy in BRAF V600E-mutant lung adenocarcinoma [3][5]. The same pathway dependence underlies its use in EGFR-mutant lung adenocarcinoma, where RAS\/RAF\/MEK activation (including acquired BRAF V600E or BRAF-AGK fusion) drives TKI resistance that is reversed by adding trametinib [1][2][7], and in KRAS G12C-mutant lung cancer where MEK inhibition is being explored to overcome resistance [4].\n\nCAVEAT: Much of the lung adenocarcinoma-specific evidence here is from case reports and small phase I\/preclinical studies [1][2][3][5], so clinical benefit may be confined to the small BRAF V600E subset rather than reflecting broad activity in lung adenocarcinoma generally.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42267361\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41913938\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43132541\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42256653\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141115\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43188864\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"single_pass",
+  "drug":"palbociclib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":16,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Palbociclib is a CDK4\/6 inhibitor, and CDK4 alterations are common in lung adenocarcinoma, with CDK4\/6 inhibitors already tested in LUAD patient-derived organoids, cell lines, and clinical trials [1]. The relevant downstream biology \u2014 the RB1\u2013E2F1 axis that CDK4\/6 activity controls \u2014 is functionally operative in lung cancer, where it drives transcriptional programs supporting tumor progression [3].\n\nCAVEAT: The same source reports only modest clinical responses and intrinsic\/acquired resistance driven by stemness pathways (e.g., HES1) [1], so a plausible target-pathway link does not imply meaningful single-agent activity in lung adenocarcinoma.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42365328\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42511755\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43120589\/"
+  ],
+  "trace":[
+
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"venetoclax",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":19,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Venetoclax is used as the backbone of BCL-2\u2013directed therapy (described here in a venetoclax-based AML regimen), and BCL-2 is reported as a shared molecular marker expressed at high levels in EGFR L858R\u2013mutant lung adenocarcinoma [1]. This implies that anti-apoptotic BCL-2 signaling can be operative in lung adenocarcinoma, providing a mechanistic rationale for BCL-2 inhibition in that tumor context [1].\n\nCAVEAT: The only supporting source is a single case report describing BCL-2 immunopositivity, with no demonstration that lung adenocarcinoma cells are BCL-2\u2013dependent or that venetoclax has antitumor activity in this disease \u2014 BCL-2 expression alone frequently fails to predict venetoclax sensitivity in solid tumors.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41574242\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"venetoclax\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"BCL-2\" OR BCL2 OR \"BH3 mimetic\" OR \"BH3 profiling\" OR \"MCL-1\") AND (",
+   "retrieve: 7 new records",
+   "verify: 1 kept, 14 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"ABT-199\" OR \"ABT-737\" OR \"ABT-263\" OR navitoclax OR BCL2L1 OR \"BCL-x",
+   "retrieve: 5 new records",
+   "verify: 1 kept, 19 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"tepotinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":2,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Tepotinib is a selective MET tyrosine kinase inhibitor targeting aberrant MET receptor signalling, which drives tumour cell proliferation and migration in NSCLC [6], and is standard-of-care therapy for NSCLC harbouring MET exon 14 skipping mutations [5][1]. Its activity is clinically demonstrated in MET-altered disease including biopsy-confirmed lung adenocarcinoma with METex14 skipping [2], and in METex14-skipping and MET-amplified NSCLC where type Ib MET inhibitors show clinical activity until acquired resistance emerges [3].\n\nCAVEAT: The mechanistic link is specific to the ~3\u20134% of NSCLC with MET alterations [5], so tepotinib is not mechanistically relevant to lung adenocarcinoma biology broadly; also, several retrieved sources are case reports or real-world adherence\/safety analyses rather than mechanistic studies [1][2][4][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43005273\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42442843\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42735493\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42712153\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42728536\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42741742\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"tepotinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 6 kept, 2 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"atorvastatin",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":22,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Statins inhibit HMG-CoA reductase, the rate-limiting enzyme of the mevalonate pathway, and exert anticancer effects in non-small-cell lung cancer cells, of which adenocarcinoma is a major subtype [2]. Sensitivity to this effect is modulated by intracellular cholesterol status, with high basal or compensatory upregulation of mevalonate pathway enzymes including HMGCR conferring statin resistance, indicating a defined drug\u2013target\u2013tumor axis rather than a nonspecific effect [2].\n\nCAVEAT: The retrieved evidence concerns statins as a class in NSCLC cell lines, not atorvastatin specifically nor lung adenocarcinoma specifically, and in vitro antiproliferative effects at pharmacologically uncertain concentrations may not translate to clinical benefit; the other retrieved source [1] is an unrelated case report contributing no mechanistic support.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43172249\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43020531\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"atorvastatin\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"HMG-CoA reductase\" OR HMGCR OR \"mevalonate pathway\") AND (\"lung aden",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 14 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"protein prenylation\" OR geranylgeranylation OR \"geranylgeranyl pyrop",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 22 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"loratadine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":14,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Loratadine has been directly tested in lung adenocarcinoma (LUAD) cells and a LUAD xenograft model, where an off-target effect triggered autophagy-mediated apoptosis via deactivation of JNK, p38 and STAT3 signaling through PP2A-dependent and -independent pathways [3]. Independently, its on-target action \u2014 blockade of the histamine H1 receptor (HRH1) \u2014 relieved histamine\/HRH1-driven regulatory T cell suppression of CD8+ T cells and reduced early lung metastatic seeding in mice [2], giving both tumor-intrinsic and immune-microenvironmental routes relevant to lung tumor biology.\n\nCAVEAT: Both supporting studies are preclinical (cell lines, xenografts, murine metastasis models), the LUAD-intrinsic effect is explicitly an \"off-target\" action [3] that may require drug concentrations unattainable at antihistamine doses, and the metastasis work [2] concerns metastatic seeding rather than primary lung adenocarcinoma; no clinical outcome data are present in these sources.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42125848\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42977840\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/39886963\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42653391\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"loratadine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"HRH1\" OR \"histamine receptor H1\" OR \"histamine H1 receptor\") AND (\"l",
+   "retrieve: 4 new records",
+   "verify: 3 kept, 9 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"loratadine\" OR \"desloratadine\" OR \"antihistamine\" OR \"H1-antihistami",
+   "retrieve: 6 new records",
+   "verify: 4 kept, 14 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"sunitinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":23,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"sunitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"VEGFR2\" OR \"KDR\" OR \"PDGFRB\" OR \"KIT\" OR \"FLT3\" OR \"RET\" OR \"CSF1R\" ",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"sunitinib\" OR \"SU11248\") AND (\"lung adenocarcinoma\" OR \"lung cancer\"",
+   "retrieve: 7 new records",
+   "verify: 0 kept, 23 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"brigatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":5,
+  "n_dropped":11,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Brigatinib is an ALK tyrosine kinase inhibitor used to treat ALK-rearranged (EML4::ALK) non-small cell lung cancer, including lung adenocarcinoma, where the oncogenic fusion kinase drives tumor growth [1][5]. Its activity is target-specific and mutation-dependent: it has been used after alectinib\/lorlatinib failure in a patient whose EML4::ALK tumor acquired ALK I1171N and G1269A resistance mutations, producing tumor regression [1], and it is a standard first-line ALK TKI option in EML4-ALK-positive NSCLC [5].\n\nCAVEAT: The strongest supporting clinical evidence here is a single case report [1] plus observational\/pharmacovigilance cohorts [3][4][5] rather than target-disease association scores or mechanistic\/preclinical data; also, the benefit applies only to the ALK-rearranged subset of lung adenocarcinoma, not the disease broadly.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43047343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43084214\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43106619\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"brigatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EML4-ALK\" OR \"ALK fusion\" OR \"ALK rearrangement\") AND (\"kinase domai",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 11 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"anaplastic lymphoma kinase\" OR \"ALK fusion\" OR \"EML4-ALK\") AND (\"con",
+   "retrieve: 0 new records",
+   "verify: 5 kept, 11 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"crizotinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":11,
+  "rounds":2,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Crizotinib is an ALK tyrosine kinase inhibitor that produces substantial, durable tumor regression in ALK-rearranged non-small cell lung cancer, with documented downstaging sufficient to enable surgical resection in N3-stage disease [1]. It additionally inhibits ROS1, and is used as a first-line targeted agent in ROS1 fusion-positive (e.g., SDC4-ROS1) lung adenocarcinoma before sequencing to next-generation ROS1 inhibitors [2][3].\n\nCAVEAT: The retrieved evidence is limited to case reports and a narrative review rather than controlled trials, and its benefit is restricted to the ALK\/ROS1-rearranged minority of lung adenocarcinomas \u2014 it has no established mechanistic relevance to the majority of lung adenocarcinomas lacking these fusions, and co-occurring alterations (e.g., EGFR\/ALK) complicate attribution of response [4].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42999646\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41903327\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42959768\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42979409\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"crizotinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"ALK rearrangement\" OR \"ALK fusion\" OR \"EML4-ALK\" OR \"ROS1 fusion\" OR",
+   "retrieve: 7 new records",
+   "verify: 4 kept, 11 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"azacitidine",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":15,
+  "rounds":3,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The single retrieved source describes a lung adenocarcinoma patient (EGFR L858R) who developed a therapy-related myeloid neoplasm after chemotherapy, radiation, and icotinib, but it addresses a hematologic secondary malignancy rather than any action of azacitidine on lung adenocarcinoma biology [1]. No retrieved source identifies a target, pathway, or epigenetic mechanism linking azacitidine to lung adenocarcinoma pathogenesis or treatment.\n\nCAVEAT: Azacitidine is a hypomethylating agent with well-known DNA methyltransferase targets, and relevant mechanistic literature (e.g., epigenetic reprogramming in solid tumors) may simply be absent from this retrieval set, so the lack of evidence here reflects retrieval coverage rather than a demonstrated absence of linkage.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42991272\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"azacitidine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"DNMT1\" OR \"DNMT3A\" OR \"DNA methyltransferase\" OR \"DNA hypermethylati",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 15 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"viral mimicry\" OR \"endogenous retrovirus\" OR \"ERV\" OR \"dsRNA sensing",
+   "retrieve: 0 new records",
+   "verify: 1 kept, 15 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"erlotinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":16,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Erlotinib is an oral first-generation tyrosine kinase inhibitor of the epidermal growth factor receptor (EGFR), approved for advanced non-small cell lung cancer harboring EGFR mutations [1]. Lung adenocarcinoma is the NSCLC subtype in which this oncogenic driver is targeted, as illustrated by a durable complete response in a patient with EGFR-mutant metastatic lung adenocarcinoma treated with EGFR TKI therapy [1].\n\nCAVEAT: The only retrieved source is a single case report focused on a dermatologic adverse effect, so the mechanistic claim rests on its background statement rather than on retrieved trial, genomic, or target-disease association data; efficacy is also confined to EGFR-mutant tumors, not lung adenocarcinoma generally.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42249509\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"erlotinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EGFR\" AND (\"tyrosine kinase inhibitor\" OR \"kinase inhibition\") AND (",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 15 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"epidermal growth factor receptor\" OR EGFR OR ERBB1 OR HER1) AND (\"lu",
+   "retrieve: 1 new records",
+   "verify: 1 kept, 16 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"allopurinol",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":14,
+  "rounds":2,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: Allopurinol inhibits xanthine oxidase and thereby limits purine salvage, a rationale used to complement IMPDH-directed blockade of guanosine biosynthesis in lung cancer [1]. This purine-depletion strategy was tested clinically only as an adjunct to irinotecan plus mycophenolate mofetil in relapsed small cell lung cancer, not in adenocarcinoma [1].\n\nCAVEAT: The only retrieved evidence concerns small cell lung cancer, a biologically distinct neuroendocrine tumor; upregulated guanosine biosynthesis may not be a dependency in lung adenocarcinoma, and allopurinol's role was adjunctive rather than independently antitumor.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41904847\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"allopurinol\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"xanthine oxidoreductase\" OR \"xanthine oxidase\" OR XDH OR \"purine sal",
+   "retrieve: 7 new records",
+   "verify: 1 kept, 14 dropped",
+   "assess: WEAK",
+   "critique: SUPPORTED",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"olaparib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":19,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Olaparib acts via PARP1, an enzyme central to DNA damage repair, and inhibition of PARP1 activity impairs repair in cancer cells [3]; in lung adenocarcinoma this is mechanistically relevant because LUAD tumors can harbor homologous recombination gene defects such as *BRCA2* or *BRCA1* mutations, including alongside *EGFR* driver mutations [1,2]. A reported case of *BRCA2*-mutated LUAD with small-cell transformation after EGFR-TKI failure was treated with olaparib combined with temozolomide and atezolizumab, linking PARP inhibition to an actionable LUAD subgroup [1].\n\nCAVEAT: The supporting lung adenocarcinoma evidence is limited to single-patient case reports [1,2] with no controlled trial or target\u2013disease association data, so the clinical relevance of PARP inhibition in LUAD \u2014 and whether BRCA mutations in this context confer true HRD-driven sensitivity \u2014 remains unproven.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41971422\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42923081\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41538326\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"olaparib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"PARP1\" OR \"PARP inhibitor\" OR \"poly(ADP-ribose) polymerase\" OR \"homo",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 13 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"PARP trapping\" OR \"PARylation\" OR \"poly(ADP-ribosyl)ation\" OR \"singl",
+   "retrieve: 6 new records",
+   "verify: 3 kept, 19 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"osimertinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":9,
+  "n_dropped":7,
+  "rounds":2,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Osimertinib is a third-generation EGFR tyrosine kinase inhibitor that is the standard therapy for EGFR-mutant (including T790M-positive) lung adenocarcinoma, where it produces durable responses by blocking oncogenic EGFR signaling in tumors driven by exon 19 deletions or L858R [6][4][7]. Its mechanistic specificity for this disease is further evidenced by on-target resistance alterations such as EGFR C797S and bypass\/histologic escape routes including acquired BRAF V600E, PI3K-AKT signaling, and small-cell or squamous transformation [8][5][1][9].\n\nCAVEAT: The retrieved sources are largely case reports and resistance-focused studies rather than primary efficacy trials, so the magnitude and durability of benefit\u2014and whether it extends beyond the EGFR-mutant subset of lung adenocarcinoma\u2014are not directly established by these citations.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43159992\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43100864\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42904154\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42957218\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42757013\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141214\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42548887\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609808\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"osimertinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EGFR\" AND (\"T790M\" OR \"L858R\" OR \"exon 19 deletion\") AND (\"tyrosine ",
+   "retrieve: 8 new records",
+   "verify: 9 kept, 7 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"dacomitinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":4,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Dacomitinib is an EGFR tyrosine kinase inhibitor used to treat EGFR-mutant non-small cell lung cancer, including lung adenocarcinoma harbouring rare activating mutations such as exon 21 L833V\/H835L and exon 19 L747P [1][2][3]. Its antitumour activity is driven by blockade of mutant EGFR signalling, inducing apoptosis in EGFR-mutant lung cancer cells and producing clinical responses superior to first-generation TKIs in exon 21-mutated NSCLC [3][4].\n\nCAVEAT: The retrieved clinical evidence is dominated by single-patient case reports and a small retrospective cohort [1][2][4], so the precise breadth of benefit across lung adenocarcinoma subtypes (particularly EGFR wild-type disease) is not established by these sources.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141578\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42164113\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43134024\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42222664\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"dacomitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"omeprazole",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":6,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: A single preclinical study used omeprazole as a preconditioning agent before combined XPO1 inhibition (selinexor) and KRAS G12C inhibition (sotorasib) in KRAS G12C-mutant NSCLC cells and mouse xenografts, placing it within a Ran\u2013XPO1\/AURKA-linked resistance pathway relevant to KRAS-mutant lung cancer [1]. Separately, omeprazole is cited only as an example of a clinically used benzimidazole, a scaffold whose derivatives are being explored for antiproliferative activity \u2014 a chemical-class observation rather than evidence for omeprazole itself [2].\n\nCAVEAT: The retrieved sources never state omeprazole's own molecular target or mechanism in lung adenocarcinoma cells \u2014 it appears as an adjunct\/preconditioning agent in a combination regimen [1], and the benzimidazole link [2] is scaffold-level guilt-by-association, so the apparent connection could be pharmacokinetic (e.g., altering exposure to the active drugs) rather than a genuine mechanistic link to tumor biology.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42607542\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42627504\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"omeprazole\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"docetaxel",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":4,
+  "rounds":3,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The only retrieved mention of docetaxel is its incidental use as cytotoxic chemotherapy (docetaxel plus cisplatin) prior to crizotinib in an ALK-positive NSCLC case, with stable disease as the outcome [2]. No retrieved source describes docetaxel's molecular target or any mechanistic link to lung adenocarcinoma biology; the remaining sources concern EGFR-TKIs, ALK-TKIs, and KRAS G12C inhibitors [1][3][4].\n\nCAVEAT: Docetaxel is a widely used agent in NSCLC, so this retrieval set is almost certainly unrepresentative \u2014 absence of mechanistic sources here reflects a search gap rather than true absence of a pharmacological rationale, and a targeted search on microtubule\/tubulin biology could change the verdict.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42999646\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42267361\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43169205\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"docetaxel\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"class III beta-tubulin\" OR TUBB3 OR \"beta-tubulin\" OR \"microtubule s",
+   "retrieve: 0 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"STMN1\" OR \"stathmin\" OR \"MAPT\" OR \"tau protein\" OR \"ABCB1\" OR \"P-gly",
+   "retrieve: 0 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"pralsetinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":2,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Pralsetinib is a selective oral tyrosine kinase inhibitor of RET, and RET fusions (e.g., CCDC6-RET) are established driver oncogenes in lung adenocarcinoma [3][5]. Clinical data from the ARROW Phase I\/II trial and case reports demonstrate durable antitumor responses to pralsetinib in RET fusion-positive NSCLC\/lung adenocarcinoma, with selective RET inhibitors now used as first-line and induction therapy in this setting [4][2][6].\n\nCAVEAT: The mechanistic link is restricted to the RET fusion-positive subset (a minority of lung adenocarcinomas), and acquired on-target resistance mutations such as RET kinase domain insertions limit durability [3].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43116283\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42444892\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42199509\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42996935\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43141771\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41821900\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"pralsetinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 6 kept, 2 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"fluvoxamine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":16,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"fluvoxamine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"sigma-1 receptor\" OR SIGMAR1 OR \"sigma 1 receptor\" OR \"acid sphingom",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"selective serotonin reuptake inhibitor\" OR SSRI OR fluoxetine OR ser",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"montelukast",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":14,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Montelukast sodium has been tested directly in lung cancer cell lines, including the lung adenocarcinoma line A549, where it was examined alone and with cisplatin for effects on cell viability, apoptosis, cell cycle distribution, and antioxidant gene expression [2]. This indicates a cell-intrinsic pharmacological interaction with lung adenocarcinoma cells plausibly involving apoptotic and redox\/oxidative-stress pathways rather than only its airway anti-inflammatory role [2].\n\nCAVEAT: The single supporting source is an in vitro study whose retrieved abstract is truncated before the results, so the direction of effect is unknown \u2014 montelukast could have been neutral or even antagonistic to cisplatin efficacy (\"differential modulation\" [2]) \u2014 and no target-disease association data or in vivo\/clinical evidence was retrieved to confirm a causal mechanistic link.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42125848\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41229446\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"montelukast\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"cysteinyl leukotriene receptor 1\" OR CysLT1R OR CYSLTR1 OR \"leukotri",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 14 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"cysteinyl leukotriene\" OR CYSLTR1 OR CYSLTR2 OR LTC4S OR ALOX5AP OR ",
+   "retrieve: 0 new records",
+   "verify: 2 kept, 14 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"levothyroxine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":15,
+  "rounds":3,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: No target\u2013disease association scores were retrieved for levothyroxine or thyroid hormone receptors in lung adenocarcinoma, and the single retrieved source describes only panhypopituitarism\/AVP deficiency arising from pituitary stalk involvement in a lung adenocarcinoma patient, which speaks to hormone-replacement need rather than to any role of levothyroxine in tumour biology [1]. Thus the available evidence supports at most a supportive\/endocrine-replacement context, not a mechanistic link to adenocarcinoma pathogenesis or progression [1].\n\nCAVEAT: The retrieval may simply be sparse \u2014 thyroid hormone signalling (e.g., TR\u03b1\/TR\u03b2 or integrin \u03b1v\u03b23-mediated proliferative effects) could have a genuine mechanistic connection to lung cancer that is documented in literature not surfaced here, so this verdict reflects absence of retrieved evidence rather than demonstrated absence of a link.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42781622\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"levothyroxine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"thyroid hormone\" OR thyroxine OR T4 OR triiodothyronine) AND (\"integ",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 15 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"tetraiodothyroacetic acid\" OR tetrac OR \"thyrointegrin\" OR \"thyroid ",
+   "retrieve: 0 new records",
+   "verify: 1 kept, 15 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"lisinopril",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":16,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"lisinopril\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"angiotensin-converting enzyme\" OR \"ACE inhibitor\" OR ACE1 OR \"angiot",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"ACE2\" OR \"angiotensin-(1-7)\" OR \"Ang-(1-7)\" OR \"MAS1\" OR \"MAS recept",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"capmatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":7,
+  "n_dropped":7,
+  "rounds":2,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Capmatinib is a selective MET tyrosine kinase inhibitor and, with tepotinib, constitutes standard-of-care therapy for NSCLC harboring MET exon 14 skipping mutations [2], with activity also pursued in MET-amplified disease [3][5]. Mechanistically, aberrant MET activation drives proliferation, survival, migration and angiogenesis in NSCLC and additionally serves as a convergent bypass resistance pathway in EGFR-mutant lung adenocarcinoma, so MET inhibition directly targets an established oncogenic driver in this tumor type [6][7].\n\nCAVEAT: The retrieved evidence is largely case reports, reviews, and an early-phase combination trial covering NSCLC broadly rather than lung adenocarcinoma specifically, and MET alterations account for only a small fraction (~1%) of oncogenic drivers [7], so the mechanism applies to a narrow molecularly defined subset rather than lung adenocarcinoma in general; resistance also limits durability [5].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43005273\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42802808\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42894563\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42898856\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41981677\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41595127\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"capmatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"MET exon 14 skipping\" OR \"MET amplification\" OR \"c-MET\" OR \"hepatocy",
+   "retrieve: 6 new records",
+   "verify: 7 kept, 7 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"afatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":5,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Afatinib is an EGFR tyrosine kinase inhibitor used to treat EGFR-mutant non-small cell lung cancer, directly targeting the oncogenic driver kinase in this disease [3]. Clinical reports document durable responses in lung adenocarcinoma driven by specific EGFR alleles, including exon 18 PACC-type variants and a G719A\/H773L compound mutation with >54 months progression-free survival on first-line afatinib [1][2].\n\nCAVEAT: The retrieved evidence is limited to case reports, and the same sources show that EGFR mutation status alone does not guarantee benefit\u2014primary afatinib resistance occurs even in genotypes predicted to respond [1]\u2014so the mechanistic link applies only to the EGFR-mutant subset of lung adenocarcinoma, not the disease broadly.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43004990\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43121567\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43009907\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"afatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EGFR\" OR \"ERBB2\" OR \"HER2\" OR \"pan-HER\" OR \"ErbB family\") AND (\"irre",
+   "retrieve: 0 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"afatinib\" OR \"ErbB family blocker\") AND (\"LUX-Lung\" OR \"randomized p",
+   "retrieve: 0 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"sotorasib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":14,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Sotorasib is a covalent inhibitor that locks the KRAS G12C oncoprotein in its GDP-bound state via a cryptic binding pocket, and it is regulatory-approved for previously treated KRAS G12C-mutant NSCLC with demonstrated PFS and OS superiority over docetaxel in CodeBreaK 200 [5]. KRAS mutations are a dominant driver in lung adenocarcinoma (~32%), signalling through MAPK\/ERK and PI3K\/AKT and shaping an immunosuppressive microenvironment, and sotorasib produces documented clinical responses, including intracranial ones, in KRAS G12C-mutated lung adenocarcinoma [6][3].\n\nCAVEAT: The benefit is restricted to the G12C allele and is often short-lived\u2014responses are attenuated by co-occurring TP53\/STK11\/KEAP1 mutations and acquired resistance [4][5], and assay misclassification (e.g., KRAS G12Y read as G12C) can yield apparent non-response in patients who never had the target [2].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43056511\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42974405\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42891951\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42990959\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42511798\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42707601\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"sotorasib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"KRAS G12C\" OR \"KRAS p.G12C\") AND (STK11 OR LKB1 OR KEAP1 OR TP53) AN",
+   "retrieve: 7 new records",
+   "verify: 6 kept, 9 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"STK11\" OR \"LKB1\" OR \"KEAP1\" OR \"NRF2\") AND (\"KRAS\" OR \"MAPK\" OR \"ERK",
+   "retrieve: 5 new records",
+   "verify: 6 kept, 14 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"entrectinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":2,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Entrectinib is a potent ROS1\/NTRK tyrosine kinase inhibitor approved for metastatic non-small cell lung cancer, and is used clinically in patients with ROS1 fusion-positive metastatic lung adenocarcinoma, including SDC4-ROS1 fusions [1][2]. Its CNS penetrance makes it effective against ROS1-driven disease with brain metastases, and it is also deployed against acquired ROS1 fusions arising as a bypass resistance pathway in EGFR-mutant lung adenocarcinoma [4][6].\n\nCAVEAT: The retrieved sources are predominantly case reports emphasizing toxicity (cardiotoxicity, bradycardia, renal injury) rather than controlled efficacy data, so they establish that entrectinib targets a driver oncogene in lung adenocarcinoma but do not themselves quantify its antitumor benefit; moreover, the mechanism applies only to the small ROS1\/NTRK fusion-positive subset, not lung adenocarcinoma broadly [1][5][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43121835\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41903327\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42480609\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42326343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43065475\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41837926\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"entrectinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 6 kept, 2 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"gemcitabine",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":7,
+  "rounds":1,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Gemcitabine is described as a critical chemotherapeutic agent used in lung adenocarcinoma (LUAD), establishing a direct therapeutic link to the disease [1]. Its activity in LUAD is modulated by tumor metabolic state, with DHTKD1-driven glycolysis suppressing cuproptosis and conferring gemcitabine resistance, indicating that LUAD mitochondrial\/metabolic biology mechanistically intersects with the drug's effect [1].\n\nCAVEAT: The single retrieved source addresses resistance rather than gemcitabine's primary molecular target, and no target\u2013disease association data were retrieved; the link may reflect generic cytotoxic chemotherapy use in LUAD rather than any adenocarcinoma-specific mechanism.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43108612\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"gemcitabine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"abiraterone",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":14,
+  "rounds":3,
+  "rationale":"VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The single retrieved source is a case report in which abiraterone (with leuprolide) was used to treat a metachronous prostatic adenocarcinoma in a patient who separately had ALK+ lung adenocarcinoma, with no evidence that the drug acted on lung tumor biology [1]. No retrieved target-disease association data or mechanistic studies link abiraterone's target (androgen-axis steroidogenesis) to lung adenocarcinoma pathogenesis.\n\nCAVEAT: Absence of retrieved evidence is not evidence of absence \u2014 androgen receptor\/CYP17A1 signaling could have a real but unretrieved role in lung adenocarcinoma, and this single case report was never designed to address mechanism.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42077583\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"abiraterone\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"CYP17A1\" OR \"CYP17\" OR \"steroid 17alpha-hydroxylase\" OR \"androgen re",
+   "retrieve: 7 new records",
+   "verify: 1 kept, 14 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"CYP17A1\" OR \"HSD3B1\" OR \"3beta-hydroxysteroid dehydrogenase\" OR \"int",
+   "retrieve: 0 new records",
+   "verify: 1 kept, 14 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"enzalutamide",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":8,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"enzalutamide\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"androgen receptor\" OR \"AR signaling\" OR \"androgen signalling\" OR NR3",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"MDV3100\" OR \"Xtandi\" OR \"AR antagonist\" OR \"androgen receptor antago",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"propranolol",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":14,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"propranolol\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"ADRB2\" OR \"beta2-adrenergic receptor\" OR \"\u03b22-adrenergic receptor\" OR",
+   "retrieve: 6 new records",
+   "verify: 0 kept, 14 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"norepinephrine\" OR noradrenaline OR epinephrine OR catecholamine OR ",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 14 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"paclitaxel",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":18,
+  "rounds":3,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: The retrieved sources document only that nab-paclitaxel is used as a line of systemic therapy in advanced lung adenocarcinoma (e.g., nab-paclitaxel plus Endostar after progression on osimertinib-based regimens), without describing any target- or pathway-level mechanism [2]. No retrieved source describes paclitaxel's molecular target or links it to lung adenocarcinoma-specific biology such as EGFR\/ERBB2 signaling, p53\/DNA-repair pathways, or immune escape [1][3][4].\n\nCAVEAT: Paclitaxel's well-established microtubule-targeting mechanism and its standard role in NSCLC chemotherapy may be genuine but simply absent from this retrieval set, so the low score could reflect poor retrieval rather than a weak biological link.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43156577\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42818644\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43010933\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42923200\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"paclitaxel\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"TUBB3\" OR \"beta-tubulin\" OR \"class III beta-tubulin\" OR \"microtubule",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 13 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"tubulin\" OR \"microtubule\") AND (\"paclitaxel\" OR \"docetaxel\" OR \"taxa",
+   "retrieve: 6 new records",
+   "verify: 4 kept, 18 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"vemurafenib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":15,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"vemurafenib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"BRAF V600E\" OR \"BRAF-mutant\" OR \"MAPK pathway\" OR \"ERK signaling\") A",
+   "retrieve: 7 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"RAF dimerization\" OR \"paradoxical ERK activation\" OR \"CRAF\" OR \"RAF1",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"amlodipine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":8,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"amlodipine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"L-type calcium channel\" OR \"voltage-gated calcium channel\" OR CACNA1",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"dihydropyridine\" OR nifedipine OR nimodipine OR felodipine OR nicard",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"lorlatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":8,
+  "n_dropped":0,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: ALK rearrangements (most commonly EML4-ALK, plus rare partners such as STRN, OSBPL9, and MYO5C) are well-established oncogenic drivers in lung adenocarcinoma, occurring in roughly 2\u201311% of NSCLC [3][5][8]. Lorlatinib is a third-generation ALK tyrosine kinase inhibitor with broad activity across ALK resistance mutations and high CNS penetration, producing clinical responses in ALK-fusion lung adenocarcinoma both first-line and after earlier-generation TKI failure or as acquired ALK fusion following osimertinib resistance [2][4][5][6].\n\nCAVEAT: The supporting evidence here is almost entirely single-patient case reports rather than controlled trial or functional genomic data, and the mechanism is driver-dependent \u2014 lorlatinib has no demonstrated link to ALK-wild-type lung adenocarcinoma biology, which is the large majority of cases.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42698585\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42793623\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43041481\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42485678\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42656778\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42755474\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"lorlatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 0 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"sorafenib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":21,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Sorafenib exhibits direct antiproliferative activity against the A549 lung adenocarcinoma cell line (IC50 \u2248 9.51 \u03bcM) and is used as a reference multikinase\/VEGFR-2 inhibitor in NSCLC-directed drug design [2]. Its activity in LUAD is modulated by tumor-intrinsic biology, with COL11A1 expression identified as a driver of sorafenib resistance in LUAD via TCGA-based and A549 functional validation, implying an engaged drug\u2013target axis in this tumor type [1].\n\nCAVEAT: Both sources are indirect \u2014 one uses sorafenib only as a comparator compound and the other studies resistance rather than demonstrating clinical efficacy \u2014 so micromolar in vitro cytotoxicity may reflect nonspecific kinase polypharmacology rather than a validated lung adenocarcinoma driver pathway, and no clinical benefit in LUAD is supported by the retrieved evidence.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42972426\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42998399\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"sorafenib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"RAF1\" OR \"BRAF\" OR \"VEGFR-2\" OR \"KDR\" OR \"PDGFRB\" OR \"RAF\/MEK\/ERK\") ",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 14 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"RAF1\" OR \"CRAF\" OR \"BRAF\" OR \"VEGFR2\" OR \"KDR\" OR \"PDGFRB\" OR \"FLT3\"",
+   "retrieve: 7 new records",
+   "verify: 2 kept, 21 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"warfarin",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":15,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"warfarin\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"GAS6\" OR \"AXL receptor tyrosine kinase\" OR \"VKORC1\" OR \"vitamin K ep",
+   "retrieve: 7 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"TAM receptor\" OR MERTK OR TYRO3 OR PROS1 OR \"protein S\" OR \"matrix G",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"alectinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":6,
+  "n_dropped":9,
+  "rounds":2,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Alectinib is an ALK tyrosine kinase inhibitor targeting ALK rearrangements, which drive approximately 5% of non-small cell lung cancers, most commonly as EML4-ALK fusions, including lung adenocarcinoma [4]. Clinically, ALK-TKIs produce substantial and durable tumor regression in ALK-positive NSCLC [1], and adjuvant alectinib is established for resected ALK-positive NSCLC by the ALINA trial [3].\n\nCAVEAT: The mechanistic link applies only to the ALK-rearranged minority of lung adenocarcinomas, and even within that subset activity is fusion-partner dependent \u2014 a novel MYO5C-ALK fusion showed limited alectinib response with benefit only from lorlatinib [4], so alectinib is not a general lung adenocarcinoma agent.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42999646\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42911352\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42844043\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42485678\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42609205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43168594\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"alectinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 6 kept, 2 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EML4-ALK\" OR \"ALK fusion\" OR \"ALK rearrangement\") AND (\"tyrosine kin",
+   "retrieve: 7 new records",
+   "verify: 6 kept, 9 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"metformin",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":15,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"metformin\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"AMPK\" OR \"AMP-activated protein kinase\" OR \"PRKAA1\" OR \"LKB1\" OR \"ST",
+   "retrieve: 7 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"mitochondrial complex I\" OR NDUFS2 OR NDUFA13 OR \"electron transport",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"trametinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":18,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Trametinib inhibits MEK downstream of BRAF in the MAPK pathway, and its combination with dabrafenib is the recommended first-line therapy for BRAF V600E-mutant NSCLC, including lung adenocarcinoma [3]. It also has mechanistic relevance to MAPK-driven bypass resistance in EGFR-mutant lung adenocarcinoma, where acquired BRAF V600E or BRAF-AGK fusion emerging on EGFR-TKIs has been treated with EGFR-TKI plus trametinib-containing regimens with reported responses [1][2].\n\nCAVEAT: The retrieved support for the EGFR-resistance setting comes only from small case reports, and one report documents early resistance to dabrafenib\/trametinib [3], so mechanistic plausibility does not guarantee benefit outside BRAF-altered subsets.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42267361\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41913938\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"trametinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"MEK inhibition\" OR \"MEK1\/2\" OR \"MAPK pathway\") AND (\"lung adenocarci",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 13 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"MEK1\" OR \"MEK2\" OR \"MAP2K1\" OR \"MAP2K2\") AND (\"ERK phosphorylation\" ",
+   "retrieve: 5 new records",
+   "verify: 3 kept, 18 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"ceritinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":17,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Ceritinib is an ALK inhibitor and ALK rearrangement is a key oncogenic driver in non-small cell lung cancer, with ceritinib showing selective activity against ALK-positive NSCLC cell lines over normal cells [2]. ALK inhibitors including ceritinib are established targeted therapies that substantially improve outcomes in molecularly selected ALK-rearranged NSCLC patients [1][4].\n\nCAVEAT: The retrieved sources address NSCLC broadly rather than lung adenocarcinoma specifically, so the histology-level link is inferred rather than directly documented; the sources also note that low cytotoxicity, high dose requirements, and acquired resistance limit ceritinib's efficacy [2].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43047343\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43097867\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41934916\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42431869\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"ceritinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EML4-ALK\" OR \"ALK rearrangement\" OR \"anaplastic lymphoma kinase\") AN",
+   "retrieve: 7 new records",
+   "verify: 3 kept, 12 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"ALK-positive\" OR \"ALK-rearranged\" OR \"EML4-ALK\") AND (\"STAT3\" OR \"PI",
+   "retrieve: 6 new records",
+   "verify: 4 kept, 17 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"cetirizine",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":17,
+  "rounds":3,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: The only mechanistic evidence is that cetirizine acts as a histamine H1 receptor inverse agonist that suppresses cancer-associated fibroblast\u2013mediated ECM\/fibrotic remodeling, TGF-\u03b2 signaling, and epithelial\u2013mesenchymal transition, reducing metastasis in a triple-negative breast cancer model [4]. The remaining retrieved lung cancer sources involve cetirizine only as symptomatic antihistamine management of cutaneous manifestations (paraneoplastic eruptions, EGFR-TKI rash\/vasculitis), not as a modulator of tumor biology [1][2][3].\n\nCAVEAT: The CAF\/EMT mechanism was demonstrated exclusively in breast cancer models [4]; no retrieved source shows H1R-dependent signaling or cetirizine activity in lung adenocarcinoma cells or stroma, so extrapolation across tumor types is unsupported here.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42601934\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/39917172\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/39839354\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42036667\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"cetirizine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"histamine H1 receptor\" OR HRH1 OR \"H1-antihistamine\" OR \"H1 receptor",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 13 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (HRH1 OR \"histamine receptor H1\" OR \"histamine H1 receptor\" OR antihis",
+   "retrieve: 5 new records",
+   "verify: 4 kept, 17 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"selpercatinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":5,
+  "n_dropped":3,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Selpercatinib is a selective RET inhibitor used as standard-of-care therapy in RET fusion-positive non-small cell lung cancer, where RET fusions such as KIF5B::RET and CCDC6-RET act as key driver oncogenes in lung adenocarcinoma [2][4]. Clinical cases document tumor responses to selpercatinib in CCDC6-RET and KIF5B::RET lung adenocarcinoma, including on-target resistance via RET kinase domain alterations (e.g., p.L730_G731insL) and off-target bypass resistance via acquired TPM3::NTRK1 fusion, confirming that drug effect is mediated through RET kinase dependence [2][3][4].\n\nCAVEAT: The supporting evidence is drawn almost entirely from single-patient case reports rather than controlled trial or target-disease association data, so effect size and generalizability across RET-driven lung adenocarcinoma are not established here; also, the mechanism applies only to the RET fusion-positive subset, not lung adenocarcinoma broadly.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42780026\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42729323\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42245729\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42199509\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42503459\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"selpercatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"tamoxifen",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":1,
+  "n_dropped":12,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Tamoxifen acts on the estrogen receptor, and ER is reported to be expressed in lung adenocarcinoma, where ER\u2013EGFR crosstalk appears relevant to carcinogenesis [1]. ER beta expression is specifically associated with resistance to EGFR tyrosine kinase inhibitors in EGFR-mutant lung adenocarcinoma, suggesting that modulating ER signaling could plausibly influence lung adenocarcinoma biology [1].\n\nCAVEAT: The single retrieved source does not test tamoxifen itself, and it notes the ER\u2013EGFR crosstalk mechanism remains poorly understood; tamoxifen is a tissue-selective modulator whose effect on ER beta in lung tissue is not established here, so the link is inferential rather than demonstrated.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41597172\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"tamoxifen\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 7 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"estrogen receptor\" OR \"ESR1\" OR \"ESR2\" OR \"ER beta\" OR \"ER\u03b2\") AND (f",
+   "retrieve: 5 new records",
+   "verify: 1 kept, 12 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"17\u03b2-estradiol\" OR estradiol OR aromatase OR CYP19A1 OR GPER OR GPR30",
+   "retrieve: 0 new records",
+   "verify: 1 kept, 12 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"vinorelbine",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":20,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Vinorelbine is used as a cytotoxic anti-microtubule agent in advanced non-small cell lung cancer, including in weekly metronomic regimens where it is a standard comparator to paclitaxel [2]. Its class effect on microtubules has been tested directly in lung adenocarcinoma cell lines, including EGFR-TKI (erlotinib)-resistant derivatives, indicating a cell-intrinsic cytotoxic mechanism relevant to lung adenocarcinoma rather than merely an empirical clinical indication [4].\n\nCAVEAT: The retrieved sources provide no target\u2013disease association data and no lung adenocarcinoma-specific molecular target (e.g., tubulin isotype expression or dependency) for vinorelbine; its activity is a generic antiproliferative effect on dividing cells, so the \"mechanistic link to lung adenocarcinoma biology\" may be nonspecific, and [4] in fact raises the possibility of collateral chemoresistance to anti-microtubule agents in some lung adenocarcinoma contexts.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42979584\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43188978\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42829639\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/25875914\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"vinorelbine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"vinorelbine\" OR \"vinca alkaloid\") AND (\"microtubule\" OR \"tubulin pol",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 13 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"TUBB3\" OR \"beta-tubulin III\" OR \"class III beta-tubulin\" OR \"vinca d",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 20 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"lenalidomide",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":16,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"lenalidomide\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"cereblon\" OR CRBN OR \"CRL4-CRBN\" OR \"cereblon E3 ligase\" OR IKZF1 OR",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"CSNK1A1\" OR \"casein kinase 1 alpha\" OR SALL4 OR ZFP91 OR GSPT1 OR IK",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"pemetrexed",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":7,
+  "n_dropped":9,
+  "rounds":2,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Pemetrexed is an antifolate chemotherapeutic established as a standard agent for non-squamous NSCLC, the histologic category that includes lung adenocarcinoma, and is used as the chemotherapy backbone combined with targeted agents (brigatinib in ALK-rearranged, amivantamab in EGFR exon 20 insertion lung adenocarcinoma) with documented tumor regression and disease control [1][2][3][7]. Its antiproliferative effect on lung adenocarcinoma cells is biologically modifiable: chronic pemetrexed exposure in NSCLC lines selects for SRC kinase\u2013driven survival signaling that confers acquired resistance and is reversible by SRC inhibition, indicating a genuine drug\u2013tumor-cell mechanistic interaction rather than incidental co-administration [7].\n\nCAVEAT: The link is to generic nucleotide\/folate-dependent proliferation rather than to any lung adenocarcinoma\u2013specific driver biology, and none of the retrieved sources directly demonstrate pemetrexed's molecular target (e.g., thymidylate synthase) or histology-specific determinants of sensitivity \u2014 the adenocarcinoma association here is largely clinical\/contextual, and most citations are single-patient case reports [1][2][3][5][6].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43039865\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43127206\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42871688\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42682576\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42129900\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42919469\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"pemetrexed\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"thymidylate synthase\" OR \"dihydrofolate reductase\" OR \"glycinamide r",
+   "retrieve: 8 new records",
+   "verify: 7 kept, 9 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"ibrutinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":13,
+  "rounds":2,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Ibrutinib is a covalent tyrosine kinase inhibitor with activity beyond BTK against ERBB-family kinases, and it blocked neurotensin\/NTSR1-driven HER4 Y1284 phosphorylation and downstream ERK signaling in lung cancer cell lines including the adenocarcinoma line NCI-H522 [1]. It has also been characterized as an inhibitor of EGFR-mutated NSCLC that suppresses lung cancer cell proliferation and migration and reduces tumor progression in an in vivo bone metastasis model [2].\n\nCAVEAT: Both sources are preclinical cell-line\/animal studies with no clinical validation in lung adenocarcinoma patients, and the ERBB-family inhibition reported may be off-target activity occurring at concentrations above those achievable at ibrutinib's approved BTK-directed dosing.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42117825\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41318137\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"ibrutinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"Bruton tyrosine kinase\" OR BTK OR ERBB4 OR HER4) AND (\"lung adenocar",
+   "retrieve: 7 new records",
+   "verify: 2 kept, 13 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"bortezomib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"WEAK",
+  "verdict_num":1,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":12,
+  "rounds":2,
+  "rationale":"VERDICT: WEAK\n\nMECHANISM: The only retrieved source with any mechanistic relevance describes the proteasome-associated deubiquitinase PSMD14\/RPN11 as a regulator of protein homeostasis that stabilizes oncogenic substrates driving cell cycle progression, apoptosis evasion, metastasis and drug resistance, implying that the ubiquitin\u2013proteasome system is a tractable cancer vulnerability [3]. No retrieved source names bortezomib, demonstrates proteasome inhibition in lung adenocarcinoma models, or links proteasome activity to lung adenocarcinoma\u2013specific drivers, since the NSCLC-focused sources concern KRAS^G12C inhibitor resistance programs and BTNL9-mediated p53\/cell-cycle suppression rather than proteasome biology [1,2].\n\nCAVEAT: The inference rests entirely on a generic pan-cancer review of a proteasome subunit [3] rather than any bortezomib- or lung adenocarcinoma-specific evidence; proteasome dependency is near-universal in proliferating cells, so this reasoning would \"support\" a link to almost any tumor type and may reflect non-specific cytotoxicity rather than lung adenocarcinoma biology.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43176340\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42589257\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42729688\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"bortezomib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"proteasome inhibition\" OR \"26S proteasome\" OR \"20S proteasome\" OR PS",
+   "retrieve: 7 new records",
+   "verify: 3 kept, 12 dropped",
+   "assess: WEAK",
+   "critique: SUPPORTED",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"ruxolitinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":2,
+  "n_dropped":14,
+  "rounds":3,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: Lung adenocarcinoma progression and immunotherapy response have been linked to CXCL9-driven signaling through the CXCR3\/JAK1\/STAT3 axis, implicating JAK1 \u2014 a target of ruxolitinib \u2014 in LUAD migration, invasion and apoptosis phenotypes [1]. Ruxolitinib has additionally been administered in the LUAD setting, though in that report for control of BRAF\/MEK inhibitor\u2013induced HLH-like hyperinflammation rather than for antitumor effect [2].\n\nCAVEAT: Neither source tests ruxolitinib itself against LUAD tumor cells \u2014 the JAK1 link is inferred from pathway mapping in [1], and the only actual clinical use retrieved [2] is toxicity management, so the drug\u2013disease connection may be pharmacologic convenience rather than tumor-intrinsic mechanism; no target-disease association scores were available to corroborate.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42784916\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42125703\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"ruxolitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"JAK1\" OR \"JAK2\" OR \"JAK\/STAT\" OR \"STAT3\") AND (\"JAK inhibitor\" OR \"J",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 14 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"INCB018424\" OR \"INC424\" OR \"JAK1\/2 inhibitor\" OR \"AZD1480\" OR \"fedra",
+   "retrieve: 0 new records",
+   "verify: 2 kept, 14 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"adagrasib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":5,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Adagrasib is a KRAS^G12C inhibitor targeting a driver mutation present in 10\u201315% of lung adenocarcinomas, with demonstrated objective responses in pretreated KRAS^G12C+ NSCLC [3]. Target engagement is further supported by on-target resistance biology, with ctDNA monitoring showing emergence of polyclonal KRAS alterations at progression in a KRAS^G12C-mutant lung adenocarcinoma treated with adagrasib [2].\n\nCAVEAT: The retrieved evidence is limited to a single-arm phase II trial and a case report, so efficacy magnitude, durability, and the toxicity profile (e.g., hepatotoxicity signals when sequenced after immune checkpoint inhibitors [1]) remain incompletely characterized, and benefit applies only to the KRAS^G12C-mutant subset rather than lung adenocarcinoma broadly.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43169205\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42528143\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43186728\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"adagrasib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"gefitinib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":12,
+  "rounds":2,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Gefitinib is a first-generation EGFR tyrosine kinase inhibitor approved for advanced NSCLC harboring EGFR mutations, and it is used clinically in EGFR-mutant lung adenocarcinoma, including cases achieving durable complete response [4][1]. Its mechanism targets EGFR signaling\u2014a validated driver pathway in lung adenocarcinoma\u2014with resistance arising via bypass alterations such as acquired BRAF V600E in EGFR exon 19-deleted lung adenocarcinoma, further confirming on-pathway activity [2][3].\n\nCAVEAT: The retrieved evidence is dominated by case reports and chemistry\/cell-line work rather than randomized trial data, and gefitinib's benefit is restricted to the EGFR-mutant subset\u2014so the link is to a molecularly defined subgroup, not lung adenocarcinoma as a whole.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42994820\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42833150\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42249509\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"gefitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"EGFR\" OR \"epidermal growth factor receptor\") AND (\"exon 19 deletion\"",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 12 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"furosemide",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":8,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"furosemide\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"NKCC1\" OR \"SLC12A2\" OR \"Na-K-2Cl cotransporter\" OR \"sodium potassium",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"bumetanide\" OR \"loop diuretic\" OR \"carbonic anhydrase IX\" OR CA9 OR ",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"imatinib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"INSUFFICIENT_EVIDENCE",
+  "verdict_num":0,
+  "scorable":true,
+  "failure":null,
+  "n_citations":0,
+  "n_dropped":22,
+  "rounds":3,
+  "rationale":"(no citations passed verification)",
+  "citations":[
+
+  ],
+  "trace":[
+   "plan_query[1]: \"imatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"PDGFRA\" OR \"PDGFRB\" OR \"PDGFR\" OR \"KIT\" OR \"c-KIT\" OR \"ABL1\" OR \"DDR",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"DDR1\" OR \"discoidin domain receptor 1\" OR \"c-Abl\" OR \"Abl kinase\" OR",
+   "retrieve: 6 new records",
+   "verify: 0 kept, 22 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"sertraline",
+  "label":0,
+  "stratum":"non_oncology",
+  "score":null,
+  "verdict":"PLAUSIBLE",
+  "verdict_num":2,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":11,
+  "rounds":2,
+  "rationale":"VERDICT: PLAUSIBLE\n\nMECHANISM: An integrated in silico repurposing pipeline using TCGA-LUAD\/LUSC and PPI network analysis nominated sertraline as a dual binder of the shared hub targets CDK1 and TOP2A in NSCLC, implicating interference with cell-cycle progression and DNA topoisomerase function in lung adenocarcinoma [1]. Broader preclinical literature supports sertraline having anticancer activity via modulation of tumor survival, stress-adaptation, and therapy-resistance pathways, providing a general mechanistic rationale beyond its SSRI action [3].\n\nCAVEAT: The only LUAD-specific evidence is computational (transcriptomic\/docking) with no retrieved in vitro, in vivo, or clinical validation in lung adenocarcinoma, and the supporting review is cross-tumor rather than LUAD-focused \u2014 so the association may be a docking artifact and achievable plasma concentrations may be far below those needed for CDK1\/TOP2A inhibition.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42136240\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42121269\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/40874450\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"sertraline\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 6 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"sertraline\" OR \"SSRI\" OR \"selective serotonin reuptake inhibitor\") A",
+   "retrieve: 6 new records",
+   "verify: 3 kept, 11 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"dabrafenib",
+  "label":1,
+  "stratum":"luad_approved",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":4,
+  "n_dropped":4,
+  "rounds":1,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Dabrafenib inhibits mutant BRAF V600E, an oncogenic driver present in approximately 1%-2% of non-small cell lung cancers, and dabrafenib plus the MEK inhibitor trametinib is the recommended first-line therapy for BRAF V600E-mutant NSCLC, including lung adenocarcinoma [2][3]. BRAF V600E also arises as an acquired bypass-pathway alteration driving resistance to EGFR-TKIs in EGFR-mutant lung adenocarcinoma, providing a further mechanistic rationale for BRAF-directed inhibition in this tumour type [1].\n\nCAVEAT: The supporting evidence here is largely case reports [1][2][3] rather than randomised trial data, and the benefit is restricted to the small BRAF V600E-mutant subset \u2014 dabrafenib has no established mechanistic link to BRAF-wild-type lung adenocarcinoma, and resistance can occur even in mutant cases [2].",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43155455\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/41913938\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42256653\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42858609\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"dabrafenib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 4 kept, 4 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "arm":"graph",
+  "drug":"palbociclib",
+  "label":0,
+  "stratum":"other_cancer",
+  "score":null,
+  "verdict":"STRONG",
+  "verdict_num":3,
+  "scorable":true,
+  "failure":null,
+  "n_citations":3,
+  "n_dropped":16,
+  "rounds":3,
+  "rationale":"VERDICT: STRONG\n\nMECHANISM: Palbociclib's target axis is directly implicated in lung adenocarcinoma, where CDK4 alterations are common and CDK4\/6 inhibitors have been tested in patient-derived organoids, cell lines, and clinical trials, albeit with only modest responses due to stemness-associated resistance [1]. The downstream RB1\u2013E2F1 pathway that CDK4\/6 inhibition acts through is also an active transcriptional regulatory axis in lung cancer, supporting biological relevance of this node [3].\n\nCAVEAT: The same source reports that clinical responses to CDK4\/6 inhibitors in lung adenocarcinoma are only modest and limited by resistance [1], so a valid mechanistic link does not imply meaningful single-agent therapeutic benefit, and the resistance mechanism may dominate in most patients.",
+  "citations":[
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42365328\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/42511755\/",
+   "https:\/\/pubmed.ncbi.nlm.nih.gov\/43120589\/"
+  ],
+  "trace":[
+   "plan_query[1]: \"palbociclib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"CDK4\/6\" OR CDK4 OR CDK6 OR \"cyclin D1\" OR CCND1) AND (\"RB1\" OR retin",
+   "retrieve: 7 new records",
+   "verify: 3 kept, 12 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"PD-0332991\" OR PD0332991 OR abemaciclib OR ribociclib OR trilaciclib",
+   "retrieve: 4 new records",
+   "verify: 3 kept, 16 dropped",
+   "assess: STRONG",
+   "critique: NEEDS_EVIDENCE",
+   "chair: STRONG"
+  ]
+ }
+]

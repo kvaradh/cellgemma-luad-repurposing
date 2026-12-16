@@ -182,6 +182,12 @@ def run_arms(arms: dict, panel, llm, key: str,
                 "n_citations": len(cites),
                 "n_dropped": res.get("n_dropped", 0),
                 "rounds": res.get("round", 1),
+                # Nonzero means a retrieval round failed while earlier rounds
+                # had already found citations, so the verdict rests on an
+                # INCOMPLETE search. Carried into the row and the dossier
+                # because the whole point of raising RetrievalFailed is that a
+                # reader can tell a thin search from a thin literature.
+                "retrieval_failures": res.get("retrieval_failures", 0),
                 "rationale": res.get("rationale", ""),
                 "citations": [c.url for c in cites],
                 "trace": res.get("trace", []),
@@ -228,6 +234,10 @@ def write_dossier(records: list[dict], path: Path) -> None:
                   f"{rec['n_citations']} verified citations, "
                   f"{rec['n_dropped']} rejected by the verifier, "
                   f"{rec['rounds']} retrieval round(s)", ""]
+        if rec.get("retrieval_failures"):
+            lines += [f"**{rec['retrieval_failures']} retrieval round(s) failed "
+                      f"outright**, so this assessment rests on an incomplete "
+                      f"search and should be rerun.", ""]
         if rec["rationale"]:
             lines += [rec["rationale"], ""]
         if rec["citations"]:
@@ -318,8 +328,24 @@ def main() -> None:
             # Resume rather than pay for the same candidates twice. This pass
             # costs money and 40 minutes; a rerun after an interruption should
             # cost only what is left.
-            done = {json.loads(l)["drug"] for l in journal.read_text().splitlines()
-                    if l.strip()}
+            # A FAILED ROW IS NOT A DONE ROW. Counting ERROR and REFUSED as
+            # finished makes the resume permanent: a candidate whose retrieval
+            # timed out is skipped on every later run, stays in the dossier as
+            # an error, and the only recovery is deleting the journal and
+            # paying for all 24 again. Verified: with a journal holding one
+            # ERROR row, the pass reported "3 of 3 already done, 0 to go" and
+            # retried nothing. Europe PMC timed out on 1 of 3 candidates in
+            # this project's own rehearsal, so this path is the common case,
+            # not a corner of it.
+            journalled = [json.loads(l) for l in journal.read_text().splitlines()
+                          if l.strip()]
+            done = {r["drug"] for r in journalled
+                    if r["verdict"] not in ("ERROR", "REFUSED")}
+            retrying = [r["drug"] for r in journalled
+                        if r["verdict"] in ("ERROR", "REFUSED")]
+            if retrying:
+                print(f"retrying {len(retrying)} candidate(s) that failed "
+                      f"earlier: {', '.join(retrying)}")
             if done:
                 before = len(panel)
                 panel = panel[~panel["drug"].isin(done)].reset_index(drop=True)
@@ -327,8 +353,16 @@ def main() -> None:
                       f"done, {len(panel)} to go")
         records = run_arms({"graph": run_agent}, panel, llm, key, journal=journal)
         if journal.exists():
-            records = [json.loads(l) for l in journal.read_text().splitlines()
-                       if l.strip()]
+            # Keep the LAST row per drug. The journal is append-only, so a
+            # retried candidate has both its old failure and its new result in
+            # the file; without this the dossier would list it twice, once as
+            # an error and once as an assessment.
+            latest: dict[str, dict] = {}
+            for line in journal.read_text().splitlines():
+                if line.strip():
+                    rec = json.loads(line)
+                    latest[rec["drug"]] = rec
+            records = list(latest.values())
         write_dossier(records, Path(args.dossier))
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(records, indent=1))

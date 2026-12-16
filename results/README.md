@@ -16,6 +16,11 @@ and no cluster can check the claims rather than take them on trust.
 | `failure_mode.csv` | 227 | per-compound accuracy on all genes vs on signature genes, before and after restricting to genes the drug actually moved | `scripts/17_connectivity_vs_measured.py` |
 | `comparison_discovery.md` | — | the CellGemma-vs-classical-L1000 comparison, written as a report with its own caveats | `scripts/12_compare_methods.py` |
 | `comparison_profile_agreement.csv` | — | per-compound agreement between a CellGemma prediction and an L1000 profile | `scripts/12_compare_methods.py` |
+| `evidence_panel_both.json` | 108 | the agent evaluation: every drug in both arms with its verdict, citations, rounds and full node trace. The stopping-rule numbers and the AUROCs are read from here | `scripts/05_evidence.py` |
+
+`comparison_disagreements.csv` is the three drugs the two agent arms scored
+differently, kept because the disagreements are the finding rather than the
+AUROC gap.
 
 Everything above is one generation: the **complete benchmark arm of 16 Dec
 2026**, 376 compounds run and 372 scored. Earlier partial arms (96 and 189

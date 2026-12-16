@@ -36,7 +36,10 @@ from typing import Callable, TypedDict
 
 from langgraph.graph import END, StateGraph
 
-from .evidence import Citation, evidence_prompt, gather, search_epmc, verify_citation
+from .evidence import (
+    Citation, RetrievalFailed, evidence_prompt, gather, search_epmc,
+    verify_citation,
+)
 
 LLM = Callable[[str], str]
 
@@ -61,6 +64,10 @@ class AgentState(TypedDict, total=False):
     queries: list[str]
     citations: list[Citation]
     n_dropped: int
+    # Rounds whose Europe PMC call failed while earlier rounds already held
+    # citations. Nonzero means the verdict rests on an INCOMPLETE search, so
+    # a reader can tell a thin evidence base from a thin literature.
+    retrieval_failures: int
     target_assoc: dict[str, float]
     verdict: str
     rationale: str
@@ -127,7 +134,30 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         returns the same papers adds nothing and shows up as "0 new records" in
         the trace instead of inflating the evidence count.
         """
-        found = search_epmc(state["queries"][-1], page_size=8)
+        # A LATER ROUND'S OUTAGE MUST NOT DISCARD EARLIER ROUNDS. search_epmc
+        # raises RetrievalFailed on a transport failure, which is right -- an
+        # outage is not an absence of literature. But the first round is a
+        # fixed query and later rounds are model-written, so by round 3 the
+        # state usually already holds verified citations. Letting the exception
+        # out of the graph there throws all of them away and forces the whole
+        # candidate to be rerun. Observed in this project: Europe PMC timed out
+        # on disulfiram's round-3 query after two rounds had succeeded.
+        #
+        # So: fail the CANDIDATE only when nothing was ever retrieved. Otherwise
+        # record the failed query in the trace and assess on what is in hand,
+        # where the missing search is visible to a reader rather than silent.
+        try:
+            found = search_epmc(state["queries"][-1], page_size=8)
+        except RetrievalFailed as exc:
+            if not state.get("citations"):
+                raise
+            return {
+                "trace": state.get("trace", []) + [
+                    f"retrieve: FAILED ({type(exc).__name__}), keeping "
+                    f"{len(state['citations'])} citation(s) from earlier rounds"
+                ],
+                "retrieval_failures": state.get("retrieval_failures", 0) + 1,
+            }
         seen = {c.pmid or c.pmcid for c in state.get("citations", [])}
         new = [c for c in found if (c.pmid or c.pmcid) not in seen]
         return {
