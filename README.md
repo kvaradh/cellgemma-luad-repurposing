@@ -234,6 +234,15 @@ it is allowed to count, assess the verified evidence, criticise that assessment,
 and either stop or search again, up to three rounds. A paper the verifier
 rejects never reaches the model, and the model may cite only what it was given.
 
+Retrieval goes to Europe PMC first and falls through to PubMed when Europe PMC
+cannot be reached at all, which matters because a 503 there used to turn every
+candidate into a retrieval failure. An index that answers wins even when it
+answers with nothing, since an empty result set from a healthy index is a real
+statement about the literature and is never retried elsewhere. The verification
+rule is the same for both, and every citation records which index served it,
+because a PubMed-served run searched a different corpus and is not a repeat of
+the Europe PMC run that produced the delivered dossier.
+
 The output is a dossier of citations per candidate, and the STRONG to
 INSUFFICIENT_EVIDENCE verdict beside it is an annotation on that evidence rather
 than the finding. That is a measured decision, not modesty: the agent's weakness
