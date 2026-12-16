@@ -1,4 +1,4 @@
-# Would more rounds help? A design, and why it is not run yet
+# Would more rounds help? Experiment A says fix the verifier first
 
 The loop's round cap is `MAX_ROUNDS = 3`. That number was chosen, not measured.
 The obvious experiment is to sweep it -- 3, 6, 10 rounds on hard candidates --
@@ -30,7 +30,31 @@ Raising the cap under those conditions buys more searches whose results cannot
 pass verification. **The planner and the verifier are working against each
 other, and that is the thing to fix before spending anything on rounds.**
 
-## Experiment A -- free, no model calls, run this first
+## Experiment A -- RUN, 16 December. Result first
+
+**97 verified citations become 171 when the target is supplied, and round 2
+goes from 8 to 52.** Per round, verified citations drug-name-only against
+with-target: round 1 81 -> 103, round 2 **8 -> 52**, round 3 8 -> 16. The Hub
+has curated targets for 48 of the 54 panel drugs. So the rounds that currently
+return almost nothing return six and a half times as much once the verifier is
+allowed to keep what the planner was told to look for. Reproduce with
+`python3 scripts/27_target_verification.py --offline`; output in
+`results/target_verification.json`.
+
+Caveats, all three stated in the README beside the table: the rounds 2-3 figures
+are a **lower bound** (the trace truncated queries to 70 characters, so later
+queries were replayed as repaired prefixes, and Europe PMC answered 503 for part
+of the run, leaving 81 of 132 queries covered); gene-symbol matching is on word
+boundaries and case-sensitive for short symbols, because a substring test
+rescues "MET" from *metastasis* and inflated the first version of this result by
+about a tenth; and **a paper about the target is not a paper about the drug**,
+which is the interpretive cost of the change rather than a measurement problem.
+
+**What this means for the sweep.** The cap is not the binding constraint, and a
+sweep run before the verifier is fixed would measure a loop that discards most
+of what it finds. Fix the verification first, then sweep.
+
+## Experiment A -- the design, as it was written
 
 Replaying a Europe PMC query costs nothing: the API is open, no key, 10 req/s.
 So the retrieval half of the loop can be re-measured offline.

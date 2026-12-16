@@ -1,0 +1,317 @@
+{
+ "per_round": {
+  "1": {
+   "queries": 33,
+   "records": 264,
+   "drug_only": 81,
+   "with_target": 103,
+   "no_target_known": 4
+  },
+  "2": {
+   "queries": 27,
+   "records": 216,
+   "drug_only": 8,
+   "with_target": 52,
+   "no_target_known": 2
+  },
+  "3": {
+   "queries": 21,
+   "records": 168,
+   "drug_only": 8,
+   "with_target": 16,
+   "no_target_known": 1
+  }
+ },
+ "detail": [
+  {
+   "drug": "sunitinib",
+   "round": 1,
+   "gained": 2,
+   "targets": [
+    "CSF1R",
+    "FGFR1",
+    "FLT1"
+   ],
+   "query": "\"sunitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung can"
+  },
+  {
+   "drug": "sunitinib",
+   "round": 3,
+   "gained": 1,
+   "targets": [
+    "CSF1R",
+    "FGFR1",
+    "FLT1"
+   ],
+   "query": "(\"sunitinib\" OR \"SU11248\") AND (\"lung adenocarcinoma\" OR \"lu"
+  },
+  {
+   "drug": "brigatinib",
+   "round": 2,
+   "gained": 7,
+   "targets": [
+    "ALK",
+    "EGFR"
+   ],
+   "query": "(\"EML4-ALK\" OR \"ALK fusion\" OR \"ALK rearrangement\") AND ()"
+  },
+  {
+   "drug": "brigatinib",
+   "round": 3,
+   "gained": 4,
+   "targets": [
+    "ALK",
+    "EGFR"
+   ],
+   "query": "(\"anaplastic lymphoma kinase\" OR \"ALK fusion\" OR \"EML4-ALK\")"
+  },
+  {
+   "drug": "crizotinib",
+   "round": 1,
+   "gained": 3,
+   "targets": [
+    "ALK",
+    "MET"
+   ],
+   "query": "\"crizotinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung ca"
+  },
+  {
+   "drug": "crizotinib",
+   "round": 2,
+   "gained": 6,
+   "targets": [
+    "ALK",
+    "MET"
+   ],
+   "query": "(\"ALK rearrangement\" OR \"ALK fusion\" OR \"EML4-ALK\" OR \"ROS1 "
+  },
+  {
+   "drug": "azacitidine",
+   "round": 1,
+   "gained": 1,
+   "targets": [
+    "DNMT1",
+    "DNMT3A"
+   ],
+   "query": "\"azacitidine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung c"
+  },
+  {
+   "drug": "azacitidine",
+   "round": 2,
+   "gained": 1,
+   "targets": [
+    "DNMT1",
+    "DNMT3A"
+   ],
+   "query": "(\"DNMT1\" OR \"DNMT3A\" OR \"DNA methyltransferase\")"
+  },
+  {
+   "drug": "erlotinib",
+   "round": 1,
+   "gained": 3,
+   "targets": [
+    "EGFR",
+    "NR1I2"
+   ],
+   "query": "\"erlotinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung can"
+  },
+  {
+   "drug": "erlotinib",
+   "round": 2,
+   "gained": 5,
+   "targets": [
+    "EGFR",
+    "NR1I2"
+   ],
+   "query": "(\"EGFR\" AND (\"tyrosine kinase inhibitor\" OR \"kinase inhibiti"
+  },
+  {
+   "drug": "osimertinib",
+   "round": 2,
+   "gained": 6,
+   "targets": [
+    "EGFR"
+   ],
+   "query": "(\"EGFR\" AND (\"T790M\" OR \"L858R\" OR \"exon 19 deletion\"))"
+  },
+  {
+   "drug": "dacomitinib",
+   "round": 1,
+   "gained": 3,
+   "targets": [
+    "EGFR",
+    "ERBB2",
+    "ERBB4"
+   ],
+   "query": "\"dacomitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung c"
+  },
+  {
+   "drug": "docetaxel",
+   "round": 2,
+   "gained": 1,
+   "targets": [
+    "BCL2",
+    "MAP2",
+    "MAP4"
+   ],
+   "query": "(\"class III beta-tubulin\" OR TUBB3 OR \"beta-tubulin\")"
+  },
+  {
+   "drug": "montelukast",
+   "round": 2,
+   "gained": 3,
+   "targets": [
+    "ALOX5",
+    "CYSLTR1"
+   ],
+   "query": "(\"cysteinyl leukotriene receptor 1\" OR CysLT1R OR CYSLTR1)"
+  },
+  {
+   "drug": "montelukast",
+   "round": 3,
+   "gained": 1,
+   "targets": [
+    "ALOX5",
+    "CYSLTR1"
+   ],
+   "query": "(\"cysteinyl leukotriene\" OR CYSLTR1 OR CYSLTR2 OR LTC4S OR A"
+  },
+  {
+   "drug": "lisinopril",
+   "round": 2,
+   "gained": 2,
+   "targets": [
+    "ACE",
+    "ACE2"
+   ],
+   "query": "(\"angiotensin-converting enzyme\" OR \"ACE inhibitor\" OR ACE1)"
+  },
+  {
+   "drug": "afatinib",
+   "round": 1,
+   "gained": 3,
+   "targets": [
+    "EGFR",
+    "ERBB2",
+    "ERBB4"
+   ],
+   "query": "\"afatinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung canc"
+  },
+  {
+   "drug": "afatinib",
+   "round": 2,
+   "gained": 4,
+   "targets": [
+    "EGFR",
+    "ERBB2",
+    "ERBB4"
+   ],
+   "query": "(\"EGFR\" OR \"ERBB2\" OR \"HER2\" OR \"pan-HER\" OR \"ErbB family\")"
+  },
+  {
+   "drug": "afatinib",
+   "round": 3,
+   "gained": 1,
+   "targets": [
+    "EGFR",
+    "ERBB2",
+    "ERBB4"
+   ],
+   "query": "(\"afatinib\" OR \"ErbB family blocker\") AND (\"LUX-Lung\")"
+  },
+  {
+   "drug": "entrectinib",
+   "round": 1,
+   "gained": 1,
+   "targets": [
+    "ALK",
+    "NTRK1",
+    "NTRK2"
+   ],
+   "query": "\"entrectinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung c"
+  },
+  {
+   "drug": "gemcitabine",
+   "round": 1,
+   "gained": 1,
+   "targets": [
+    "CMPK1",
+    "RRM1",
+    "RRM2"
+   ],
+   "query": "\"gemcitabine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung c"
+  },
+  {
+   "drug": "abiraterone",
+   "round": 2,
+   "gained": 1,
+   "targets": [
+    "CYP11B1",
+    "CYP17A1"
+   ],
+   "query": "(\"CYP17A1\" OR \"CYP17\" OR \"steroid 17alpha-hydroxylase\")"
+  },
+  {
+   "drug": "abiraterone",
+   "round": 3,
+   "gained": 1,
+   "targets": [
+    "CYP11B1",
+    "CYP17A1"
+   ],
+   "query": "(\"CYP17A1\" OR \"HSD3B1\" OR \"3beta-hydroxysteroid dehydrogenas"
+  },
+  {
+   "drug": "paclitaxel",
+   "round": 2,
+   "gained": 1,
+   "targets": [
+    "BCL2",
+    "MAP2",
+    "MAP4"
+   ],
+   "query": "(\"TUBB3\" OR \"beta-tubulin\" OR \"class III beta-tubulin\")"
+  },
+  {
+   "drug": "vemurafenib",
+   "round": 1,
+   "gained": 4,
+   "targets": [
+    "BRAF",
+    "RAF1"
+   ],
+   "query": "\"vemurafenib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung c"
+  },
+  {
+   "drug": "amlodipine",
+   "round": 2,
+   "gained": 1,
+   "targets": [
+    "CACNA1C",
+    "CACNA1D",
+    "CACNA1F"
+   ],
+   "query": "(\"L-type calcium channel\" OR \"voltage-gated calcium channel\""
+  },
+  {
+   "drug": "alectinib",
+   "round": 1,
+   "gained": 1,
+   "targets": [
+    "ALK",
+    "MET"
+   ],
+   "query": "\"alectinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung can"
+  },
+  {
+   "drug": "alectinib",
+   "round": 2,
+   "gained": 6,
+   "targets": [
+    "ALK",
+    "MET"
+   ],
+   "query": "(\"EML4-ALK\" OR \"ALK fusion\" OR \"ALK rearrangement\") AND ()"
+  }
+ ]
+}
