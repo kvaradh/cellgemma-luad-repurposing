@@ -1339,11 +1339,12 @@ That overlap is a reported number, not an input.
 
 #### The candidate set is drawn from a partial screen, and says so
 
-The cluster is saturated -- all 34 GPUs busy, the array 10th of 130 pending
-jobs, and the shortest remaining time on anything running is 10 hours -- so the
-realistic figure is **a few hundred compounds, around 300 overnight**, with the
-full 2,201 well past Wednesday. The shortlist is therefore built from a prefix
-of the library and in practice a small one.
+The cluster is contending hard -- down to 2 running tasks from 7, 18 jobs ahead
+in the queue, one free GPU on the partition and nothing freeing for over a day
+-- so the final figure is **350 to 600 compounds screened**, of which about 40%
+are scorable, giving **a usable pool in the low hundreds**. The shortlist is
+therefore built from a small prefix of the library, and the rest of this section
+is written for that case rather than for a finished screen.
 
 That prefix is **an unbiased random sample**, because the library order is
 shuffled with a recorded seed and read in strides -- a point that is load-bearing
@@ -1398,14 +1399,41 @@ algorithm needs a floor.
 What changes with n is not the spread but **what the shortlist means**, and
 that is reported rather than left implicit:
 
-| Compounds screened | Selectable pool | Shortlist as a share of it |
-|---:|---:|---:|
-| 320 *(measured)* | **134** | **18%** |
-| ~700 | ~290 | ~8% |
-| 2,201 | ~900 | ~3% |
+| Compounds screened | Selectable pool | Share | Picks the scoring chose |
+|---:|---:|---:|---:|
+| 350 | ~90 | **27%** | **12 of 24** |
+| 450 | ~115 | 21% | 13 of 24 |
+| 600 | ~156 | 15% | 12 of 24 |
+| 2,201 | ~600 | 4% | 17 of 24 |
 
-The pool column is the measured 42% scorable rate applied to the screened
-count, not the screened count itself.
+Pool is the measured 42% scorable rate applied to the screened count, then the
+generic-response filter; the last column is explained below.
+
+#### What stops being meaningful at this scale -- say it before you are asked
+
+Two statistics degrade at a few hundred compounds, and one of them was
+misleading at *every* size:
+
+- **Mechanism entropy is degenerate and is no longer printed.** It is 1.00
+  whenever every pick is a distinct mechanism class, which is almost always,
+  because the library has hundreds of classes and the per-mechanism cap never
+  binds. It was 1.00 at every screen size from 350 to 2,201 in simulation, and
+  it is 1.00 both when every class has one candidate and when every class has
+  three. Quoting it as evidence of diversity would be quoting a constant.
+- **About half the shortlist is not chosen by the scoring at all.** The
+  statistic that does move is how many picks came from a class with more than
+  one candidate, where the coherence, genotype and stability weighting actually
+  decided something. At 350 compounds screened that is **12 of 24**; at the full
+  library **17 of 24**. The other picks were the only candidate in their class,
+  so the diversity constraint placed them and the scoring had no say. This is
+  now printed beside the funnel and written into the candidate table as
+  `picks_chosen_within_class`.
+
+So the honest sentence at this scale is: **the panel's breadth is real, and
+roughly half of its composition is the diversity constraint rather than the
+model's scoring.** The thin-class list names which rows those are. That is not
+a failure of the selector -- it is what selecting 24 compounds from a pool of
+ninety looks like, and it stops being true as the screen fills in.
 
 At the full library a 24-compound shortlist is a genuine selection from what
 was available. At a hundred-odd compounds it is a third of everything
@@ -1415,9 +1443,11 @@ the share and, above 20%, says in the output that the set should be read as a
 written into the table as well, beside the screened fraction.
 
 This is also why the "absent from the sample, not from the library" sentence
-matters far more at 300 than at 1,400: at 300 compounds most mechanism classes
-in the library are simply not represented yet, and a reader who skips that line
-will read a thin panel as a statement about the drug universe.
+matters far more at 350 screened than at 1,400: with a pool near ninety
+compounds, the great majority of the library's mechanism classes are not
+represented at all, and a reader who skips that line will read a thin panel as
+a statement about the drug universe. At this scale that sentence is doing more
+work than any number in the table.
 
 ### What is being tried on the signature itself
 

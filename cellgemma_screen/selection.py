@@ -118,6 +118,13 @@ class Selection:
             "n": n,
             "moa_classes": len(counts),
             "scaffolds": self.scaffolds,
+            # DEGENERATE, and kept only so nobody recomputes it hopefully:
+            # this is 1.00 whenever every pick is a distinct mechanism class,
+            # which is almost always, because the library has hundreds of
+            # classes and the per-moa cap never binds. It was 1.00 at every
+            # screen size from 350 to 2,201 compounds in simulation. It is NOT
+            # evidence that the set is diverse -- it cannot be anything else.
+            # Report chosen_within_class() instead; that one moves.
             "moa_entropy": h / math.log(n) if n > 1 else 0.0,
         }
 
@@ -145,6 +152,23 @@ def screened_note(n_screened: int, n_library: int) -> str:
             "library order is shuffled with a recorded seed, so any prefix is "
             "a random subset. Mechanism classes absent from this sample are "
             "absent from the sample, not from the library.")
+
+
+def chosen_within_class(sel: "Selection") -> tuple[int, int]:
+    """(picks the priority actually chose, total picks).
+
+    The one diversity statistic that is not degenerate. A pick from a class with
+    a single candidate was not chosen over anything -- the diversity constraint
+    put it there and the coherence/genotype/stability weighting had no say. On a
+    partial screen that is most of the shortlist: in simulation at 350 compounds
+    screened, 12 of 24 picks came from single-candidate classes, against 17 of
+    24 chosen at the full library.
+
+    Quote this, not the entropy. It is the honest answer to "did your scoring do
+    anything" at a given sample size.
+    """
+    chose = sum(1 for p in sel.picked if sel.pool_sizes.get(p.moa, 0) > 1)
+    return chose, len(sel.picked)
 
 
 def funnel(sel: "Selection", n_screened: int) -> str:

@@ -41,8 +41,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import signed_ranking  # noqa: E402
 from cellgemma_screen.selection import (  # noqa: E402
-    Candidate, coherence, funnel, generic_fraction, screened_note, select,
-    selectivity_note, thin_classes,
+    Candidate, chosen_within_class, coherence, funnel, generic_fraction,
+    screened_note, select, selectivity_note, thin_classes,
 )
 
 
@@ -178,8 +178,13 @@ def main() -> None:
     note = screened_note(len(cands), n_library)
     print(f"\n{note}")
     print(f"selected {cov['n']} compounds across {cov['moa_classes']} "
-          f"mechanism classes and {cov['scaffolds']} scaffolds "
-          f"(mechanism entropy {cov['moa_entropy']:.2f} of 1.0)")
+          f"mechanism classes and {cov['scaffolds']} scaffolds")
+    chose, total = chosen_within_class(sel)
+    print(f"the priority weighting actually chose {chose} of {total} picks; the "
+          f"other {total - chose} were the only candidate in their mechanism "
+          f"class, so the diversity constraint placed them")
+    # Mechanism entropy is deliberately NOT printed: it is 1.00 whenever every
+    # pick is a distinct class, which is almost always. See coverage().
     pool_total = sum(sel.pool_sizes.values())
     print(funnel(sel, len(cands)))
     print(selectivity_note(len(sel.picked), pool_total))
@@ -209,6 +214,7 @@ def main() -> None:
         "screened_note": note,
         "selectable_pool": pool_total,
         "funnel": funnel(sel, len(cands)),
+        "picks_chosen_within_class": chosen_within_class(sel)[0],
         "selectivity_note": selectivity_note(len(sel.picked), pool_total),
     } for c in sel.picked])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
