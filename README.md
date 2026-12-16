@@ -1494,6 +1494,17 @@ python3 scripts/05_evidence.py --candidates results/candidates.csv \
 `api.anthropic.com` is blocked from the UCSF cluster's proxy, so this runs on a
 laptop, never on a compute node.
 
+**It is safe to interrupt and rerun.** Each candidate is journalled to
+`results/evidence.jsonl` as it finishes and a rerun skips what is already
+there, so an interruption costs the candidate in flight rather than the run. A
+candidate whose call fails -- a refusal, a Europe PMC outage, an unparseable
+reply -- is recorded with verdict `ERROR` and **excluded from every metric**,
+because scoring a failed search as "no evidence found" would turn an outage
+into a finding. The model is pinned to `claude-opus-5`: `claude-opus-5-5`
+refuses on thin retrieved literature, which is what an under-studied
+repurposing candidate looks like, so its refusals land on exactly the compounds
+this pass exists to examine.
+
 ### Tier 3 — run the screen itself (GPU, and then a cluster)
 
 The GPU is needed **once**. Everything downstream reads the cached rankings.
