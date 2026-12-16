@@ -1360,6 +1360,35 @@ class that had exactly one candidate -- on a partial library that pick was not
 chosen over its peers, it had none, and it is the row most likely to change as
 more compounds finish.
 
+#### Most approved drugs cannot be ranked at all, and that is a finding
+
+Measured on the **first 320 discovery compounds: 186 of them, 58%, move too few
+signature genes to produce a score** and are flagged `scorable=False`. Only 134
+can be ranked. That is far worse than the benchmark arm's 41%, and the reason is
+the libraries differ -- the benchmark is Tahoe's compound set, while the
+discovery library is mostly non-oncology drugs that barely touch these genes.
+
+This is not a pipeline problem to be tidied away. **A majority of approved drugs
+do not perturb a solid-tumour signature enough to be scored against it**, which
+is a statement about how far signature reversal reaches across a real
+repurposing library, and it sits beside the ranking result rather than under it.
+
+Two consequences are handled in code rather than noted:
+
+- **An unscorable compound is never a zero.** `connectivity()` returns `NaN`
+  below `MIN_SIGNATURE_OVERLAP`, `aggregate()` marks the compound unscorable,
+  `04_score.py` removes it from the ranking, and `select()` rejects it with a
+  reason. Scoring it as 0.0 would park it mid-table looking like a measured
+  neutral -- the exact bug found earlier in this project, when adagrasib and
+  bortezomib both came back at `+0.000`.
+- **The selectable pool is about 40% of what was screened, and the
+  share-of-pool figure is computed against that.** At 320 screened, 24
+  candidates is **18% of the 134 scorable**, not 7.5% of 320. The funnel is
+  printed and written into the candidate table: *screened to scorable to
+  not-generic to selected*, with the count rejected at each step. The caution
+  threshold is therefore crossed much earlier than the screened count suggests,
+  which is the correct behaviour and not a bug.
+
 **Does the selector need a minimum n? No, and here is the check.** Simulated
 over a library with the Repurposing Hub's actual long-tailed mechanism
 distribution, the round-robin fills all 24 slots with **24 distinct mechanism
@@ -1371,9 +1400,12 @@ that is reported rather than left implicit:
 
 | Compounds screened | Selectable pool | Shortlist as a share of it |
 |---:|---:|---:|
-| ~120 | ~74 | **32%** |
-| ~300 | ~180 | **13%** |
-| 2,201 | ~1,200 | **2%** |
+| 320 *(measured)* | **134** | **18%** |
+| ~700 | ~290 | ~8% |
+| 2,201 | ~900 | ~3% |
+
+The pool column is the measured 42% scorable rate applied to the screened
+count, not the screened count itself.
 
 At the full library a 24-compound shortlist is a genuine selection from what
 was available. At a hundred-odd compounds it is a third of everything

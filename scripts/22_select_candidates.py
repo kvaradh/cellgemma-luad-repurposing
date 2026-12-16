@@ -41,7 +41,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import signed_ranking  # noqa: E402
 from cellgemma_screen.selection import (  # noqa: E402
-    Candidate, coherence, generic_fraction, screened_note, select,
+    Candidate, coherence, funnel, generic_fraction, screened_note, select,
     selectivity_note, thin_classes,
 )
 
@@ -181,6 +181,7 @@ def main() -> None:
           f"mechanism classes and {cov['scaffolds']} scaffolds "
           f"(mechanism entropy {cov['moa_entropy']:.2f} of 1.0)")
     pool_total = sum(sel.pool_sizes.values())
+    print(funnel(sel, len(cands)))
     print(selectivity_note(len(sel.picked), pool_total))
     if len(sel.picked) < a.n:
         print(f"asked for {a.n} and found {len(sel.picked)}: the caps "
@@ -207,6 +208,7 @@ def main() -> None:
         "n_library": n_library,
         "screened_note": note,
         "selectable_pool": pool_total,
+        "funnel": funnel(sel, len(cands)),
         "selectivity_note": selectivity_note(len(sel.picked), pool_total),
     } for c in sel.picked])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
