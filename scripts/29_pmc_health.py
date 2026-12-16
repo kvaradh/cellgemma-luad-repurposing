@@ -47,7 +47,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import requests  # noqa: E402
 
-from cellgemma_screen.evidence import EPMC, HEADERS  # noqa: E402
+from cellgemma_screen.evidence import (  # noqa: E402
+    EPMC, HEADERS, NCBI_TOOL, PUBMED)
 
 # The round-1 template from the agent, with drugs whose lung-cancer literature
 # runs to thousands of papers. If one of these comes back empty, the service is
@@ -90,6 +91,48 @@ def probe(query: str, timeout: float = 30.0) -> dict:
         return {"ok": False, "status": None,
                 "seconds": time.monotonic() - t0,
                 "error": f"{type(e).__name__}: {e}"}
+
+
+
+def fallback_probe(timeout: int = 20) -> tuple[bool, str]:
+    """Is the second index answering? One probe and one control, as above.
+
+    Called only when Europe PMC has failed outright, because that is the only
+    moment the answer changes what anyone should do. The same two-part logic
+    applies: a probe with certain literature has to return records AND a
+    nonsense query has to return none, since an index answering everything
+    with nothing is the state that writes a real candidate up as unstudied.
+    """
+    import json as _json
+    base = f"{PUBMED}/esearch.fcgi"
+
+    def hits(term: str) -> int | None:
+        try:
+            r = requests.get(base, params={"db": "pubmed", "term": term,
+                                           "retmax": 5, "retmode": "json",
+                                           "tool": NCBI_TOOL},
+                             headers=HEADERS, timeout=timeout)
+            r.raise_for_status()
+            return len(_json.loads(r.text)["esearchresult"]["idlist"])
+        except Exception:                            # noqa: BLE001
+            return None
+
+    probe = hits(_TEMPLATE.format("osimertinib"))
+    if probe is None:
+        return False, "PubMed did not answer either"
+    if probe == 0:
+        return False, ("PubMed answered but returned nothing for a query with "
+                       "thousands of papers behind it, which is the state that "
+                       "looks like absent literature")
+    ctrl = hits(CONTROL[1])
+    if ctrl is None:
+        return True, (f"PubMed answered the probe with {probe} records; its "
+                      f"control query did not answer, so the empty-record "
+                      f"check could not be made")
+    if ctrl:
+        return True, (f"PubMed answered the probe with {probe} records, but its "
+                      f"control query returned {ctrl}, which should be zero")
+    return True, f"PubMed answered: {probe} records, control correctly empty"
 
 
 def check() -> tuple[int, list[str]]:
@@ -139,7 +182,21 @@ def check() -> tuple[int, list[str]]:
     # worth printing.
     out.append("")
     if not reached:
-        out.append("VERDICT: DO NOT START. Europe PMC was not reachable at all.")
+        # Europe PMC being down is no longer the end of the question: there is
+        # a second index, and whether IT answers decides what to do next.
+        fb_ok, fb_line = fallback_probe()
+        out.append(f"  fallback: {fb_line}")
+        out.append("")
+        if fb_ok:
+            out.append("VERDICT: START, DEGRADED. Europe PMC was not reachable "
+                       "at all, but PubMed answered.")
+            out.append("  The run will fall through to PubMed, which is a "
+                       "DIFFERENT CORPUS: its results are not a repeat of a "
+                       "Europe PMC run and every citation records which index "
+                       "it came from.")
+            return 1, out
+        out.append("VERDICT: DO NOT START. Neither Europe PMC nor PubMed was "
+                   "reachable.")
         out.append("  Every candidate would become a retrieval failure. Wait ten "
                    "minutes and run this again.")
         return 2, out

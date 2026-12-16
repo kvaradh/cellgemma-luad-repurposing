@@ -37,7 +37,7 @@ from typing import Callable, TypedDict
 from langgraph.graph import END, StateGraph
 
 from .evidence import (
-    Citation, RetrievalFailed, evidence_prompt, gather, search_epmc,
+    Citation, RetrievalFailed, evidence_prompt, gather, search_literature,
     verify_citation,
 )
 
@@ -134,7 +134,7 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         returns the same papers adds nothing and shows up as "0 new records" in
         the trace instead of inflating the evidence count.
         """
-        # A LATER ROUND'S OUTAGE MUST NOT DISCARD EARLIER ROUNDS. search_epmc
+        # A LATER ROUND'S OUTAGE MUST NOT DISCARD EARLIER ROUNDS. Retrieval
         # raises RetrievalFailed on a transport failure, which is right -- an
         # outage is not an absence of literature. But the first round is a
         # fixed query and later rounds are model-written, so by round 3 the
@@ -147,7 +147,7 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         # record the failed query in the trace and assess on what is in hand,
         # where the missing search is visible to a reader rather than silent.
         try:
-            found = search_epmc(state["queries"][-1], page_size=8)
+            found = search_literature(state["queries"][-1], page_size=8)
         except RetrievalFailed as exc:
             if not state.get("citations"):
                 raise

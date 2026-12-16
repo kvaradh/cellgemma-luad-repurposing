@@ -46,6 +46,13 @@ from dataclasses import asdict, dataclass, field
 import requests
 
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+PUBMED = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+# NCBI asks automated clients to identify themselves with a tool name and a
+# contact address. The tool name is given; the contact is NOT, because the only
+# address available here belongs to the person running this and their identity
+# does not go into an outbound request. Without a contact NCBI may throttle
+# harder, which is the right trade.
+NCBI_TOOL = "cellgemma-luad-screen"
 OPENTARGETS = "https://api.platform.opentargets.org/api/v4/graphql"
 LUAD_EFO = "EFO_0000571"  # lung adenocarcinoma
 
@@ -74,6 +81,12 @@ class Citation:
     # evidence about erlotinib -- so the distinction is carried into the
     # dossier rather than honoured only inside the verifier.
     basis: str = ""
+    # Which index this record came from: "europepmc" or "pubmed". The two
+    # cover overlapping but not identical literature, so a run served by the
+    # fallback is NOT a clean comparison against one served by Europe PMC, and
+    # that can only be said if each citation remembers where it came from.
+    # Absent on records cached before the fallback existed.
+    source: str = ""
 
     @property
     def url(self) -> str:
@@ -213,11 +226,143 @@ def search_epmc(query: str, page_size: int = 10, retries: int = 4) -> list[Citat
             year=str(rec.get("pubYear", "")),
             journal=rec.get("journalInfo", {}).get("journal", {}).get("title", ""),
             abstract=rec.get("abstractText", "") or "",
+            source="europepmc",
         )
         for rec in results
     ]
     _cache_store(query, page_size, cites)
     return cites
+
+
+def _pubmed_get(path: str, params: dict, retries: int) -> "requests.Response":
+    """One E-utilities call, with the same retry shape as Europe PMC's."""
+    params = {**params, "tool": NCBI_TOOL}
+    for attempt in range(retries):
+        try:
+            r = requests.get(f"{PUBMED}/{path}", params=params,
+                             headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            return r
+        except Exception as e:                      # noqa: BLE001
+            if attempt == retries - 1:
+                raise RetrievalFailed(
+                    f"PubMed {path} failed {retries}x: {type(e).__name__}: {e}"
+                ) from e
+            time.sleep(2 ** attempt)
+    raise RetrievalFailed(f"PubMed {path} exhausted retries")
+
+
+def _pubmed_parse(xml_text: str) -> list[Citation]:
+    """Parse an efetch PubmedArticleSet. Missing fields become empty strings.
+
+    A record whose abstract is missing is kept with an empty abstract rather
+    than dropped, because verify_citation re-fetches by identifier and an
+    empty abstract is a visible state rather than a silent absence.
+    """
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml_text)
+    out: list[Citation] = []
+    for art in root.findall(".//PubmedArticle"):
+        pmid = art.findtext(".//MedlineCitation/PMID") or None
+        title = "".join(art.find(".//ArticleTitle").itertext()) if art.find(
+            ".//ArticleTitle") is not None else ""
+        journal = art.findtext(".//Journal/Title") or ""
+        year = (art.findtext(".//JournalIssue/PubDate/Year")
+                or (art.findtext(".//JournalIssue/PubDate/MedlineDate") or "")[:4])
+        parts = ["".join(a.itertext()) for a in art.findall(".//Abstract/AbstractText")]
+        out.append(Citation(
+            pmid=pmid, pmcid=None, title=title.strip(), year=str(year),
+            journal=journal, abstract=" ".join(p.strip() for p in parts).strip(),
+            source="pubmed",
+        ))
+    return out
+
+
+def search_pubmed(query: str, page_size: int = 10, retries: int = 3) -> list[Citation]:
+    """Search PubMed through NCBI E-utilities. Same contract as search_epmc.
+
+    THE FALLBACK EXISTS BECAUSE ONE SERVICE IS A SINGLE POINT OF FAILURE.
+    Europe PMC returned 503 for hours on 16 December, and a shortlist pass that
+    cannot retrieve cannot distinguish an under-studied compound from an
+    unreachable index -- the exact confusion this project is built to avoid.
+
+    Raises RetrievalFailed on transport failure. An empty list means PubMed
+    answered and had nothing, and the caller must keep the two apart.
+
+    The query goes across unchanged. Both services take the same boolean form
+    for the queries this project writes (a quoted drug name, AND, a
+    parenthesised OR-list of disease terms), so the comparison is between two
+    indexes rather than between two query languages. Field-tagged Europe PMC
+    syntax such as EXT_ID: is rewritten below, and anything else exotic would
+    simply return nothing, which is reported rather than hidden.
+    """
+    cached = _cache_load(query, page_size)
+    if cached is not None:
+        return cached
+
+    term = query
+    if term.startswith("EXT_ID:"):
+        term = f"{term.split(':', 1)[1]}[uid]"
+    elif term.startswith("PMCID:"):
+        term = f"{term.split(':', 1)[1]}[pmc]"
+
+    r = _pubmed_get("esearch.fcgi", {"db": "pubmed", "term": term,
+                                     "retmax": page_size, "retmode": "json"},
+                    retries)
+    try:
+        ids = r.json().get("esearchresult", {}).get("idlist", [])
+    except ValueError as e:
+        raise RetrievalFailed(f"PubMed returned unparseable JSON: {e}") from e
+    if not ids:
+        _cache_store(query, page_size, [])
+        return []
+
+    time.sleep(0.34)              # NCBI allows 3 requests a second without a key
+    r = _pubmed_get("efetch.fcgi", {"db": "pubmed", "id": ",".join(ids),
+                                    "retmode": "xml"}, retries)
+    try:
+        cites = _pubmed_parse(r.text)
+    except Exception as e:                          # noqa: BLE001
+        raise RetrievalFailed(
+            f"PubMed returned unparseable XML: {type(e).__name__}: {e}") from e
+    _cache_store(query, page_size, cites)
+    return cites
+
+
+# Tried in order. Europe PMC first because every committed number in this
+# repository was produced from it.
+BACKENDS = ("europepmc", "pubmed")
+
+
+def search_literature(query: str, page_size: int = 10,
+                      backends: Sequence[str] = BACKENDS) -> list[Citation]:
+    """Search the first backend that answers, and say which one did.
+
+    A backend that ANSWERS wins, even with nothing to report: an empty result
+    from a healthy index is a finding about the literature and must not be
+    retried against a second index, or two searches of different corpora get
+    silently concatenated into one apparent search. Only RetrievalFailed, which
+    means the service could not be reached at all, moves on to the next.
+
+    Every citation carries `source`, and the verification rules are identical
+    whichever backend produced the record: the only thing that changes is where
+    the records came from. That matters for reading the results, because the
+    delivered evidence pass was served entirely by Europe PMC and a run served
+    by PubMed is a different corpus, not a repeat.
+    """
+    fns = {"europepmc": "search_epmc", "pubmed": "search_pubmed"}
+    failures = []
+    for name in backends:
+        fn = globals().get(fns.get(name, ""))
+        if fn is None:
+            raise ValueError(f"unknown retrieval backend {name!r}")
+        try:
+            return fn(query, page_size=page_size)
+        except RetrievalFailed as e:
+            failures.append(f"{name}: {e}")
+    raise RetrievalFailed(
+        "every retrieval backend failed for query "
+        f"{query!r} -- " + " | ".join(failures))
 
 
 def target_in_text(text: str, targets: Sequence[str] | None) -> str | None:
@@ -268,9 +413,9 @@ def verify_citation(c: Citation, drug: str,
     text = f"{c.title} {c.abstract}"
     if not text.strip():
         ident = f"EXT_ID:{c.pmid}" if c.pmid else f"PMCID:{c.pmcid}"
-        found = search_epmc(ident, page_size=1)
+        found = search_literature(ident, page_size=1)
         if not found:
-            c.reason = "identifier not found in Europe PMC"
+            c.reason = "identifier not found in the literature index"
             return c
         c.title = c.title or found[0].title
         c.abstract = found[0].abstract
@@ -322,7 +467,7 @@ def gather(drug: str, targets: list[str] | None = None) -> Evidence:
     ]
     seen: set[str] = set()
     for q in queries:
-        for c in search_epmc(q):
+        for c in search_literature(q):
             key = c.pmid or c.pmcid or c.title
             if key in seen:
                 continue
