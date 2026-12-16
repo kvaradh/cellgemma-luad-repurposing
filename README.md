@@ -593,6 +593,27 @@ Three things to keep honest about this number:
   tenth. Symbols are matched on word boundaries, and symbols of four characters
   or fewer case-sensitively, because a gene symbol is capitalised and the
   English word is not.
+* **Most of that gain is on drugs this screen is not looking for.** Of the 74
+  rescued papers, **56 are for approved lung drugs** and only 7 for
+  non-oncology compounds; 11 of the 18 drugs that gained anything are
+  `luad_approved`. `EGFR`, `ALK` and `MET` saturate the lung literature, so a
+  compound whose target is one of those gains a great deal and a compound whose
+  target is not gains little. A repurposing shortlist is non-oncology by
+  construction, so **the gain it should expect is the small end of this table,
+  not the headline.** A three-candidate rehearsal on 16 December returned six
+  verified citations and *none* of them target-level, which is consistent with
+  that rather than evidence against it -- and one of the three, itraconazole,
+  has no curated target in the Hub at all, so its target branch could not fire
+  whatever the matching rule.
+* **The 97-to-171 figure is a replay, and the live target path is still
+  unexercised.** The rehearsal above accepted `--use-targets`, refused a table
+  with no `target` column, contained an error and surfaced
+  `retrieval_failures` to the reader, but produced no target-level citation, so
+  the target-level heading and the per-symbol attribution have never been
+  rendered on real output. Untested, not refuted. The replay's matching is the
+  shipped rule and not a looser one: `scripts/27_target_verification.py`
+  imports `evidence.target_in_text` rather than reimplementing it, and
+  re-running it after that change reproduces 97 and 171 exactly.
 * **A paper about the target is not a paper about the drug.** This is the
   interpretive cost, and it is the reason the strict rule was defensible: `EGFR`
   biology in lung adenocarcinoma is on topic for erlotinib's mechanism without
@@ -1835,6 +1856,13 @@ python3 scripts/05_evidence.py --candidates results/candidates.csv \
 
 `api.anthropic.com` is blocked from the UCSF cluster's proxy, so this runs on a
 laptop, never on a compute node.
+
+**Expect to run this pass twice.** Europe PMC was intermittently returning 503
+on 16 December -- whole stretches of queries failing, not isolated requests --
+and one of three rehearsal candidates was lost to it. That is what the journal,
+the `ERROR` rows and the retry-on-resume exist for: the second run costs only
+the candidates that failed. Budget the time for two passes rather than
+discovering it at the end of the first.
 
 **The two commands are deliberately different configurations, and the dossiers
 say so.** The shortlist pass runs with `--use-targets`; **the evaluation does
