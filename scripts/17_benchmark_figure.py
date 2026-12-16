@@ -20,6 +20,7 @@ agreement number.
 from __future__ import annotations
 
 import argparse
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -219,8 +220,9 @@ def main() -> None:
         missing = 376 - a.n
         lines.append(
             f"All 376 benchmark compounds are run; {a.n} scored."
-            + (f" {missing} have no usable ground truth and are named in the "
-               f"README rather than dropped silently." if missing else "")
+            + (f" {missing} have no usable ground truth (erdafitinib, "
+               f"pemigatinib, SBI-0640756, encorafenib) and are named, not "
+               f"dropped silently." if missing else "")
             if a.n_available <= a.n else
             f"{a.n_available} of 376 benchmark compounds have measured data "
             f"available; {a.n} scored so far.")
@@ -233,7 +235,13 @@ def main() -> None:
         lines.append(f"Measured {a.as_of}. Regenerate with "
                      f"scripts/17_benchmark_figure.py; no number here is typed "
                      f"into the figure.")
-    for k, ln in enumerate(lines):
+    # SVG does not wrap text, so a caption longer than the canvas runs off the
+    # right edge and the figure still renders, looking fine in a diff. Wrap
+    # here at a width the 12.5px face fits inside 1000px.
+    wrapped: list[str] = []
+    for ln in lines:
+        wrapped.extend(textwrap.wrap(ln, 148) or [""])
+    for k, ln in enumerate(wrapped):
         p.append(f'<text x="{LEFT}" y="{fy + k * 19}" font-size="12.5" '
                  f'fill="{MUTED}">{ln}</text>')
     p.append('</svg>')

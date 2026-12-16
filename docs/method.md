@@ -10,7 +10,7 @@ Headings and anchors are unchanged from when this lived in the README, so links
 to them still resolve.
 
 ### Two parts, in this order
-**Part 1 — benchmark.** Tahoe-100M contains *measured* post-perturbation
+**Part 1, benchmark.** Tahoe-100M contains *measured* post-perturbation
 expression in A549. So CellGemma's predictions are directly checkable against
 ground truth in the same cell line, compound by compound, split into chemistry
 it saw during fine-tuning and chemistry it did not. Nobody has published this
@@ -27,7 +27,7 @@ Part 1 is what makes Part 2 believable.
 
 A ranked list of a few hundred scorable compounds is not usable by a human. The agent turns the
 top of it into cited, checkable assessments -- and it is built so that its own
-usefulness is measured rather than asserted.
+usefulness is measured, not asserted.
 
 **Why this part is a graph and the screen is not.** An agent loop earns its keep
 through adaptive sampling: deciding where to spend an expensive call. Every
@@ -59,7 +59,7 @@ agent can reproduce a ranking nobody can defend. The panel is now
 `assets/evidence_panel.csv`: **24 drugs with an approved NSCLC indication**,
 each with the basis recorded, against **two decoy strata of 15**.
 
-Two strata rather than one, because a single pool of random approved drugs
+Two strata, not one, because a single pool of random approved drugs
 makes the task trivial: the agent would only have to recognise *is this an
 oncology drug*. So the decoys are **other-cancer** (imatinib, palbociclib,
 abiraterone, venetoclax, olaparib, vemurafenib and so on -- approved oncology
@@ -98,7 +98,7 @@ applies to the single pass: a deterministic verifier settles 10 of 30 decoys
 with no model call at all, and no positive gets that. The 0.933 / 0.903 row is
 a like-for-like comparison of the two systems; it is not a claim about either
 model's own discrimination. No equivalent model-only figure has been computed
-for the graph arm, and this README does not quote one rather than mixing
+for the graph arm, and this README does not quote one instead of mixing
 incompatible denominators.
 
 The evaluation below measures **classification**: given a drug, separate the
@@ -151,7 +151,7 @@ graph arm's numbers are in the comparison table above.
 | AUROC, the 44 the model actually judged | **0.900** | **0.863** | 0.938 |
 
 **The stratification worry did not materialise, and that is now a measured
-statement rather than an assumption.** 0.908 against other-cancer is close to
+statement, not an assumption.** 0.908 against other-cancer is close to
 0.958 against non-oncology, so the agent is *not* winning by recognising
 whether a compound is an oncology drug at all. Splitting the decoys was still
 the right call: it is the only reason this can be said instead of hoped.
@@ -191,8 +191,7 @@ called INSUFFICIENT. Mean verdict score is **2.73** for positives against
 
 **Zero hallucinated citations out of 54.** The citation drop rate is **77.7%**,
 and that number is reported *separately and with its meaning spelled out*: it
-counts on-topic search hits the verifier rejected, which is the verifier working
-rather than the model inventing. Reporting a 77.7% drop rate as a hallucination
+counts on-topic search hits the verifier rejected, which is the verifier working, not the model inventing. Reporting a 77.7% drop rate as a hallucination
 rate would be the single most misleading thing this project could print, which
 is why the two metrics were split.
 
@@ -274,7 +273,7 @@ variation, so a label that moves one run in ten would read as stable here
 whatever the panel size. Six drugs are missing to Europe PMC outages rather than
 to anything about them, and five of those six are in the strata that were most
 stable, so their absence does not flatter the result. The twelve that never
-reached the model are excluded rather than counted as stable -- their
+reached the model are excluded, not counted as stable -- their
 reproducibility is the verifier's doing, not the judge's, and folding them in
 would inflate the figure to 90% misleadingly. And the 86% is a rate over drugs
 that reached the model, not over the panel.
@@ -296,7 +295,7 @@ two compounds or two runs is not a finding.
 **An observation from that run, not a result.** Two decoys were not rejected:
 ruxolitinib returned PLAUSIBLE on all three runs and sertraline on two of three.
 Both are label-0 compounds. That is about the agent's separation rather than its
-consistency, and it is what an AUROC near 0.9 rather than 1.0 looks like from
+consistency, and it is what an AUROC near 0.9, not 1.0 looks like from
 the inside.
 
 ##### When the loop stops, and what it actually did
@@ -450,7 +449,7 @@ Three things to keep honest about this number:
   model wrote. Rows now carry the full `queries` list, so a future run needs no
   repair. Europe PMC also answered 503 for part of the run, so the table covers
   81 of the 132 logged queries -- the script's `--offline` mode scores exactly
-  the queries that landed rather than counting a missing one as empty.
+  the queries that landed instead of counting a missing one as empty.
 * **Matching gene symbols is easy to get wrong, and getting it wrong inflates
   the result.** A plain substring test rescues "MET" from *metastasis* and "ACE"
   from *surface*; writing it that way first overstated the gain by about a
@@ -516,7 +515,7 @@ that would have decided across all 54 drugs:
 Two honest caveats, and the second is why this is not being adopted on the
 strength of the simulation. The simulated verdict is that round's own `assess`
 output, produced in the real run without knowing it was final and without the
-chair step after it, so a simulated label is indicative rather than what the
+chair step after it, so a simulated label is indicative, not what the
 system would have printed. And **all six changes happen to move in the direction
 the panel's labels reward** -- five decoys down a notch, one positive up -- which
 is exactly the pattern to be suspicious of in a counterfactual scored after the
@@ -607,15 +606,15 @@ than a positive one nobody can reproduce.
 ### What is deliberately *not* an LLM
 The two filters that carry the most weight are arithmetic, not judgment:
 
-- **Selectivity** (`scoring.selectivity`) — score each compound against a panel of
+- **Selectivity** (`scoring.selectivity`), score each compound against a panel of
   other tumour signatures. Anything that reverses all of them is a generic
   cytotoxic. In an oncology indication a filter of this kind is what separates a
   repurposing candidate from chemotherapy: unfiltered, the top of the list is
   chemotherapy, HDAC inhibitors and proteasome inhibitors every time, all already
   known, none of them repurposing. **On this screen it is computable for a
-  minority of compounds and is not doing that job — see
+  minority of compounds and is not doing that job, see
   [Selectivity is missing for most of the screen](#selectivity-is-missing-for-most-of-the-screen).**
-- **Dose feasibility** (`scoring.dose_is_feasible`) — a hit at 10 µM for a drug
+- **Dose feasibility** (`scoring.dose_is_feasible`), a hit at 10 µM for a drug
   whose human Cmax is 50 nM is not a hit.
 
 See `../plan/architecture-review.md` for why these were moved out of the agent
@@ -827,7 +826,7 @@ generations, about **14 days**. The budget is ~48 hours. The cut is a smaller
 *library*, not a shallower one: every compound in it is predicted at the same
 depth the benchmark was validated at.
 
-Throughput is measured from completing shards rather than extrapolated from a
+Throughput is measured from completing shards, not extrapolated from a
 sweep, and the cluster's cards are not uniform -- 14 at 48 GB and 20 at ~95 GB
 -- so the screen picks its batch size from the card it lands on. The effective
 rate is **~12.6 s per generation per GPU**, against 21.9 s from the original
@@ -904,7 +903,7 @@ discovery arm is the long pole.
 **Nothing waits on a run finishing.** Every compound is checkpointed as it
 completes, and `04_score.py` scores whatever has landed. `08_manifest.py
 --write` regenerates `RESULTS.md` from the cache, so each commit states exactly
-which results it covers rather than what was planned.
+which results it covers, not what was planned.
 
 #### The genotype control
 
@@ -1032,7 +1031,7 @@ Trametinib sits at **0.89 in all three lines**, as it should, since it works
 everywhere.
 
 Two caveats that travel with it. Both compounds and all three lines are **in
-Tahoe**, so this is recall of fine-tuning data rather than generalisation -- the
+Tahoe**, so this is recall of fine-tuning data, not generalisation -- the
 same class A caveat as the main benchmark. And it is **one compound per arm
 across three lines**, so the exact multiples are indicative; the pattern is what
 carries, not 5.3 versus 4.1.
@@ -1056,8 +1055,7 @@ status rides along with KRAS allele and *this design cannot separate them*. An
 adagrasib-only difference is consistent with either. Trametinib narrows it: if
 adagrasib separates the lines and trametinib does not, the separation tracks
 something KRAS-allele-specific rather than a general difference between the
-lines. It does not prove the allele. State that limitation in the writeup
-rather than have it found in review -- there is no line in the atlas that would
+lines. It does not prove the allele. State that limitation in the writeup instead of having it found in review -- there is no line in the atlas that would
 let the project do better, so the honest move is to name the confound.
 
 Dose: **0.5 µM** throughout. Tahoe profiled only 0.05, 0.5 and 5 µM, so any
@@ -1169,7 +1167,7 @@ and any compound that clears only the checked sets is reported as `C?` rather
 than `C`. Several of the nine are genetic or cytokine perturbation sets and may
 contain no small molecules at all -- but "probably no compounds" is a guess, and
 it runs in the direction that inflates the headline claim, so it is declared as
-unchecked rather than assumed empty.
+unchecked, not assumed empty.
 
 One useful consequence: the SciPlex and EmeraldBay fetches are now needed only
 for **compound identities**. That they were training sources is already settled
@@ -1232,7 +1230,7 @@ an atlas, and this repo had it on the "unlikely to hold compounds" list. It is
 20 patient cohorts, and report Table A.1 names the therapy for each. Sixteen are
 antibodies, CAR T products or radiotherapy, which are out of scope because
 CellGemma takes a SMILES. The rest are **bortezomib**, **ibrutinib** and
-**temozolomide** (the last with radiotherapy rather than as a single agent), plus
+**temozolomide** (the last with radiotherapy, not as a single agent), plus
 two cohorts named only as classes: "neoadjuvant platinum/taxane chemo" and
 "targeted anti-myeloma drug regimens".
 
@@ -1257,7 +1255,7 @@ not an admission.
 
 **Remaining exposure: SciPlex 3 and EmeraldBay only.** Their realistic effect is
 to move some compounds out of C and into B -- weakening the headline slightly
-rather than invalidating anything -- so the bound on class C is narrow and
+instead of invalidating anything -- so the bound on class C is narrow and
 directional rather than open-ended. Sets confirmed to hold no compounds are
 treated as a fact and not as a gap, so they no longer degrade every compound to
 `C?`.
@@ -1283,7 +1281,7 @@ C rests on three things that are not correlations, and it is worded that way:
    cancer trials surface near the top without being filtered on that fact.
 
 `cellgemma_screen/chem.py` computes the split (`evidence_class`,
-`evidence_split`). It raises rather than guesses if a fine-tuning set is not
+`evidence_split`). It raises instead of guessing if a fine-tuning set is not
 supplied, and returns `C?` rather than `C` when one was declared unavailable, so
 an incomplete subtraction shows up in the output instead of inflating class C.
 As of 15 Dec, SciPlex 3 and EmeraldBay are not yet subtracted, so the current
@@ -1316,7 +1314,7 @@ set** instead (`cellgemma_screen/selection.py`,
   coherence 0.40, genotype consistency 0.25, stability 0.20, connectivity 0.15.
   The connectivity weight is capped at **0.25 in code**: passing a weighting
   that makes the reversal score the sort key raises an error that names this
-  result. The cap is the finding expressed as a guard rather than as a comment,
+  result. The cap is the finding expressed as a guard, not as a comment,
   because the comment is what gets ignored.
 - **Coherence** asks whether the predicted response looks like the compound's
   own curated target pathway rather than the generic stress programme. It is a
@@ -1330,7 +1328,7 @@ set** instead (`cellgemma_screen/selection.py`,
 
 Why a diverse panel is the right answer to an uninformative ranking rather than
 a consolation prize: if the score cannot tell you which compound is best, the
-rational move is to spend the slots on *different hypotheses* rather than on
+rational move is to spend the slots on *different hypotheses*, not on
 twenty versions of whichever compound the statistic liked. A panel spread over
 mechanisms also survives the ranking being wrong, which a top-N list does not.
 It does mean testing a wider slice of the library, which costs nothing here --
@@ -1392,7 +1390,7 @@ discovery library is mostly non-oncology drugs that barely touch these genes.
 This is not a pipeline problem to be tidied away. **A majority of approved drugs
 do not perturb a solid-tumour signature enough to be scored against it**, which
 is a statement about how far signature reversal reaches across a real
-repurposing library, and it sits beside the ranking result rather than under it.
+repurposing library, and it sits beside the ranking result, not under it.
 
 Two consequences are handled in code rather than noted:
 
@@ -1417,7 +1415,7 @@ classes at every size from 120 compounds to 2,201**. Nothing about the
 algorithm needs a floor.
 
 What changes with n is not the spread but **what the shortlist means**, and
-that is reported rather than left implicit:
+that is reported, not left implicit:
 
 Simulated over the Hub's mechanism distribution at the measured 42% scorable
 rate, three seeds per row, to show how the reported figures move with the
@@ -1459,7 +1457,7 @@ misleading at *every* size:
 
 So the sentence to lead with, rather than wait to be asked: **the panel's
 breadth is real, and at this snapshot size roughly half of its composition is
-the diversity constraint rather than the model's scoring.** The exact count is
+the diversity constraint, not the model's scoring.** The exact count is
 `picks_chosen_within_class` in the candidate table, so it is never a guess. The thin-class list names which rows those are. That is not
 a failure of the selector -- it is what selecting 24 compounds from a pool of
 ninety looks like, and it stops being true as the screen fills in.
@@ -1567,7 +1565,7 @@ the resume doing exactly what they were built for.
 | WEAK | 3 | dipyridamole, norepinephrine, vorinostat (1 each) |
 | INSUFFICIENT_EVIDENCE | 26 | the rest |
 
-**The result, stated as a result rather than a shortfall: of 36 mechanistically
+**The result, stated as a result, not a shortfall: of 36 mechanistically
 distinct candidates drawn from 1,000 screened compounds, 3 have strong published
 support, 7 have some, and 26 have essentially none. For most of the shortlist
 there is no published evidence either way** -- not evidence against, an absence
@@ -1597,8 +1595,7 @@ this reason, and in two of the three the caveat is the more informative field.
 - **Binimetinib's STRONG rests on the wrong 2--3% of patients.** The citations
   are BRAF V600E literature -- encorafenib plus binimetinib in BRAF-mutant NSCLC
   -- and BRAF V600E is 2--3% of cases, not the KRAS biology this screen targets.
-  The dossier's caveat is explicit: *"driven by BRAF V600E (2--3% of cases)
-  rather than lung adenocarcinoma biology as a whole; in the more common
+  The dossier's caveat is explicit: *"driven by BRAF V600E (2--3% of cases), not lung adenocarcinoma biology as a whole; in the more common
   KRAS-mutant setting, binimetinib's single-agent benefit is unproven and the
   cited work addresses resistance rather than efficacy."* **A reader who sees
   only the verdict will take this for a KRAS result**, and so did the first
@@ -1634,7 +1631,7 @@ This pass ran the **graph arm without `--use-targets`**, so every citation is
 about the compound itself and none is a target-level source.
 
 **The same 36 were run again with `--use-targets`, and the flag recovers
-evidence rather than changing conclusions.** The comparison is confounded: the
+evidence instead of changing conclusions.** The comparison is confounded: the
 drug-only arm lost 2 retrieval rounds across 2 candidates, the targets-on arm
 lost **28 across 17**, because Europe PMC degraded while it ran. Total verified
 citations go 26 -> 52, but **compound-naming citations go 26 -> 23** -- the
@@ -1659,14 +1656,14 @@ person to touch this will not know.
 
 **Tahoe pools cell lines into shared wells, so two of its cell lines are not two
 experiments.** The first attempt at a replicate ceiling compared each drug's
-A549 response with its own HT-29 response and got **0.992–0.996** — which would
+A549 response with its own HT-29 response and got **0.992–0.996**, which would
 have put the model 0.41 below a near-perfect bar and inverted the conclusion of
 this README. It is inflated because a drug's A549 and HT-29 measurements can
 come from the *same well*, sharing dose, batch and handling. They are technical
 siblings, not independent experiments. The honest comparison is the same cell
 line on **different plates**, which is what `0.611` above comes from. The
 original script, `scripts/21_retrieval_ceiling.py`, is left in the tree with a
-header saying it computes the wrong thing rather than deleted, so that anyone
+header saying it computes the wrong thing, not deleted, so that anyone
 who later wonders whether the cross-cell-line ceiling was checked finds it
 answered instead of absent.
 
@@ -1705,7 +1702,7 @@ the average control state.
 
 **TP53 confounds the genotype contrast.** TP53 is wild-type in A549 and mutated
 in every G12C lung line in Tahoe's panel, so an adagrasib-only difference between
-the lines could be a TP53 effect rather than a KRAS-allele effect. Trametinib is
+the lines could be a TP53 effect, not a KRAS-allele effect. Trametinib is
 the control that distinguishes them: acting at MEK, downstream of KRAS, it should
 affect both lines regardless of allele.
 
@@ -1727,7 +1724,7 @@ extrapolation however it is dressed up.
 ### Selectivity is missing for most of the screen
 
 **Measured on the frozen run: only 52 of the 418 rankable compounds (12%) have
-a selectivity value at all** — every panel column (`brca`, `kirc`, `lihc`,
+a selectivity value at all**, every panel column (`brca`, `kirc`, `lihc`,
 `prad`, `thca`) is blank for the other 366. Both positive controls, erlotinib
 and alectinib, are among the blanks, so **the sanity check is available and its
 answer is that it cannot be performed.** Only **4 of the 36 selected
@@ -1739,7 +1736,7 @@ threshold. The target arm summarises a compound's draws with `aggregate()`,
 which **drops** non-finite draws; the panel arm takes a raw mean over draws,
 which **propagates** one. `connectivity()` returns `NaN` below
 `MIN_SIGNATURE_OVERLAP`, so one thin draw against one panel signature loses the
-number — and with 30 draws against 5 panel signatures that is 150 chances per
+number, and with 30 draws against 5 panel signatures that is 150 chances per
 compound. **Every one of the 52 survivors has `n_scored = 30`**, i.e. all thirty
 of its target-arm draws were scorable, against 15–30 for the compounds with no
 value. Verified on a fixture: 29 good draws plus one thin one leaves
@@ -1760,7 +1757,7 @@ Two things follow that are worth stating plainly. **`selectivity` is the sort ke
 for `hits.csv` whenever a panel is passed**, so that table is ordered by a column
 missing for 88% of its rows; `04_score.py` now says so in a warning rather than
 leaving it to be noticed. And **the candidate selection does not read this
-column** — `selection.priority` reads connectivity, coherence, genotype delta,
+column**, `selection.priority` reads connectivity, coherence, genotype delta,
 stability and generic fraction, and the stability term's spread comes from the
 target arm's own IQR, so the 36 selected candidates are unaffected by any of
 this. That was checked rather than assumed.
@@ -1771,8 +1768,8 @@ project has produced, on the day of the deadline, to improve a column nothing
 downstream reads.
 
 **A smaller finding in the same place.** `04_score.py` never writes a
-`sign_consistency` column — `scoring.stable_selectivity` is its only producer and
-the scorer does not call it — and `22_select_candidates.py` reads
+`sign_consistency` column, `scoring.stable_selectivity` is its only producer and
+the scorer does not call it, and `22_select_candidates.py` reads
 `row.get("sign_consistency", 1.0)`. So it is `1.0` for every compound and the
 stability term reduces to its IQR half alone. That does not reorder anything,
 because a constant multiplier is not a ranking signal, but **the stability weight

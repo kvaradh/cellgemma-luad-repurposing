@@ -1,0 +1,54 @@
+{"drug": "osimertinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 5, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "erlotinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 1, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "gefitinib", "stratum": "luad_approved", "label": 1, "status": "retrieval_failed", "error": "Europe PMC failed 4x for query '\"gefitinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")': ReadTimeout: HTTPSConnectionPool(host='www.ebi.ac.uk', port="}
+{"drug": "afatinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 3, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "dacomitinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 4, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "crizotinib", "stratum": "luad_approved", "label": 1, "status": "retrieval_failed", "error": "Europe PMC failed 4x for query '\"crizotinib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")': HTTPError: 503 Server Error: Service Temporarily Unavailabl"}
+{"drug": "alectinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 6, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "brigatinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 5, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "ceritinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 3, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "lorlatinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 8, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "entrectinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 6, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "capmatinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 5, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "tepotinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 6, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "selpercatinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 5, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "pralsetinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 6, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "sotorasib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 4, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "adagrasib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 3, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "dabrafenib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 4, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "trametinib", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 3, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "pemetrexed", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 5, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "docetaxel", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 4, "verdicts": ["WEAK", "WEAK", "WEAK"], "spread": 0, "modal_notch": 1}
+{"drug": "gemcitabine", "stratum": "luad_approved", "label": 1, "status": "retrieval_failed", "error": "Europe PMC failed 4x for query '\"gemcitabine\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")': HTTPError: 503 Server Error: Service Temporarily Unavailab"}
+{"drug": "vinorelbine", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 3, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "paclitaxel", "stratum": "luad_approved", "label": 1, "status": "judged", "n_verified": 2, "verdicts": ["WEAK", "WEAK", "WEAK"], "spread": 0, "modal_notch": 1}
+{"drug": "imatinib", "stratum": "other_cancer", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "ibrutinib", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "palbociclib", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 3, "verdicts": ["STRONG", "STRONG", "STRONG"], "spread": 0, "modal_notch": 3}
+{"drug": "abiraterone", "stratum": "other_cancer", "label": 0, "status": "retrieval_failed", "error": "Europe PMC failed 4x for query '\"abiraterone\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")': HTTPError: 503 Server Error: Service Temporarily Unavailab"}
+{"drug": "enzalutamide", "stratum": "other_cancer", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "venetoclax", "stratum": "other_cancer", "label": 0, "status": "retrieval_failed", "error": "Europe PMC failed 4x for query '\"venetoclax\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")': HTTPError: 502 Server Error: Bad Gateway for url: https://w"}
+{"drug": "lenalidomide", "stratum": "other_cancer", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "bortezomib", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 3, "verdicts": ["WEAK", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 1, "modal_notch": 0}
+{"drug": "ruxolitinib", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "WEAK", "PLAUSIBLE"], "spread": 1, "modal_notch": 2}
+{"drug": "sunitinib", "stratum": "other_cancer", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "sorafenib", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "olaparib", "stratum": "other_cancer", "label": 0, "status": "retrieval_failed", "error": "Europe PMC failed 4x for query '\"olaparib\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")': ReadTimeout: HTTPSConnectionPool(host='www.ebi.ac.uk', port=4"}
+{"drug": "vemurafenib", "stratum": "other_cancer", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "tamoxifen", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 1, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "azacitidine", "stratum": "other_cancer", "label": 0, "status": "judged", "n_verified": 1, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0, "modal_notch": 0}
+{"drug": "metformin", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "atorvastatin", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "lisinopril", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "omeprazole", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "PLAUSIBLE"], "spread": 0, "modal_notch": 2}
+{"drug": "loratadine", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 3, "verdicts": ["STRONG", "PLAUSIBLE", "PLAUSIBLE"], "spread": 1, "modal_notch": 2}
+{"drug": "sertraline", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "WEAK"], "spread": 1, "modal_notch": 2}
+{"drug": "amlodipine", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "levothyroxine", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 1, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0, "modal_notch": 0}
+{"drug": "montelukast", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 2, "verdicts": ["PLAUSIBLE", "PLAUSIBLE", "WEAK"], "spread": 1, "modal_notch": 2}
+{"drug": "furosemide", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "warfarin", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "propranolol", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
+{"drug": "allopurinol", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 1, "verdicts": ["WEAK", "WEAK", "WEAK"], "spread": 0, "modal_notch": 1}
+{"drug": "cetirizine", "stratum": "non_oncology", "label": 0, "status": "judged", "n_verified": 3, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0, "modal_notch": 0}
+{"drug": "fluvoxamine", "stratum": "non_oncology", "label": 0, "status": "no_model_call", "n_verified": 0, "verdicts": ["INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE", "INSUFFICIENT_EVIDENCE"], "spread": 0}
