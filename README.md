@@ -149,8 +149,10 @@ The longer form of the clinical picture and the case for repurposing is in
 
 ## 2. The technical approach
 
-**The whole method on one page.** Everything in section 3 is a detail of this
-diagram; every other figure in this README is a *result*, not the approach.
+**The whole method on one page.** Section 3 walks through this diagram stage by
+stage, and [docs/method.md](docs/method.md) is the same thing in full detail.
+The two other figures in this README explain an idea rather than report a
+result; the result figures are in [docs/results.md](docs/results.md).
 
 ![The approach: six stages, two baselines and two controls](docs/pipeline_overview.svg)
 
