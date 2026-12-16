@@ -194,6 +194,32 @@ def main() -> None:
     df["p_emp"] = [(null <= c).mean() for c in df["connectivity"]]
 
     sort_key = "selectivity" if len(sigs) > 1 else "connectivity"
+    # Say how much of the sort key actually exists. Measured 16 Dec on a
+    # 369-compound prefix: 325 of 369 had NaN selectivity, so the table was
+    # ordered by a column missing for 88% of its rows and nothing said so.
+    #
+    # The cause is an inconsistency between the two arms, not a threshold. The
+    # target arm summarises its draws with aggregate(), which DROPS non-finite
+    # draws; the panel arm takes a raw mean over draws, which PROPAGATES one.
+    # connectivity() returns NaN below MIN_SIGNATURE_OVERLAP, so a single thin
+    # draw against any single panel signature is enough -- with 30 draws and 5
+    # panel signatures that is 150 chances per compound to lose the number.
+    # Deliberately NOT changed here: making the panel arm drop non-finite draws
+    # would reorder every hits table this project has produced, and the
+    # candidate selection does not read this column (see 22_select_candidates).
+    n_missing = int(df[sort_key].isna().sum())
+    if n_missing:
+        print(f"\nWARNING: {n_missing} of {len(df)} compounds have no "
+              f"{sort_key}, and {sort_key} is the sort key for this table.\n"
+              f"         The ordering below covers {len(df) - n_missing} "
+              f"compounds; the rest are present but unplaced.\n"
+              f"         Compounds WITH a value are not a random subset -- "
+              f"they are the ones whose\n"
+              f"         predictions name enough signature genes in every "
+              f"draw, which is the\n"
+              f"         response-magnitude confound this project measures "
+              f"elsewhere. Do not read\n"
+              f"         a statistic over them as a property of the screen.")
     df = df.sort_values(sort_key, ascending=(sort_key == "connectivity"))
 
     out = Path(args.out)

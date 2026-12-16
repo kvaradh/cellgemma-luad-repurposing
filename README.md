@@ -736,9 +736,12 @@ The two filters that carry the most weight are arithmetic, not judgment:
 
 - **Selectivity** (`scoring.selectivity`) — score each compound against a panel of
   other tumour signatures. Anything that reverses all of them is a generic
-  cytotoxic. In an oncology indication this filter *is* the method: unfiltered,
-  the top of the list is chemotherapy, HDAC inhibitors and proteasome inhibitors
-  every time, all already known, none of them repurposing.
+  cytotoxic. In an oncology indication a filter of this kind is what separates a
+  repurposing candidate from chemotherapy: unfiltered, the top of the list is
+  chemotherapy, HDAC inhibitors and proteasome inhibitors every time, all already
+  known, none of them repurposing. **On this screen it is computable for a
+  minority of compounds and is not doing that job — see
+  [Selectivity is missing for most of the screen](#selectivity-is-missing-for-most-of-the-screen).**
 - **Dose feasibility** (`scoring.dose_is_feasible`) — a hit at 10 µM for a drug
   whose human Cmax is 50 nM is not a hit.
 
@@ -1746,6 +1749,57 @@ the ones most likely to appear in the training corpora.
 **Cell lines in a dish are not tumours.** Everything CellGemma learned about
 small molecules came from cancer lines; applying it to a TCGA tumour signature is
 extrapolation however it is dressed up.
+
+### Selectivity is missing for most of the screen
+
+**Measured on the 369-compound prefix: 325 of 369 have no selectivity value at
+all** — every panel column (`brca`, `kirc`, `lihc`, `prad`, `thca`) is blank for
+them. Both positive controls in the prefix, erlotinib and alectinib, are among
+them, so **the sanity check is available and its answer is that it cannot be
+performed.**
+
+The cause is an inconsistency between the two arms of the scorer, not a
+threshold. The target arm summarises a compound's draws with `aggregate()`,
+which **drops** non-finite draws; the panel arm takes a raw mean over draws,
+which **propagates** one. `connectivity()` returns `NaN` below
+`MIN_SIGNATURE_OVERLAP`, so one thin draw against one panel signature loses the
+number — and with 30 draws against 5 panel signatures that is 150 chances per
+compound. The compounds that survive all 150 have `n_scored = 30` and a median
+overlap of 28, against 15–30 and 17 for the rest.
+
+**So the 44 compounds with a value are not a random subset of the screen.** They
+are precisely the ones whose predictions name enough signature genes in every
+draw, which is the same response-magnitude confound measured in
+[the benchmark confounds](docs/results.md#two-confounds-checked). A selectivity
+statistic computed over them is biased toward verbose, strongly-responding
+compounds by construction. **No selectivity number from this screen is reported
+as a property of the screen, and no figure is drawn from these 44.** The
+synthetic check under [Pipeline validation](#pipeline-validation) is a different
+thing: it shows the selectivity *code* behaves correctly on data whose answer is
+known, and it makes no claim about coverage.
+
+Two things follow that are worth stating plainly. **`selectivity` is the sort key
+for `hits.csv` whenever a panel is passed**, so that table is ordered by a column
+missing for 88% of its rows; `04_score.py` now says so in a warning rather than
+leaving it to be noticed. And **the candidate selection does not read this
+column** — `selection.priority` reads connectivity, coherence, genotype delta,
+stability and generic fraction, and the stability term's spread comes from the
+target arm's own IQR, so the 36 selected candidates are unaffected by any of
+this. That was checked rather than assumed.
+
+The fix is to make the panel arm drop non-finite draws as the target arm does.
+It is **deliberately not applied here**: it would reorder every hits table this
+project has produced, on the day of the deadline, to improve a column nothing
+downstream reads.
+
+**A smaller finding in the same place.** `04_score.py` never writes a
+`sign_consistency` column — `scoring.stable_selectivity` is its only producer and
+the scorer does not call it — and `22_select_candidates.py` reads
+`row.get("sign_consistency", 1.0)`. So it is `1.0` for every compound and the
+stability term reduces to its IQR half alone. That does not reorder anything,
+because a constant multiplier is not a ranking signal, but **the stability weight
+measures draw-to-draw spread only, not sign agreement**, and this write-up does
+not claim otherwise.
 
 ### Pipeline validation
 ![Selectivity separates a real hit from a cell-killer](docs/selectivity_validation.svg)
