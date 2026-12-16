@@ -1,28 +1,29 @@
 # Dependencies, grouped by which part of the pipeline needs them.
 #
-# You do NOT need all of this to check the results. The analysis path -- every
-# number in the README, and every figure -- needs only the first group. The
+# You do NOT need all of this to check the results. README Tier 0 needs nothing
+# here at all: it is standard-library Python over the committed tables. The
+# groups below are numbered to match the README's tiers. The
 # model, the cluster and the API key are needed to regenerate the cache, not to
 # read it. See "4. Running it" in the README for what each tier buys you.
 
-# --- Tier 0: check the committed evidence tables and redraw the figures -----
+# --- Tier 1: run the test suites and redraw the figures --------------------
 # Pure CPU, no network, no model. Verified on Python 3.13 with the versions in
 # the comment after each line; nothing here uses a recent-only API, so older
 # minors are expected to work.
 numpy                 # 2.5.3
 pandas                # 3.0.5
 scipy                 # 1.18.1
-
-# --- Tier 1: rebuild the inputs from their public sources ------------------
-requests              # ChEMBL, Repurposing Hub, Europe PMC, UCSC Xena
 rdkit                 # desalting and InChIKey identity (cellgemma_screen/chem.py)
+
+# --- Tier 2: rebuild the inputs from their public sources ------------------
+requests              # ChEMBL, Repurposing Hub, Europe PMC, UCSC Xena, PubMed
 pyarrow               # Tahoe parquet contrasts
 h5py                  # random access into the remote L1000 GCTX
 fsspec                # the remote-file layer that h5py reads through
 aiohttp               # fsspec's HTTP backend
 datasets              # Tahoe configs, when pulling from HuggingFace directly
 
-# --- Tier 2: run the agent -------------------------------------------------
+# --- Tier 2: run the evidence agent ----------------------------------------
 langgraph             # the evidence loop's state machine
 anthropic             # the assess and critique steps
 # NOTE: api.anthropic.com is blocked from the UCSF cluster's proxy, so the agent

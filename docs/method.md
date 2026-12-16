@@ -626,14 +626,15 @@ Every file that is committed is listed here. The right-hand column says what a
 file needs to run, because that is the question a reader actually has.
 
 ```
-README.md            this file: gap, approach, method, how to run it
+README.md            the landing page: gap, approach, method, how to run it
 docs/results.md      the evidence for every result the README states in one line
 docs/loratadine_trace.md  one candidate's two runs node by node: why the same
                      evidence produced two different labels
 docs/cap-sweep-design.md  whether more rounds would help, and the free
                      experiment to run before paying to find out
-docs/judge_variance.md    how much of the label movement is the judge: ten
-                     drugs assessed three times on byte-identical evidence
+docs/judge_variance.md    how much of the label movement is the judge: all 54
+                     panel drugs assessed three times on byte-identical
+                     evidence, superseding the ten-drug pilot
 docs/publishing-checklist.md  the repository practices used here, with sources
 FINDINGS.md          the lab notebook, in the order things were measured, with
                      the wrong earlier versions kept and marked

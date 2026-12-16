@@ -31,7 +31,10 @@ DISCOVERY_LIBRARY="${DISCOVERY_LIBRARY:-data/library_discovery.csv}"
 # Derived from that file, not typed. Set LIBRARY_SIZE to override.
 LIBRARY_SIZE="${LIBRARY_SIZE:-}"
 RESULTS="${RESULTS:-results}"
-N_CANDIDATES="${N_CANDIDATES:-24}"
+# 36 is what the submitted run used; the earlier default was 24, and the
+# shortlist size is bounded by what one literature pass costs, not by the
+# selector.
+N_CANDIDATES="${N_CANDIDATES:-36}"
 GENOTYPE_DIR="${GENOTYPE_DIR:-}"
 DRY=""
 [ "${1:-}" = "--dry-run" ] && DRY=1
@@ -167,5 +170,6 @@ echo "NOT run here, because it needs an API key and costs money:"
 echo "  python3 scripts/05_evidence.py --candidates $RESULTS/candidates.csv \\"
 echo "      --arm graph --out $RESULTS/evidence.json --dossier $RESULTS/dossier.md"
 echo "Run that on the Mac with ~/.cellgemma.env loaded. It is the shortlist"
-echo "evidence pass. Measured: 130-160 s per candidate, so about an hour"
-echo "for 24. It journals each candidate and resumes, so it is safe to stop."
+echo "evidence pass. Measured: 130-160 s per candidate, so roughly"
+echo "$(( N_CANDIDATES * 145 / 60 )) minutes for $N_CANDIDATES. It journals each"
+echo "candidate and resumes, so it is safe to stop."
