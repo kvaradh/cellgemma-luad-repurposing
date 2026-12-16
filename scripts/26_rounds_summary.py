@@ -114,6 +114,59 @@ def main() -> None:
     for drug, rd, gain in added:
         print(f"  {drug:<16} round {rd}  +{gain}")
 
+    # COUNTERFACTUAL: what the cheap stopping rule would have done. This is a
+    # SIMULATION over the logged runs, not a measured arm -- it replays what
+    # each round actually retrieved and verified and asks where the rule
+    # "stop once a round adds no verified citation" would have stopped. The
+    # simulated verdict is that round's own assess output, which in the real
+    # run was produced without knowing it was final and without the chair step
+    # after it, so treat a simulated label as indicative and nothing more.
+    print("\ncounterfactual -- stop when a round adds no verified citation "
+          "(SIMULATED over the logged runs, not a measured arm):")
+    actual = simulated = unretrieved = 0
+    changes = []
+    for r in graph:
+        steps, cur = [], None
+        for t in r["trace"]:
+            m = re.match(r"plan_query\[(\d+)\]", t)
+            if m:
+                cur = {"kept": 0, "new": 0, "assess": None}
+                steps.append(cur)
+            elif cur:
+                m = re.match(r"retrieve: (\d+) new records", t)
+                if m:
+                    cur["new"] = int(m.group(1))
+                m = re.match(r"verify: (\d+) kept", t)
+                if m:
+                    cur["kept"] = int(m.group(1))
+                m = re.match(r"assess: (.*)", t)
+                if m:
+                    # The deterministic no-citation branch writes prose here,
+                    # not a verdict; it resolves to INSUFFICIENT_EVIDENCE.
+                    cur["assess"] = ("INSUFFICIENT_EVIDENCE"
+                                     if m.group(1).startswith("no verified")
+                                     else m.group(1).strip())
+        prev, stop = 0, len(steps)
+        for i, st in enumerate(steps):
+            gain = st["kept"] - prev
+            prev = st["kept"]
+            if gain == 0:
+                stop = i + 1
+                break
+        actual += len(steps)
+        simulated += stop
+        unretrieved += sum(st["new"] for st in steps[stop:])
+        sim = steps[stop - 1]["assess"]
+        if sim != r["verdict"]:
+            changes.append((r["drug"], r["stratum"], r["verdict"], sim))
+    print(f"  rounds {actual} -> {simulated}, saved {actual - simulated} "
+          f"({(actual - simulated) / actual:.0%}), about "
+          f"{(actual - simulated) * 3} model calls and {unretrieved} records")
+    print(f"  verdict identical for {len(graph) - len(changes)} of {len(graph)}"
+          f", different for {len(changes)}:")
+    for drug, st, was, now in changes:
+        print(f"    {drug:<14} {st:<14} {was} -> {now}")
+
     # An empty round is the cheap stopping signal this loop does not use.
     total = empty = 0
     for r in graph:

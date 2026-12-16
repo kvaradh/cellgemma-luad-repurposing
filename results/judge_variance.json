@@ -1,0 +1,128 @@
+[
+ {
+  "drug": "tepotinib",
+  "stratum": "luad_approved",
+  "status": "judged",
+  "n_verified": 6,
+  "verdicts": [
+   "STRONG",
+   "STRONG",
+   "STRONG"
+  ],
+  "spread": 0,
+  "prompt_chars": 5636
+ },
+ {
+  "drug": "selpercatinib",
+  "stratum": "luad_approved",
+  "status": "judged",
+  "n_verified": 5,
+  "verdicts": [
+   "STRONG",
+   "STRONG",
+   "STRONG"
+  ],
+  "spread": 0,
+  "prompt_chars": 4938
+ },
+ {
+  "drug": "erlotinib",
+  "stratum": "luad_approved",
+  "status": "judged",
+  "n_verified": 1,
+  "verdicts": [
+   "STRONG",
+   "STRONG",
+   "STRONG"
+  ],
+  "spread": 0,
+  "prompt_chars": 1629
+ },
+ {
+  "drug": "ceritinib",
+  "stratum": "luad_approved",
+  "status": "judged",
+  "n_verified": 3,
+  "verdicts": [
+   "STRONG",
+   "STRONG",
+   "STRONG"
+  ],
+  "spread": 0,
+  "prompt_chars": 3203
+ },
+ {
+  "drug": "ruxolitinib",
+  "stratum": "other_cancer",
+  "status": "judged",
+  "n_verified": 2,
+  "verdicts": [
+   "PLAUSIBLE",
+   "PLAUSIBLE",
+   "PLAUSIBLE"
+  ],
+  "spread": 0,
+  "prompt_chars": 2516
+ },
+ {
+  "drug": "bortezomib",
+  "stratum": "other_cancer",
+  "status": "judged",
+  "n_verified": 3,
+  "verdicts": [
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE"
+  ],
+  "spread": 0,
+  "prompt_chars": 3304
+ },
+ {
+  "drug": "lenalidomide",
+  "stratum": "other_cancer",
+  "status": "no_model_call",
+  "verdicts": [
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE"
+  ],
+  "n_verified": 0
+ },
+ {
+  "drug": "enzalutamide",
+  "stratum": "other_cancer",
+  "status": "no_model_call",
+  "verdicts": [
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE"
+  ],
+  "n_verified": 0
+ },
+ {
+  "drug": "levothyroxine",
+  "stratum": "non_oncology",
+  "status": "judged",
+  "n_verified": 1,
+  "verdicts": [
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE"
+  ],
+  "spread": 0,
+  "prompt_chars": 1631
+ },
+ {
+  "drug": "sertraline",
+  "stratum": "non_oncology",
+  "status": "judged",
+  "n_verified": 2,
+  "verdicts": [
+   "WEAK",
+   "PLAUSIBLE",
+   "PLAUSIBLE"
+  ],
+  "spread": 1,
+  "prompt_chars": 2346
+ }
+]
