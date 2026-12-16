@@ -37,8 +37,10 @@ but a parallel version of the agent would need a limiter.
 from __future__ import annotations
 
 import re
+import json
 import time
-from dataclasses import dataclass, field
+from pathlib import Path
+from dataclasses import asdict, dataclass, field
 
 import requests
 
@@ -103,8 +105,74 @@ def first_text(response) -> str:
         f"{[getattr(b, 'type', '?') for b in response.content]}")
 
 
-def search_epmc(query: str, page_size: int = 10, retries: int = 3) -> list[Citation]:
-    """Search Europe PMC. Returns parsed citations, never free text."""
+# Query-level retrieval cache, shared by both arms so neither is handed a
+# cheaper search than the other. Deliberately keyed on the QUERY and not on the
+# drug: caching at drug level would serve the graph arm its round-1 result on
+# every later round and quietly turn the loop into a single pass.
+_QCACHE: dict[str, list[dict]] = {}
+_QCACHE_PATH: Path | None = None
+
+
+def enable_query_cache(path: str | Path) -> int:
+    """Point the cache at a file and load it. Returns how many queries it holds."""
+    global _QCACHE, _QCACHE_PATH
+    _QCACHE_PATH = Path(path)
+    # Create the directory here, not at first write. The default path is under
+    # data/, which is gitignored and therefore absent in a fresh clone, so the
+    # first SUCCESSFUL search would fail while storing its result -- turning a
+    # working retrieval into a per-candidate error, which is the opposite of
+    # what a cache is for.
+    _QCACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if _QCACHE_PATH.exists():
+        _QCACHE = json.loads(_QCACHE_PATH.read_text())
+    return len(_QCACHE)
+
+
+def _qkey(query: str, page_size: int) -> str:
+    return f"{page_size}:{query}"
+
+
+def _cache_store(query: str, page_size: int, cites: list[Citation]) -> None:
+    if _QCACHE_PATH is None:
+        return
+    _QCACHE[_qkey(query, page_size)] = [asdict(c) for c in cites]
+    tmp = _QCACHE_PATH.with_suffix(".tmp")        # atomic: a half-written cache
+    tmp.write_text(json.dumps(_QCACHE))           # file is worse than none
+    tmp.replace(_QCACHE_PATH)
+
+
+def _cache_load(query: str, page_size: int) -> list[Citation] | None:
+    hit = _QCACHE.get(_qkey(query, page_size))
+    if hit is None:
+        return None
+    return [Citation(**rec) for rec in hit]
+
+
+class RetrievalFailed(RuntimeError):
+    """Europe PMC could not be reached, as distinct from having nothing to say.
+
+    THE DISTINCTION IS THE WHOLE POINT. Returning [] on a transport failure
+    makes an outage indistinguishable from a genuine absence of literature, and
+    the agent then reports INSUFFICIENT_EVIDENCE for a drug it never actually
+    searched. On a repurposing shortlist that silently buries a real candidate:
+    a thin record and an unreachable service produce the identical verdict.
+    Europe PMC returned HTTP 503 during this project on 15 December, so this is
+    an observed failure mode and not a hypothetical one.
+    """
+
+
+def search_epmc(query: str, page_size: int = 10, retries: int = 4) -> list[Citation]:
+    """Search Europe PMC. Returns parsed citations, never free text.
+
+    Raises RetrievalFailed if the service cannot be reached after `retries`
+    attempts. AN EMPTY LIST MEANS EUROPE PMC ANSWERED AND HAD NOTHING --
+    callers must keep the two apart. Retries is 4, not 3: the 503 seen on
+    15 December cleared on the fourth attempt.
+    """
+    cached = _cache_load(query, page_size)
+    if cached is not None:
+        return cached
+
     params = {
         "query": query,
         "format": "json",
@@ -119,14 +187,17 @@ def search_epmc(query: str, page_size: int = 10, retries: int = 3) -> list[Citat
             r.raise_for_status()
             results = r.json().get("resultList", {}).get("result", [])
             break
-        except Exception:
+        except Exception as e:                      # noqa: BLE001
             if attempt == retries - 1:
-                return []
+                raise RetrievalFailed(
+                    f"Europe PMC failed {retries}x for query {query!r}: "
+                    f"{type(e).__name__}: {e}"
+                ) from e
             time.sleep(2 ** attempt)
     else:
-        return []
+        raise RetrievalFailed(f"Europe PMC exhausted retries for {query!r}")
 
-    return [
+    cites = [
         Citation(
             pmid=rec.get("pmid"),
             pmcid=rec.get("pmcid"),
@@ -137,6 +208,8 @@ def search_epmc(query: str, page_size: int = 10, retries: int = 3) -> list[Citat
         )
         for rec in results
     ]
+    _cache_store(query, page_size, cites)
+    return cites
 
 
 def verify_citation(c: Citation, drug: str, target: str | None = None) -> Citation:

@@ -356,6 +356,39 @@ different prompt shapes. Neither is dropped, because "this model refuses
 sometimes, depending on the prompt" is the honest summary and a reader who finds
 only one of the two numbers would be misled.
 
+**The verdict label is not stable across runs, and that is a measured
+property rather than a caveat.** A rehearsal on 16 December re-ran candidates
+the evaluation had already assessed, with the same prompt shape and the same
+verified citations, and **loratadine came back PLAUSIBLE where it had been
+STRONG**. Nothing about the evidence changed; the degree the model assigned to
+it did. Two consequences, and the second is the one that matters:
+
+- Do not read a one-notch difference between two compounds, or between two
+  runs, as a finding. The label has run-to-run variance of about that size.
+- **This is why the dossier is the deliverable and the label is an
+  annotation.** That was already the design, chosen because the evaluation
+  showed the loop's weakness is confidence rather than search. It is now also
+  an observation: a reader who grades a candidate on its label would get a
+  different answer on a rerun, and a reader who reads the citations would not.
+  [`docs/example_dossier.md`](docs/example_dossier.md) is a real one.
+
+**A failed search and an absence of literature are now told apart, and the
+distinction earned itself in the first rehearsal.** Europe PMC timed out on
+**disulfiram** across four attempts. Under the earlier code that returned an
+empty list, which is indistinguishable from the service answering and having
+nothing -- so disulfiram would have been written up as a compound with no
+literature. With retrieval failures raised rather than swallowed it was recorded
+as a failure instead, and the rerun recovered it as PLAUSIBLE with two verified
+citations. An outage silently burying a real candidate is the exact failure this
+project is built to avoid elsewhere, and here it was caught in the first run
+after the fix rather than in principle.
+
+**Open Targets is optional and is currently unreachable.** The numeric
+target-disease association printed beside the prose comes from Open Targets;
+when the service is down that field is simply absent, and nothing else changes.
+A missing target score is not a statement about the compound. Any dossier
+produced today has none.
+
 **Two corrections to the metrics themselves.** The hallucination figure was
 mislabelled and is now split in two: a **citation drop rate** for papers the
 verifier rejected, and a real **hallucination rate** counting bracket numbers
@@ -363,7 +396,9 @@ cited that were never supplied. They answer different questions and the first
 was being reported as if it were the second. And the retrieval cache is now
 **query-level**, so both arms see identical literature -- previously the graph
 and the single-pass baseline retrieved independently and were then compared on
-different papers, which is not a comparison.
+different papers, which is not a comparison. Both checks ran in the 16 December
+rehearsal: **zero fabricated citations and zero refusals on `claude-opus-5`**,
+which is the result the model pin was chosen for.
 
 The agent is also barred from using trial status as evidence. "Already in trials
 for lung cancer" cannot be both a filter inside the agent and the validation
@@ -1483,7 +1518,12 @@ python3 scripts/13_repurposing_hub_library.py  # curated MoA and target
 ```
 
 The evidence agent needs an Anthropic API key in the environment. It is the one
-step that costs money, roughly 40 minutes for 24 candidates:
+step that costs money. **Measured in a rehearsal on 16 December: 130-160
+seconds per candidate, so budget about an hour for 24**, not the ten minutes a
+per-call estimate suggests. A warm retrieval cache barely helps, because the
+loop writes a new query each round and a new query is a cache miss by
+construction -- the cache makes the two evaluation arms comparable, it is not a
+speed-up.
 
 ```bash
 python3 scripts/05_evidence.py --panel assets/evidence_panel.csv   # the evaluation
@@ -1493,6 +1533,9 @@ python3 scripts/05_evidence.py --candidates results/candidates.csv \
 
 `api.anthropic.com` is blocked from the UCSF cluster's proxy, so this runs on a
 laptop, never on a compute node.
+
+[`docs/example_dossier.md`](docs/example_dossier.md) is a real dossier from
+that rehearsal, so you can see the deliverable before spending an hour on it.
 
 **It is safe to interrupt and rerun.** Each candidate is journalled to
 `results/evidence.jsonl` as it finishes and a rerun skips what is already

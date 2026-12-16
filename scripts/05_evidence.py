@@ -42,7 +42,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.agent import run_agent, run_single_pass  # noqa: E402
-from cellgemma_screen.evidence import first_text, search_epmc  # noqa: E402
+from cellgemma_screen.evidence import (  # noqa: E402
+    enable_query_cache, first_text, search_epmc,
+)
 
 VERDICT_SCORE = {
     "STRONG": 3, "PLAUSIBLE": 2, "WEAK": 1, "INSUFFICIENT_EVIDENCE": 0,
@@ -68,15 +70,52 @@ def smoke() -> int:
     return 0
 
 
-def ask_llm(prompt: str, model: str) -> str:
-    """One non-iterative call. Deliberately not a loop -- see the baselines."""
+REFUSED = "__REFUSED__"
+
+
+def ask_llm(prompt: str, model: str, max_tokens: int = 2000,
+            retries: int = 3) -> str:
+    """One non-iterative call. Deliberately not a loop -- see the baselines.
+
+    max_tokens is 2000, not 700. Thinking tokens are drawn from the SAME budget,
+    and a probe on the real evidence prompt hit the 700 ceiling and was cut off
+    mid-answer. That loses the "VERDICT:" line, which parse_verdict then reports
+    as UNPARSEABLE -- so a truncated answer and a model with nothing to say
+    arrive downstream looking identical.
+
+    RETURNS THE ``REFUSED`` SENTINEL RATHER THAN RAISING. A refusal comes back
+    with stop_reason="refusal" and no content blocks at all, so first_text has
+    nothing to return. The surrounding try/except would already turn that into
+    an ERROR row and keep the run alive; the sentinel exists to say WHICH kind
+    of failure it was, because an API that declines to answer and a bug in the
+    agent need different responses from whoever reads the log.
+    """
     from anthropic import Anthropic
     client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
-    r = client.messages.create(
-        model=model, max_tokens=700,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return first_text(r)
+    for attempt in range(retries):
+        r = client.messages.create(
+            model=model, max_tokens=max_tokens,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        text = first_text(r)
+        if text:
+            return text
+        if attempt == retries - 1 or getattr(r, "stop_reason", None) == "refusal":
+            return REFUSED
+    return REFUSED
+
+
+def hallucinated_brackets(rationale: str, n_supplied: int) -> list[int]:
+    """Bracket numbers the model cited that were never supplied to it.
+
+    n_dropped only counts sources the VERIFIER rejected, which are sources that
+    existed. It cannot catch a reference to "[7]" when seven were never handed
+    over -- the one failure that would put a paper nobody can open into a
+    dossier. Zero across all 108 assessments so far; this keeps it checked
+    rather than assumed.
+    """
+    cited = {int(m) for m in re.findall(r"\[(\d{1,2})\]", rationale or "")}
+    return sorted(n for n in cited if n < 1 or n > n_supplied)
 
 
 def parse_verdict(text: str) -> tuple[str, str]:
@@ -121,7 +160,18 @@ def run_arms(arms: dict, panel, llm, key: str,
                 print(f"  {r.drug:<24} ERROR  {type(exc).__name__}: {exc}")
             cites = [c for c in res.get("citations", []) if c.verified]
             verdict = res.get("verdict", "UNPARSEABLE")
+            # Told apart from ERROR on purpose: ERROR is something that broke,
+            # REFUSED is the API declining a prompt it was given. Both are
+            # excluded from every metric, but only one is worth rerunning.
+            if REFUSED in (res.get("rationale") or ""):
+                verdict = "REFUSED"
+                print(f"  {r.drug:<24} REFUSED by the API (no content returned)")
+            fabricated = hallucinated_brackets(res.get("rationale", ""), len(cites))
+            if fabricated:
+                print(f"  {r.drug:<24} WARNING: cited source {fabricated} of "
+                      f"{len(cites)} supplied")
             records.append({
+                "fabricated_brackets": fabricated,
                 "arm": arm_name,
                 "drug": r.drug,
                 "label": int(getattr(r, "label", -1)),  # kept OUT of every prompt
@@ -139,13 +189,16 @@ def run_arms(arms: dict, panel, llm, key: str,
             if journal:
                 with journal.open("a") as fh:
                     fh.write(json.dumps(records[-1]) + "\n")
-            if verdict != "ERROR":
+            if verdict not in ("ERROR", "REFUSED"):
                 print(f"  {r.drug:<24} {verdict:<22} cites={len(cites)} "
                       f"dropped={res.get('n_dropped', 0)} rounds={res.get('round', 1)}")
-    failed = [r["drug"] for r in records if r["verdict"] == "ERROR"]
+    failed = [r["drug"] for r in records
+              if r["verdict"] in ("ERROR", "REFUSED")]
     if failed:
-        print(f"\n{len(failed)} of {len(records)} calls failed and are recorded "
-              f"as ERROR, not as absence of evidence: {', '.join(failed)}")
+        print(f"\n{len(failed)} of {len(records)} calls did not produce an "
+              f"assessment and are recorded as ERROR or REFUSED, NOT as absence "
+              f"of evidence: {', '.join(failed)}. Rerun the pass to pick them "
+              f"up -- the journal means only these are paid for again.")
     return records
 
 
@@ -180,6 +233,17 @@ def write_dossier(records: list[dict], path: Path) -> None:
         if rec["citations"]:
             lines.append("Verified sources:")
             lines += [f"- {u}" for u in rec["citations"]]
+        elif rec["verdict"] in ("ERROR", "REFUSED"):
+            # Distinct wording on purpose. "Nothing survived verification"
+            # says the papers were read and rejected; here the search never
+            # completed at all, so there was nothing to verify. Rendering the
+            # two identically is the mistake the RetrievalFailed split exists
+            # to prevent, and it would reach the reader in exactly this line.
+            lines.append(
+                "**This candidate was not assessed.** The retrieval or the "
+                "model call failed, so nothing here is a finding about the "
+                "compound -- it carries no verdict either way, and the pass "
+                "should be rerun for it. The error is quoted above.")
         else:
             lines.append("No citation survived verification. That is a "
                          "statement about what this search found, not about "
@@ -206,6 +270,11 @@ def main() -> None:
     ap.add_argument("--model", default="claude-opus-5")
     ap.add_argument("--out", default="results/evidence.json")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--max-tokens", type=int, default=2000)
+    ap.add_argument("--query-cache", default="data/epmc_query_cache.json",
+                    help="shared retrieval cache, keyed on the QUERY. Both "
+                         "arms read the same one so neither is handed a "
+                         "cheaper search than the other.")
     ap.add_argument("--arm", choices=["graph", "baseline", "both"], default="both",
                     help="both runs the graph AND the single-pass baseline it must beat")
     # The shortlist pass is a different job from the evaluation and uses the
@@ -225,6 +294,10 @@ def main() -> None:
 
     if args.smoke:
         raise SystemExit(smoke())
+    if args.query_cache:
+        n_cached = enable_query_cache(args.query_cache)
+        print(f"retrieval cache: {args.query_cache} ({n_cached} queries held)")
+
     if args.candidates and args.hits:
         raise SystemExit("pass --candidates or --hits, not both: one is the "
                          "shortlist pass and the other is the evaluation")
@@ -237,7 +310,8 @@ def main() -> None:
         print(f"shortlist pass over {len(panel)} selected candidates, graph arm "
               f"only. Labels are -1: there is no ground truth here, this is "
               f"evidence gathering, not classification.\n")
-        llm = lambda prompt: ask_llm(prompt, args.model)  # noqa: E731
+        llm = lambda prompt: ask_llm(  # noqa: E731
+            prompt, args.model, max_tokens=args.max_tokens)
         out = Path(args.out)
         journal = out.with_suffix(".jsonl")
         if journal.exists():
@@ -282,7 +356,8 @@ def main() -> None:
     print(f"blinded panel: {int(panel.label.sum())} hits + "
           f"{int((1 - panel.label).sum())} decoys, shuffled\n")
 
-    llm = lambda prompt: ask_llm(prompt, args.model)  # noqa: E731
+    llm = lambda prompt: ask_llm(  # noqa: E731
+        prompt, args.model, max_tokens=args.max_tokens)
 
     arms = {"graph": run_agent} if args.arm == "graph" else (
         {"single_pass": run_single_pass} if args.arm == "baseline"
@@ -298,7 +373,7 @@ def main() -> None:
     summary = {}
 
     print("\n=== agent evaluation ===")
-    n_error = int((res.verdict == "ERROR").sum())
+    n_error = int(res.verdict.isin(["ERROR", "REFUSED"]).sum())
     if n_error:
         # A failed call is not a verdict. Letting an ERROR row through would
         # score it as verdict_num 0, i.e. identically to INSUFFICIENT_EVIDENCE
@@ -307,7 +382,7 @@ def main() -> None:
         print(f"\nEXCLUDED from every metric below: {n_error} calls that failed "
               f"(verdict ERROR). They are kept in the JSON output and are not "
               f"scored as absence of evidence.")
-        res = res[res.verdict != "ERROR"]
+        res = res[~res.verdict.isin(["ERROR", "REFUSED"])]
     for arm in res.arm.unique():
         a = res[res.arm == arm]
         total = int(a.n_citations.sum() + a.n_dropped.sum())
