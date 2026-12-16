@@ -17,7 +17,8 @@ and no cluster can check the claims rather than take them on trust.
 | `comparison_discovery.md` | — | the CellGemma-vs-classical-L1000 comparison, written as a report with its own caveats | `scripts/12_compare_methods.py` |
 | `comparison_profile_agreement.csv` | — | per-compound agreement between a CellGemma prediction and an L1000 profile | `scripts/12_compare_methods.py` |
 | `target_verification.json` | 81 queries | every logged query replayed and re-verified with and without the drug's curated target, per round | `scripts/27_target_verification.py --offline` |
-| `judge_variance.json` | 10 | the assessment step run three times per drug on byte-identical evidence: verdicts, spread and prompt size | `scripts/28_judge_variance.py` |
+| `judge_variance_full.jsonl` | 54 | the assessment step run three times per drug on byte-identical evidence, whole panel: verdicts, spread and modal notch. **This is the one to read** | `scripts/28_judge_variance.py` |
+| `judge_variance.json` | 10 | the ten-drug pilot of the same measurement, kept because its 7-of-8 figure is quoted in the commit history and a reader should be able to see it was superseded rather than wrong | `scripts/28_judge_variance.py` |
 | `evidence_panel_both.json` | 108 | the agent evaluation: every drug in both arms with its verdict, citations, rounds and full node trace. The stopping-rule numbers and the AUROCs are read from here | `scripts/05_evidence.py` |
 
 `comparison_disagreements.csv` is the three drugs the two agent arms scored

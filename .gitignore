@@ -28,6 +28,7 @@ results/*
 !results/comparison_disagreements.csv
 !results/evidence_panel_both.json
 !results/judge_variance.json
+!results/judge_variance_full.jsonl
 !results/target_verification.json
 *.parquet
 *.jsonl

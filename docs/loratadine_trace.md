@@ -44,6 +44,19 @@ for EGFR-inhibitor urticaria, not as an antitumour agent** — a distinction run
 did not draw. For a drug whose LUAD effect is explicitly off-target and may need
 doses unreachable at antihistamine dosing, STRONG overstates it.
 
+## Revision: loratadine is unstable at more than one level
+
+Measured after this trace was written. In the full 54-drug judge-variance run --
+evidence held byte-identical, the same prompt sent three times -- **loratadine is
+one of only five drugs whose label moved**, coming back STRONG, PLAUSIBLE,
+PLAUSIBLE on an unchanged dossier. So the judge is *not* ruled out for this
+compound. What follows below is still right about what separated these two
+particular runs, which was the critic; it is not a demonstration that the
+assessment step is stable for loratadine, because it is not. Loratadine is a
+thin-evidence borderline compound (3 verified citations, a mid-scale label, no
+real lung indication) that is unstable in more than one way, which is probably
+why it was the case that surfaced at all. See `judge_variance.md`.
+
 ## What this says about knowing when to stop
 
 The loop has **no principled stopping rule**. It stops when a nondeterministic
