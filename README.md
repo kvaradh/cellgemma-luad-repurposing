@@ -57,7 +57,8 @@ labelled separately, and a paper that names only the target is reported as
 evidence about the target rather than about the drug. The run that produced the
 candidate dossier below asked the drug-level question only; a second run over
 the same 36 candidates exercised the target-level half, and both are reported.
-The agent itself is built with LangGraph as a loop with explicit state. It plans a search, retrieves papers from Europe PMC, checks that each
+The agent itself is built with LangGraph as a loop with explicit state. It
+plans a search, retrieves papers from Europe PMC, checks that each
 paper actually supports the claim before it counts, judges the evidence,
 criticises its own judgement, and decides whether to search again. It was then
 measured rather than demonstrated: against a single-pass baseline, against a
