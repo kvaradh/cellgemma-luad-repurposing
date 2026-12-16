@@ -165,12 +165,14 @@ def main() -> None:
         m = ([float(v) for v in a.magnitude_margins.split(",")]
              if a.magnitude_margins else [None] * len(q))
         p += [f'<text x="{LEFT}" y="{ty + 14}" font-size="14" font-weight="600" '
-              f'fill="{INK}">Accuracy rises with how much the drug moved the '
-              f'transcriptome</text>',
+              f'fill="{INK}">Accuracy is lowest where the drug moved least</text>',
               f'<text x="{LEFT}" y="{ty + 35}" font-size="12.5" fill="{MUTED}">'
               f'Direction agreement by quartile of genes actually moved, over '
               f'{a.magnitude_n or a.n} compounds. Not a potency effect: the '
-              f'partition is by measured response.</text>']
+              f'partition is by measured response.</text>',
+              f'<text x="{LEFT}" y="{ty + 52}" font-size="12.5" fill="{MUTED}">'
+              f'Read the margins, which rise monotonically; the agreements '
+              f'themselves do not.</text>']
         qw, qgap = 150, 14
         lo = min(q) - 0.06
         for k, v in enumerate(q):

@@ -88,9 +88,14 @@ def main() -> None:
             cy = PY + PH - series[key][i] * PH
             p.append(f'<circle cx="{xs[i]:.1f}" cy="{cy:.1f}" r="4.5" '
                      f'fill="{col}" stroke="#ffffff" stroke-width="2"/>')
+        # The two series converge at 30 draws, so their end labels land on the
+        # same baseline and overprint each other into something unreadable.
+        # Nudge them apart and colour them to match their line, so the figure
+        # still says which is which.
         ey = PY + PH - series[key][-1] * PH
-        p.append(f'<text x="{PX + PW + 14}" y="{ey + 4}" font-size="12.5" '
-                 f'font-weight="600" fill="{INK}">{label}</text>')
+        nudge = -9 if key == "top100" else 11
+        p.append(f'<text x="{PX + PW + 14}" y="{ey + 4 + nudge}" font-size="12.5" '
+                 f'font-weight="600" fill="{col}">{label}</text>')
         p.append(f'<text x="{xs[0]:.1f}" y="{PY + PH - series[key][0] * PH - 13:.1f}" '
                  f'font-size="12" font-weight="600" text-anchor="middle" '
                  f'fill="{INK}">{series[key][0]:.2f}</text>')

@@ -107,7 +107,7 @@ def main() -> None:
         # The within-platform ceiling: same drug, same line, same dose, second
         # plate. It belongs above the cross-platform bars because it is the
         # control that removes the foreign-platform objection to them.
-        rows.append(("real replicate, second plate (A549)", args.replicate, S1,
+        rows.append(("real replicate, second plate", args.replicate, S1,
                      "ceiling"))
     rows += [
         ("real L1000 experiment (A549)", l1000[0][0], S1,
