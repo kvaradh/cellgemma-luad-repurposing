@@ -531,6 +531,51 @@ would buy more target-level searches whose results cannot pass verification.
 [`docs/cap-sweep-design.md`](docs/cap-sweep-design.md) sets out what to fix
 first and how to test it for nothing.
 
+##### How much the drug-name rule discards, measured
+
+That test has been run, and it cost nothing: Europe PMC is open, so the
+retrieval half of the loop can be replayed as often as we like.
+`scripts/27_target_verification.py` re-runs each logged query and verifies every
+returned record twice -- once as the code does today, and once with the
+Repurposing Hub's curated target symbols supplied. The Hub has targets for 48 of
+the 54 panel drugs.
+
+| round | queries | records | verified, drug name only | verified, with the target | gain |
+|---|---:|---:|---:|---:|---:|
+| 1 | 33 | 264 | 81 | 103 | +22 |
+| 2 | 27 | 216 | **8** | **52** | **+44** |
+| 3 | 21 | 168 | 8 | 16 | +8 |
+
+**97 verified citations become 171, and round 2 goes from 8 to 52.** The rounds
+that currently return almost nothing return six and a half times as much once
+the verifier is allowed to accept what the planner was told to search for.
+Brigatinib gains 7 at round 2 on `ALK`, osimertinib 6 on `EGFR`, crizotinib 6 on
+`ALK`/`MET`.
+
+Three things to keep honest about this number:
+
+* **It is a lower bound on rounds 2 and 3.** The trace truncated each query to
+  70 characters, so only round 1 replays exactly; later queries are the logged
+  prefix with quotes and brackets closed, which is a *narrower* search than the
+  model wrote. Rows now carry the full `queries` list, so a future run needs no
+  repair. Europe PMC also answered 503 for part of the run, so the table covers
+  81 of the 132 logged queries -- the script's `--offline` mode scores exactly
+  the queries that landed rather than counting a missing one as empty.
+* **Matching gene symbols is easy to get wrong, and getting it wrong inflates
+  the result.** A plain substring test rescues "MET" from *metastasis* and "ACE"
+  from *surface*; writing it that way first overstated the gain by about a
+  tenth. Symbols are matched on word boundaries, and symbols of four characters
+  or fewer case-sensitively, because a gene symbol is capitalised and the
+  English word is not.
+* **A paper about the target is not a paper about the drug.** This is the
+  interpretive cost, and it is the reason the strict rule was defensible: `EGFR`
+  biology in lung adenocarcinoma is on topic for erlotinib's mechanism without
+  being evidence about erlotinib. Supplying the target widens the evidence base
+  to target-level biology, which is what the adaptive step asks for, but a
+  dossier that did so would have to label which citations are about the compound
+  and which are about its target. The change is not free, and it is not made
+  here.
+
 ##### What a cheaper stopping rule would have done (a simulation, not an arm)
 
 Because every round's retrieval and verification is in the logged traces, the
@@ -820,6 +865,7 @@ one everything else depends on.
 | why the ranking step fails | [`results/failure_mode.csv`](results/failure_mode.csv) and [the central negative result](docs/results.md#the-central-negative-result-the-ranking-step-does-not-work) |
 | that the selector cannot become a top-N | `python3 tests/test_selection.py` |
 | the agent's evaluation panel and its labels | [`assets/evidence_panel.csv`](assets/evidence_panel.csv) |
+| how much the drug-name rule discards | `python3 scripts/27_target_verification.py --offline`, and [`results/target_verification.json`](results/target_verification.json) |
 | that the label is stable on fixed evidence | [`results/judge_variance.json`](results/judge_variance.json) and [the write-up](docs/judge_variance.md) |
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |

@@ -88,9 +88,39 @@ def repair(query: str) -> str:
     return q + ")" * max(0, missing)
 
 
-def mentions(text: str, needles: list[str]) -> bool:
-    low = text.lower()
-    return any(n.lower() in low for n in needles if len(n) > 2)
+def mentions_target(text: str, symbols: list[str]) -> bool:
+    """Does the text name one of these gene symbols?
+
+    Word-boundary and case-aware on purpose. A plain substring test on a short
+    symbol is badly wrong: "MET" matches *met*, *method* and *metastasis*, and
+    "ACE" matches *surface* and *placebo*. Writing it that way first inflated
+    the rescued count by about a tenth, which is exactly the size of error that
+    would have made this experiment say something it should not. Symbols of
+    four characters or fewer are matched case-sensitively, because a gene
+    symbol is written in capitals and the English word is not.
+    """
+    for sym in symbols:
+        if len(sym) <= 2:
+            continue                       # too short to disambiguate at all
+        flags = 0 if len(sym) <= 4 else re.I
+        if re.search(rf"(?<![A-Za-z0-9]){re.escape(sym)}(?![A-Za-z0-9])",
+                     text, flags):
+            return True
+    return False
+
+
+def cached_only(query: str, page_size: int = 8):
+    """Return the cached records for a query, or None if it was never fetched.
+
+    The cache is keyed the same way `evidence.py` keys it. Reading it directly
+    keeps this mode honest about coverage: a query that never landed is skipped
+    rather than silently counted as returning nothing.
+    """
+    from cellgemma_screen import evidence as ev
+    rec = ev._QCACHE.get(f"{page_size}:{query}")      # noqa: SLF001
+    if rec is None:
+        return None
+    return [ev.Citation(**c) if isinstance(c, dict) else c for c in rec]
 
 
 def main() -> None:
@@ -99,6 +129,11 @@ def main() -> None:
     ap.add_argument("--hub-cache", default="data/repurposing_drugs.txt")
     ap.add_argument("--query-cache", default="data/epmc_query_cache.json")
     ap.add_argument("--limit", type=int, default=0, help="first N drugs only")
+    ap.add_argument("--offline", action="store_true",
+                    help="score only queries already in the cache, no network. "
+                         "Europe PMC answered 503 through the first run, so the "
+                         "committed numbers come from this mode over the "
+                         "queries that did land.")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -124,11 +159,16 @@ def main() -> None:
             q = raw if rnd == 1 else repair(raw)
             if not q:
                 continue
-            try:
-                found = search_epmc(q, page_size=8)
-            except RetrievalFailed as exc:
-                print(f"  {drug:<16} round {rnd}: retrieval failed ({exc})")
-                continue
+            if args.offline:
+                found = cached_only(q)
+                if found is None:
+                    continue
+            else:
+                try:
+                    found = search_epmc(q, page_size=8)
+                except RetrievalFailed as exc:
+                    print(f"  {drug:<16} round {rnd}: retrieval failed ({exc})")
+                    continue
             d = per_round.setdefault(
                 rnd, {"queries": 0, "records": 0, "drug_only": 0,
                       "with_target": 0, "no_target_known": 0})
@@ -141,10 +181,10 @@ def main() -> None:
                 text = f"{c.title} {c.abstract}"
                 if not LUNG_TERMS.search(text):
                     continue                 # lung term is required either way
-                if mentions(text, [drug]):
+                if re.search(re.escape(drug), text, re.I):
                     d["drug_only"] += 1
                     d["with_target"] += 1
-                elif tgts and mentions(text, tgts):
+                elif tgts and mentions_target(text, tgts):
                     d["with_target"] += 1    # rescued by the target branch
                     gained += 1
             if gained:
