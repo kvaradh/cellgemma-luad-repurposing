@@ -857,6 +857,9 @@ scripts/   -- measure whether any of it means anything
                                the drug's target supplied -- free, no model
   28_judge_variance.py         the assessment step three times on fixed
                                evidence, as run
+  29_pmc_health.py             is Europe PMC healthy enough to start? Four
+                               known-good queries plus one that must be empty;
+                               free, no model, rerunnable while waiting
   dump_prompt.py               print the assembled prompt bytes, for diffing
 scripts/   -- figures, all generated, none drawn
   make_concept_figures.py      reversal_concept, agent_architecture, pipeline_overview
@@ -916,6 +919,7 @@ one everything else depends on.
 | where the label is stable on fixed evidence, and where it is not | [`results/judge_variance_full.jsonl`](results/judge_variance_full.jsonl) and [the write-up](docs/judge_variance.md) |
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |
+| whether the literature service is healthy enough to start | `python3 scripts/29_pmc_health.py` -- prints a verdict in words, costs nothing |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
 
 ### Where each step runs
@@ -1464,13 +1468,25 @@ That overlap is a reported number, not an input.
 this prose.** `RESULTS.md` is rewritten from the cache on each freeze and states
 what was actually computed; every row of `results/candidates.csv` carries
 `n_screened`, `n_library`, `selectable_pool` and the funnel sentence. This
-section describes a **snapshot**, and the same text stays correct when the
-completed run is pushed -- only the generated files change.
+section describes a **snapshot**, and the same text stays correct whenever a
+larger one is pushed -- only the generated files change.
 
 At the submission snapshot the screen is a **prefix of the library in the low
 hundreds of compounds**, of which about 40% are scorable, so the usable pool is
-smaller again. The array stays live after the cutoff and completes all 2,201,
-so a later push is a bigger snapshot described by the same sentences.
+smaller again. The array stays live after the cutoff and keeps working through
+the library, so a later push is a bigger snapshot described by the same
+sentences.
+
+**Whether it reaches all 2,201, and when, is not something this project
+controls.** The screen shares a contended cluster: at 07:16 UTC on 16 December
+it stood at 524 compounds with two tasks running against eight earlier, both at
+their four-hour wall, no free GPUs and 18 jobs queued ahead. Twelve shards are
+partial and owe 105 compounds between them, each killed mid-shard at the wall;
+those compounds are not lost, because a compound already written is skipped on
+resubmission and the watchdog resubmits once the array drains, but they sit
+behind 53 shards that have not started. Completion depends on the array
+draining, and nothing in this repository bounds that. The snapshot is unaffected
+either way -- a compound counts wherever in the library it sits.
 
 That prefix is **an unbiased random sample**, because the library order is
 shuffled with a recorded seed and read in strides -- a point that is load-bearing
@@ -1848,11 +1864,57 @@ construction -- the cache makes the two evaluation arms comparable, it is not a
 speed-up.
 
 ```bash
+python3 scripts/29_pmc_health.py                                   # check first, costs nothing
 python3 scripts/05_evidence.py --panel assets/evidence_panel.csv   # the evaluation
 python3 scripts/05_evidence.py --candidates results/candidates.csv \
     --arm graph --use-targets \
     --out results/evidence.json --dossier results/dossier.md
 ```
+
+**Check the literature service before starting, because the hour is wasted if
+it is down.** `scripts/29_pmc_health.py` sends four queries whose literature
+runs to thousands of papers, plus one control query that must come back empty,
+and prints a verdict in words: start, start-degraded, or wait and recheck. No
+model calls, so it is free and can be rerun while waiting. The shortlist pass
+runs the same check itself and prints the verdict, **as a warning and never a
+hard stop** -- a degraded service is still worth running against, because a
+failed candidate becomes an `ERROR` row and the rerun pays only for those.
+
+The control query is the part that matters. Three different situations look
+identical if you only count records: the service is down, the service answered
+and the literature genuinely holds nothing, and the service answers everything
+with an empty result set. Only the second is a finding. The third is the
+dangerous one, because searches "succeed" with nothing in them and a real
+candidate is written up as unstudied -- so the probes assert a floor and the
+control asserts a zero, and the script reports the three as three different
+things.
+
+A healthy line is `ok`, a full record count, and a latency in single-digit
+seconds; the healthy verdict reads `VERDICT: START. Europe PMC is answering,
+the records are there, and the control query is correctly empty.` **No single
+run on the evening of 16 December was clean enough to paste as that
+reference.** This is a real run from that evening, verbatim:
+
+```
+  ok  osimertinib          8/8 records (>=5 expected)  0.9s
+  ok  docetaxel            8/8 records (>=5 expected)  0.9s
+  FAIL venetoclax           ReadTimeout: ... (read timeout=30.0)  30.6s
+  ok  EGFR target query    8/8 records (>=5 expected)  6.4s
+  ok  nonexistent compound 0 records (0 expected)  6.5s
+
+  reached 3/4, 0 returned 5xx, 1 failed another way
+  latency median 0.9s, max 6.4s
+
+VERDICT: START, DEGRADED. Everything that answered answered properly, but not
+everything answered.
+```
+
+That is the state to expect, and it is a go. **Four runs within twenty minutes
+gave four different answers**: all four probes full; three of four timing out
+while one answered in 15s; nothing reachable at all; then the run above. The
+service is not simply up or down, which is the whole reason to look before
+committing an hour to it -- and the reason the check is a warning in the
+pipeline rather than a gate.
 
 `api.anthropic.com` is blocked from the UCSF cluster's proxy, so this runs on a
 laptop, never on a compute node.
