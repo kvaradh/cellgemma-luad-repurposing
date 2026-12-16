@@ -919,6 +919,7 @@ one everything else depends on.
 | where the label is stable on fixed evidence, and where it is not | [`results/judge_variance_full.jsonl`](results/judge_variance_full.jsonl) and [the write-up](docs/judge_variance.md) |
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |
+| that the scorer finds its controls and survives one with no score | `python3 tests/test_score.py`, run as step 0 of `freeze.sh` |
 | whether the literature service is healthy enough to start | `python3 scripts/29_pmc_health.py` -- prints a verdict in words, costs nothing |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
 
@@ -2035,6 +2036,32 @@ matches, so every one of 379 scorable compounds landed in the single
 returned **2 candidates when asked for 36**. With the names matched: 36 across
 36 mechanism classes and 36 scaffolds, 174 of 379 still genuinely unannotated,
 18 of 36 picks chosen over peers.
+
+**The same defect was in five more places, found by grepping rather than by
+waiting for each to surface.** Two of them were in `04_score.py`: the
+control-role merge, and the `POSITIVES` map in `02_build_library.py` that fills
+the `control_role` column in the first place -- ChEMBL's `pref_name` is
+uppercase and that dict is title case, so the library carried **no control
+roles at all**. The only symptom, three scripts downstream, is `04_score.py`
+printing "no positive controls found. The run cannot be sanity checked" -- and
+the sanity check does not *fail*, it silently goes **missing**, which on a
+shuffled prefix of the library reads like a property of the data. Also fixed:
+the salt-pair control in `14_salt_replicates.py` (library names against scored
+names -- a miss reports "no salt pairs", indistinguishable from a library
+without any) and the majority-baseline merge in `17_benchmark_confounds.py`
+(`how="left"`, so a miss is a blank margin rather than an error).
+
+**And a crash that only became reachable once the controls joined.** With
+`control_role` populated, a control can reach the scored table with `NaN`
+selectivity -- the panel spread is `NaN` when a compound has no panel draws --
+and `int(NaN)` raised, killing the freeze at step 1 of 6. The remaining
+controls are exactly what distinguishes one bad compound from a bad run, and a
+traceback reports none of them, so an unscorable control is now named as the
+pipeline fault the surrounding note already describes and the rest still
+report. **No test covered `04_score.py` at all**, which is why eight suites
+passed over both defects; `tests/test_score.py` now runs the real script over a
+fixture with lowercase library names and a control with no panel draws, and
+`freeze.sh` runs it as step 0, before anything is written.
 
 **The reason it would have shipped is the message it printed.** "Asked for 36
 and found 2: the caps bind before the pool runs out, which is the intended

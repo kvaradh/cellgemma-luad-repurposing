@@ -53,6 +53,7 @@ need "$RESULTS/majority_baseline.csv" "majority baseline, for step 3"
 # drift from what the test asserts. Checked here because it is step 5, and a
 # freeze that dies at step 5 has already rewritten the result tables.
 need "tests/test_pipeline.py" "source of the selectivity figure's numbers"
+need "tests/test_score.py" "the scorer's own regression test, run below"
 if [ "$MISSING" = "1" ]; then
   echo >&2
   echo "Refusing to start: fix the paths above or pass them as environment" >&2
@@ -60,6 +61,20 @@ if [ "$MISSING" = "1" ]; then
   exit 1
 fi
 mkdir -p "$RESULTS" docs
+
+# Step 1 is 04_score.py and it is the step that rewrites everything downstream,
+# so its own test runs BEFORE anything is written. Two defects in that script
+# reached a freeze rehearsal: controls lost to a casing mismatch, which does
+# not fail but silently goes missing, and a control with no score crashing the
+# run at step 1 of 6. Both are regressed by this test and it takes seconds.
+say "0/6  regression test on the scorer"
+if ! python3 tests/test_score.py; then
+  echo >&2
+  echo "Refusing to start: the scorer's regression test fails, and step 1" >&2
+  echo "rewrites every result table this freeze depends on." >&2
+  exit 1
+fi
+
 if [ -n "$DRY" ]; then say "dry run: inputs are present, nothing was written"; exit 0; fi
 
 # ------------------------------------------------------------------- score

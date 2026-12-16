@@ -137,7 +137,16 @@ def main() -> None:
                 "evidence tier and the control role, not a plain annotation table."
             )
         lib = lib[need]
-        df = df.merge(lib, left_on="drug", right_on="name", how="left").drop(columns="name")
+        # Joined on drug_key, not on the raw name. The screen writes
+        # PEMIGATINIB and the library writes abacavir, so a raw merge matches
+        # NOTHING -- and the only symptom is "no positive controls found",
+        # which on a shuffled prefix of the library reads like a property of
+        # the data rather than a broken join. The sanity check does not fail,
+        # it silently goes missing, which is worse.
+        df["_k"] = [drug_key(d) for d in df["drug"]]
+        lib = lib.assign(_k=[drug_key(n) for n in lib["name"]])
+        df = (df.merge(lib.drop(columns="name"), on="_k", how="left")
+                .drop(columns="_k"))
         # Empty roles arrive as NaN from csv and as "" from parquet; normalise,
         # otherwise str(NaN) == "nan" and every compound looks like a control.
         df["control_role"] = df["control_role"].fillna("").astype(str).str.strip()
@@ -198,10 +207,31 @@ def main() -> None:
         print("\n=== positive controls (percentile by "
               f"{sort_key}; low = better) ===")
         ranks = df[sort_key].rank(ascending=(sort_key == "connectivity"))
+        unscorable = []
         for r in ctrl.itertuples():
-            pct = 100.0 * ranks[r.Index] / len(df)
-            print(f"  {r.drug:<16} {r.control_role:<12} {sort_key}={getattr(r, sort_key):+.3f}"
-                  f"  rank={int(ranks[r.Index])}/{len(df)} ({pct:.2f}%)")
+            rk, val = ranks[r.Index], getattr(r, sort_key)
+            # A control can reach the scored table with no score at all: the
+            # panel spread is NaN when a compound has no panel draws, and
+            # int(NaN) raises. Report it and keep going -- a crash here kills
+            # the freeze at step 1 of 6, and the remaining controls are exactly
+            # the information needed to tell one bad compound from a bad run.
+            # The note below already says an unscorable control is a pipeline
+            # fault, so this is that fault being named rather than thrown.
+            if pd.isna(rk) or pd.isna(val):
+                print(f"  {r.drug:<16} {r.control_role:<12} {sort_key}=NaN"
+                      f"  NOT SCORED -- pipeline fault, not a biological result")
+                unscorable.append(f"{r.drug} ({r.control_role})")
+                continue
+            pct = 100.0 * rk / len(df)
+            print(f"  {r.drug:<16} {r.control_role:<12} {sort_key}={val:+.3f}"
+                  f"  rank={int(rk)}/{len(df)} ({pct:.2f}%)")
+        if unscorable:
+            print(f"\n  {len(unscorable)} of {len(ctrl)} controls could not be "
+                  f"scored on {sort_key}: {', '.join(unscorable)}.\n"
+                  f"  This is the failure the note below describes. A control "
+                  f"with no {sort_key} has no panel draws behind it; check that "
+                  f"the selectivity panel ran for these compounds before reading "
+                  f"the rest of this table.")
         print("\nDO NOT read 'near the top' as the pass condition. A549 is EGFR\n"
               "wild-type and KRAS G12S, so erlotinib and adagrasib have no target\n"
               "in it and bortezomib is pan-cytotoxic -- the selectivity panel\n"
@@ -210,7 +240,12 @@ def main() -> None:
               "control scoring near zero, or a control that cannot be scored at\n"
               "all, which is a pipeline fault rather than a biological one.")
     else:
-        print("\nWARNING: no positive controls found. The run cannot be sanity checked.")
+        print("\nWARNING: no positive controls found, so THE RUN WAS NOT SANITY\n"
+              "CHECKED. This is not a result about the compounds. Either\n"
+              "--library was not passed, or it carries no control_role column,\n"
+              "or its names do not match the screen's. Names are joined through\n"
+              "selection.drug_key, so a total miss means different compounds,\n"
+              "not the same ones differently cased.")
 
 
 if __name__ == "__main__":

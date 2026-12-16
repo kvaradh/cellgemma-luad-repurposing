@@ -17,6 +17,8 @@ are cheap to check against the per-compound table rather than argued away.
 """
 from __future__ import annotations
 
+from cellgemma_screen.selection import drug_key  # noqa: E402
+
 import argparse
 import sys
 from pathlib import Path
@@ -36,8 +38,19 @@ def main() -> None:
 
     df = pd.read_csv(args.benchmark)
     if args.majority and Path(args.majority).exists():
-        df = df.merge(pd.read_csv(args.majority)[["drug", "majority"]],
-                      on="drug", how="left")
+        _maj = pd.read_csv(args.majority)[["drug", "majority"]]
+        # Both tables are written by this project, but by different scripts
+        # from different inputs, and how="left" turns a miss into a silent NaN
+        # margin rather than an error.
+        df = (df.assign(_k=[drug_key(d) for d in df["drug"]])
+                .merge(_maj.assign(_k=[drug_key(d) for d in _maj["drug"]])
+                           .drop(columns="drug"),
+                       on="_k", how="left")
+                .drop(columns="_k"))
+        n_miss = int(df["majority"].isna().sum())
+        if n_miss:
+            print(f"note: {n_miss} of {len(df)} compounds have no majority "
+                  f"baseline, so their margin is blank")
         df["margin"] = df["direction_agreement"] - df["majority"]
 
     out = [f"# Benchmark confound checks ({len(df)} compounds)\n\n"]
