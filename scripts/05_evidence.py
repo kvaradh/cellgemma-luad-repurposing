@@ -274,6 +274,11 @@ def run_arms(arms: dict, panel, llm, key: str,
                 "label": int(getattr(r, "label", -1)),  # kept OUT of every prompt
                 "score": float(getattr(r, key, float("nan"))),
                 "moa": str(getattr(r, "moa", "")),
+                # The decoy stratum, for the evaluation panel. The headline
+                # AUROC pools two very different negative sets and the one that
+                # means something is positives vs approved-oncology decoys, so
+                # it has to survive into the rows.
+                "stratum": str(getattr(r, "stratum", "")),
                 "verdict": verdict,
                 "verdict_num": VERDICT_SCORE.get(verdict, 0),
                 "n_citations": len(cites),
@@ -485,6 +490,12 @@ def main() -> None:
     # needs. Thin evidence is the right answer often enough to win a
     # classification benchmark, and is exactly the wrong place to stop when
     # the question is "what is there to find about this compound".
+    ap.add_argument("--panel",
+                    help="assets/evidence_panel.csv: the fixed evaluation "
+                         "panel with EXTERNAL labels (approved NSCLC "
+                         "indication), which is the only non-circular way to "
+                         "score this agent. --hits scores against this "
+                         "project's own ranking and is a smoke test.")
     ap.add_argument("--candidates",
                     help="results/candidates.csv from 22_select_candidates.py: "
                          "run the final evidence pass over the selected set. "
@@ -509,11 +520,16 @@ def main() -> None:
         n_cached = enable_query_cache(args.query_cache)
         print(f"retrieval cache: {args.query_cache} ({n_cached} queries held)")
 
-    if args.candidates and args.hits:
-        raise SystemExit("pass --candidates or --hits, not both: one is the "
-                         "shortlist pass and the other is the evaluation")
-    if not args.hits and not args.candidates:
-        raise SystemExit("--hits or --candidates is required (or use --smoke)")
+    given = [n for n, v in (("--panel", args.panel), ("--hits", args.hits),
+                            ("--candidates", args.candidates)) if v]
+    if len(given) > 1:
+        raise SystemExit(
+            f"pass one of --panel, --hits or --candidates, not {' and '.join(given)}: "
+            f"--panel and --hits are two evaluations and --candidates is the "
+            f"shortlist pass")
+    if not given:
+        raise SystemExit("--panel, --hits or --candidates is required "
+                         "(or use --smoke)")
 
     if args.candidates:
         panel = pd.read_csv(args.candidates).assign(label=-1)
@@ -587,18 +603,34 @@ def main() -> None:
               "labels to score against. Read the dossier.")
         return
 
-    df = pd.read_csv(args.hits)
-    key = "selectivity" if "selectivity" in df and df["selectivity"].notna().any() else "connectivity"
-    df = df.sort_values(key, ascending=(key == "connectivity"))
+    if args.panel:
+        # The external panel. Labels are an approved NSCLC indication, decided
+        # before anything ran and written down in the file, so a separation
+        # here is not this project grading its own ranking.
+        panel = pd.read_csv(args.panel)
+        if "name" in panel.columns and "drug" not in panel.columns:
+            panel = panel.rename(columns={"name": "drug"})
+        for col in ("drug", "label"):
+            if col not in panel.columns:
+                raise SystemExit(
+                    f"{args.panel} has no `{col}` column. The evaluation panel "
+                    f"is name,label,stratum,basis -- see "
+                    f"assets/evidence_panel.csv.")
+        key = "score"
+    else:
+        df = pd.read_csv(args.hits)
+        key = "selectivity" if "selectivity" in df and df["selectivity"].notna().any() else "connectivity"
+        df = df.sort_values(key, ascending=(key == "connectivity"))
 
-    hits = df.head(args.n_hits).assign(label=1)
+        hits = df.head(args.n_hits).assign(label=1)
 
-    # Decoys: middle of the distribution, where the method claims nothing.
-    mid = len(df) // 2
-    half = args.n_decoys // 2
-    decoys = df.iloc[max(0, mid - half): mid + (args.n_decoys - half)].assign(label=0)
+        # Decoys: middle of the distribution, where the method claims nothing.
+        mid = len(df) // 2
+        half = args.n_decoys // 2
+        decoys = df.iloc[max(0, mid - half): mid + (args.n_decoys - half)].assign(label=0)
 
-    panel = pd.concat([hits, decoys]).reset_index(drop=True)
+        panel = pd.concat([hits, decoys]).reset_index(drop=True)
+
     rng = random.Random(args.seed)
     order = list(range(len(panel)))
     rng.shuffle(order)
@@ -664,6 +696,38 @@ def main() -> None:
         print(f"    mean verdict  hits / decoys : {pos.mean():.2f} / {neg.mean():.2f}")
         print(f"    mean retrieval rounds       : {a.rounds.mean():.2f}")
 
+        # ALWAYS REPORT THE DECOMPOSITION. Two things inflate the pooled
+        # number and both are the panel's doing rather than the model's: one
+        # decoy stratum is far easier than the other, and a drug with no
+        # verified citation never reaches the model at all -- the verifier
+        # returns INSUFFICIENT_EVIDENCE deterministically, and those are
+        # mostly decoys, so pooling credits the model with the filter's work.
+        def _auroc(frame):
+            pos_, neg_ = frame[frame.label == 1], frame[frame.label == 0]
+            if not len(pos_) or not len(neg_):
+                return float("nan")
+            rk = frame["verdict_num"].rank()
+            return float((rk[frame.label == 1].sum()
+                          - len(pos_) * (len(pos_) + 1) / 2)
+                         / (len(pos_) * len(neg_)))
+
+        if "stratum" in a and a["stratum"].str.len().any():
+            for st in sorted(x for x in a[a.label == 0]["stratum"].unique() if x):
+                sub = a[(a.label == 1) | (a["stratum"] == st)]
+                print(f"    AUROC vs {st:<18}: {_auroc(sub):.3f} "
+                      f"({int((sub.label == 0).sum())} decoys)")
+        judged = a[a.n_citations > 0]
+        if len(judged) and len(judged) < len(a):
+            print(f"    AUROC over the {len(judged)} drugs the model judged "
+                  f"(the rest had no verified citation and were decided by the "
+                  f"verifier): {_auroc(judged):.3f}")
+        summary[arm]["auroc_model_judged"] = _auroc(judged)
+        summary[arm]["auroc_by_stratum"] = {
+            st: _auroc(a[(a.label == 1) | (a["stratum"] == st)])
+            for st in sorted(x for x in a[a.label == 0].get(
+                "stratum", pd.Series(dtype=str)).unique() if x)
+        } if "stratum" in a else {}
+
     Path(str(out).replace('.json', '_summary.json')).write_text(
         json.dumps(summary, indent=1))
 
@@ -681,6 +745,15 @@ def main() -> None:
             print("\n  The loop beats the single-pass baseline. That delta, not the\n"
                   "  architecture diagram, is what justifies the agent.")
 
+    if not summary:
+        # Every call failed, so there is nothing to score. This used to end in
+        # a ValueError from max() over an empty summary, which reads as a bug
+        # in the evaluation rather than as what it is: a total outage, with
+        # every row journalled and a rerun paying only for the failures.
+        print("\nNo arm produced a single assessment, so no metric is "
+              "reported. That is an outage, not a result. The rows are in "
+              f"{out} and a rerun resumes from the journal.")
+        return
     best = max(summary.values(), key=lambda v: v["auroc"])["auroc"]
     if best < 0.6:
         print("\n  NOTE: no arm separates hits from decoys. The rationales are not\n"
