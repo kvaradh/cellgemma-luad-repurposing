@@ -19,9 +19,19 @@ Open Targets GraphQL (keyless, gives a numeric target-disease association to put
 beside the prose). ClinicalTrials.gov is deliberately NOT queried here -- trial
 status is held out as the validation signal and must never promote a hit.
 
-NOTE: the API shapes below are from documentation; they could not be exercised
-from the container this was written in. Run ``scripts/05_evidence.py --smoke``
-once before relying on them.
+Status of the two APIs, because they are not equally proven. The Europe PMC
+paths have since been exercised for real: both agent arms ran all 54 panel
+drugs through search, verification and assessment -- 108 assessments, zero
+fabricated citations, and the one failure mode seen was Europe PMC returning
+nothing for three drugs on a first pass, which is handled and reported rather
+than hidden. The Open Targets call is optional (it adds a numeric
+target-disease score beside the prose, and `target_assoc` is simply empty
+without it) and is the less exercised of the two; run
+``scripts/05_evidence.py --smoke`` once before relying on that part.
+
+Rate limit: Europe PMC allows 10 requests per second and needs no key. This
+module issues one query at a time behind an LLM call, so it is far under that,
+but a parallel version of the agent would need a limiter.
 """
 
 from __future__ import annotations

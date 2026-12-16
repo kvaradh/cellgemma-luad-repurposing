@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Queue the arms in the order the writeup needs them.
 #
+# PROVENANCE, so nobody reads this as a record of what ran: this is the
+# intended submission order, written here and never synced to the cluster. The
+# runs that produced the committed results were submitted from the cluster
+# checkout's own sbatch files. Treat this as the design, and the results'
+# own config copies as the record.
+#
 # The submission is written from what has finished by Wednesday morning; the
 # broad sweep keeps running afterwards and later commits cover more. So the
 # small, decisive arms go first and the big one goes last -- and the big one is

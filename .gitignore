@@ -9,8 +9,23 @@ assets/controls_sample.json
 # Generated data and run outputs
 data/
 runs/
-results/
 logs/
+
+# results/ holds large, regenerable run outputs (hits.csv, candidates.csv,
+# rejected.csv) AND the small evidence tables every headline number is read
+# from. The tables are committed so the claims can be checked from a clone
+# with no cluster; everything else in results/ is ignored. See results/README.md.
+results/*
+!results/README.md
+!results/benchmark_vs_tahoe.csv
+!results/majority_baseline.csv
+!results/drug_identity.csv
+!results/draw_sensitivity.csv
+!results/genotype_scored.csv
+!results/failure_mode.csv
+!results/comparison_discovery.md
+!results/comparison_profile_agreement.csv
+!results/comparison_disagreements.csv
 *.parquet
 *.jsonl
 *.h5ad
