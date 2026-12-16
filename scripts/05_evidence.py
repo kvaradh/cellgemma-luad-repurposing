@@ -41,6 +41,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cellgemma_screen import evidence  # noqa: E402
 from cellgemma_screen.agent import run_agent, run_single_pass  # noqa: E402
 from cellgemma_screen.evidence import (  # noqa: E402
     enable_query_cache, first_text, search_epmc,
@@ -140,6 +141,37 @@ def literature_preflight() -> None:
     print()
 
 
+# Token usage, accumulated across every call this process makes. Without it
+# the only cost figure available is an estimate from the model's list price
+# multiplied by a guess at the round count, which is how a run's cost gets
+# reported as a number nobody measured. A refused call still bills its input.
+USAGE: dict[str, dict[str, int]] = {}
+
+
+def record_usage(model: str, usage) -> None:
+    """Add one API response's token counts to the running total."""
+    if usage is None:
+        return
+    row = USAGE.setdefault(model, {"calls": 0, "input": 0, "output": 0})
+    row["calls"] += 1
+    row["input"] += int(getattr(usage, "input_tokens", 0) or 0)
+    row["output"] += int(getattr(usage, "output_tokens", 0) or 0)
+
+
+def report_usage() -> None:
+    """Print what the run actually spent, so the cost is measured, not guessed."""
+    if not USAGE:
+        return
+    for model, row in sorted(USAGE.items()):
+        print(f"token usage, {model}: {row['calls']} calls, "
+              f"{row['input']:,} input + {row['output']:,} output tokens")
+
+
+def usage_summary() -> dict:
+    """The totals, as a plain dict for the summary json."""
+    return {m: dict(v) for m, v in USAGE.items()}
+
+
 def ask_llm(prompt: str, model: str, max_tokens: int = 2000,
             retries: int = 3) -> str:
     """One non-iterative call. Deliberately not a loop -- see the baselines.
@@ -164,6 +196,7 @@ def ask_llm(prompt: str, model: str, max_tokens: int = 2000,
             model=model, max_tokens=max_tokens,
             messages=[{"role": "user", "content": prompt}],
         )
+        record_usage(model, getattr(r, "usage", None))
         text = first_text(r)
         if text:
             return text
@@ -467,13 +500,23 @@ def main() -> None:
     # refusal check (scripts/09_model_check.py) behind it.
     ap.add_argument("--model", default="claude-opus-5")
     ap.add_argument("--out", default="results/evidence.json")
+    ap.add_argument("--index", default="auto",
+                    choices=["auto", "europepmc", "pubmed"],
+                    help="which literature index to retrieve from. auto tries "
+                         "Europe PMC and falls through to PubMed on an outage, "
+                         "which means a run started during an outage is served "
+                         "by PubMed and becomes MIXED the moment Europe PMC "
+                         "recovers. Pin one when the corpus has to be the same "
+                         "for every candidate, which it does for any comparison "
+                         "against the delivered Europe PMC dossier.")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-tokens", type=int, default=2000)
     ap.add_argument("--use-targets", action="store_true",
                     help="let a paper pass verification when it names the "
                          "drug's curated TARGET rather than the drug itself. "
-                         "Off by default, because every committed result was "
-                         "produced without it; the shortlist pass turns it on. "
+                         "Off by default, and the delivered dossier was "
+                         "produced without it; the targets-on arm reported in "
+                         "docs/results.md is the run that turns it on. "
                          "Needs a `target` column, which candidates.csv has "
                          "and the evaluation panel does not. Target-level "
                          "citations are labelled as such in the dossier and in "
@@ -509,6 +552,13 @@ def main() -> None:
                     help="markdown evidence dossier, written in --candidates "
                          "mode: the citations themselves rather than a label")
     args = ap.parse_args()
+
+    allowed = (evidence.BACKENDS if args.index == "auto" else (args.index,))
+    evidence.set_backends(allowed)
+    print(f"literature index: {' then '.join(allowed)}"
+          + ("" if args.index != "auto"
+             else "  (a run that falls through mid-pass is mixed in "
+                  "provenance; every citation records its own source)"))
 
     if args.smoke:
         raise SystemExit(smoke())
@@ -599,6 +649,18 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(records, indent=1))
         print(f"\nwrote {out} and {args.dossier}")
+        report_usage()
+        sources: dict[str, int] = {}
+        for rec in records:
+            for c in rec.get("citations", []):
+                sources[c.get("source") or "unknown"] = sources.get(
+                    c.get("source") or "unknown", 0) + 1
+        if sources:
+            print("citations by index: "
+                  + ", ".join(f"{k} {v}" for k, v in sorted(sources.items())))
+            if len(sources) > 1:
+                print("  THIS DOSSIER IS MIXED IN PROVENANCE. Say so beside "
+                      "any comparison against a single-index run.")
         print("No AUROC is reported for this pass, because a shortlist has no "
               "labels to score against. Read the dossier.")
         return
@@ -728,8 +790,11 @@ def main() -> None:
                 "stratum", pd.Series(dtype=str)).unique() if x)
         } if "stratum" in a else {}
 
+    summary["token_usage"] = usage_summary()
+    summary["literature_index"] = list(evidence.active_backends())
     Path(str(out).replace('.json', '_summary.json')).write_text(
         json.dumps(summary, indent=1))
+    report_usage()
 
     if {"graph", "single_pass"} <= set(summary):
         g, b = summary["graph"]["auroc"], summary["single_pass"]["auroc"]

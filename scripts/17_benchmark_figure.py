@@ -127,7 +127,7 @@ def main() -> None:
             p += [f'<rect x="{BARX}" y="{y + 10}" width="{bw:.1f}" height="13" rx="4" '
                   f'fill="{S2}"/>',
                   f'<text x="{BARX + bw + 9:.1f}" y="{y + 21}" font-size="12" '
-                  f'fill="{MUTED}">{base:.3f} &#8212; {blab}</text>']
+                  f'fill="{MUTED}">{base:.3f}, {blab}</text>']
 
     # --- the tail, as 96 dots rather than a sentence -----------------------
     # A median is not an effect size when a tenth of compounds sit at or below
@@ -175,6 +175,10 @@ def main() -> None:
               f'Read the margins, which rise monotonically; the agreements '
               f'themselves do not.</text>']
         qw, qgap = 150, 14
+        # The bars do not start at zero: four values inside 0.13 of each other
+        # would otherwise be four identical bars. A truncated baseline
+        # exaggerates, so it is labelled on the figure and every value is
+        # printed above its bar.
         lo = min(q) - 0.06
         for k, v in enumerate(q):
             x = LEFT + k * (qw + qgap)
@@ -192,7 +196,11 @@ def main() -> None:
                 p.append(f'<text x="{x + qw / 2}" y="{ty + 145}" font-size="12" '
                          f'text-anchor="middle" fill="{MUTED}">'
                          f'margin {m[k]:+.3f}</text>')
-        ty += 166
+        p.append(f'<text x="{LEFT}" y="{ty + 162}" font-size="11.5" '
+                 f'fill="{MUTED}">Bars start at {lo:.2f}, not 0, so the '
+                 f'differences look larger than they are; the printed values '
+                 f'are the ones to read.</text>')
+        ty += 184
         if a.magnitude_r_direction is not None:
             p += [f'<text x="{LEFT}" y="{ty}" font-size="12.5" fill="{MUTED}">'
                   f"Score vs genes moved: r = {a.magnitude_r_direction:+.2f} for "

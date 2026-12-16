@@ -95,10 +95,10 @@ def main() -> None:
     yb = PAD_T + len(rows) * ROW
     p += [f'<text x="{zero}" y="{yb + 20}" font-size="11.5" text-anchor="middle" fill="{MUTED}">0</text>',
           f'<text x="24" y="{yb + 44}" font-size="12.5" fill="{MUTED}">'
-          'Connectivity alone ranks the cytotoxic as a hit. Selectivity sends it'
+          'Connectivity alone ranks the cytotoxic above noise. Selectivity sends'
           '</text>',
           f'<text x="24" y="{yb + 61}" font-size="12.5" fill="{MUTED}">'
-          'negative while the true reverser stays positive.</text>',
+          'it negative while the true reverser stays positive.</text>',
           f'<text x="24" y="{yb + 86}" font-size="11.5" fill="{MUTED}">'
           'Validates the scoring pipeline on known ground truth. Says nothing about '
           'CellGemma’s predictions.</text>', '</svg>']

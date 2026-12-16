@@ -97,7 +97,7 @@ def agent_architecture() -> None:
     W, H = 900, 470
     NODES = [
         ("plan_query", "choose the next\nsearch query", True, 0),
-        ("retrieve", "Europe PMC\nOpen Targets", False, 1),
+        ("retrieve", "Europe PMC\nPubMed fallback", False, 1),
         ("verify", "re-fetch, check\ndrug + disease", False, 2),
         ("assess", "verdict from\nverified sources", True, 3),
         ("critique", "are claims backed\nby their citations?", True, 4),
@@ -201,11 +201,11 @@ def pipeline_overview() -> None:
          "weighted KS vs the TCGA-LUAD signature. At chance for ranking: "
          "reported, not used", False, False),
         ("Diversified set",
-         "round-robin over mechanism classes, one compound per scaffold, "
-         "connectivity weight capped at 0.25", False, False),
+         "round-robin over mechanism classes, one per scaffold, "
+         "connectivity capped at 0.25", False, False),
         ("Evidence agent",
-         "LangGraph retrieval loop over Europe PMC; every citation "
-         "re-fetched and checked", True, False),
+         "LangGraph loop over Europe PMC, PubMed on outage; every "
+         "citation re-checked", True, False),
         ("Candidates",
          "a mechanism-diverse panel, each with a cited rationale and "
          "stated confounders", False, True),
@@ -278,8 +278,9 @@ def pipeline_overview() -> None:
                      f'stroke-width="2" marker-end="url(#pa)"/>')
 
     dy = BY + BH + 34
-    note = ('Stages 1 and 2 run on GPU: 80,910 generations, ~35 wall-hours on 8 '
-            'concurrent GPUs at a measured 12.6 s per generation. Every compound '
+    note = ('Stages 1 and 2 run on GPU, budgeted at 80,910 generations and ~35 '
+            'wall-hours on 8 concurrent GPUs, of which 1,000 compounds are '
+            'done. Every compound '
             'is predicted at the depth the benchmark was validated at, so the '
             'benchmark error bars apply to the hits directly. Stages 3 to 5 are '
             'CPU-only and re-run freely: the disease signature enters at scoring '

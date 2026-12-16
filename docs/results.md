@@ -608,7 +608,7 @@ Unfiltered, against the paired signature, over 3,078 QC-passing compounds:
 The top of the list is instead uncharacterised BRD screening compounds, a
 glucagon receptor antagonist, a serotonin partial agonist and two
 corticosteroids. Two entries are mechanistically coherent, idasanutlin
-(RG-7388, MDM2 inhibitor; A549 is TP53 wild-type) and NCH-51 (HDAC inhibitor) , 
+(RG-7388, MDM2 inhibitor; A549 is TP53 wild-type) and NCH-51 (HDAC inhibitor), 
 but they sit among noise.
 
 Part of this is correct behaviour, not failure: afatinib ranking low in A549 is
@@ -681,7 +681,7 @@ are now category A. Two are small-molecule regimens the paper does not name,
 "neoadjuvant platinum/taxane chemo" and "targeted anti-myeloma drug regimens".
 
 Every drug those two could plausibly contain is held in category U rather than
-guessed in either direction. **It costs exactly one compound**, nedaplatin , 
+guessed in either direction. **It costs exactly one compound**, nedaplatin, 
 because the platinums, taxanes and anti-myeloma agents were all already in
 L1000, so they were never counted as unseen to begin with. The TISCH2 exposure
 was real and worth checking, and it turned out to be almost nil.
@@ -857,7 +857,7 @@ drug in the same cell line agree essentially not at all.**
 
 **It is not a property of A549.** The obvious objection to a result like this is
 that one cell line is broken, so it was repeated in HT-29, different tissue,
-different driver biology, the same 375 compounds, an independent L1000 pull , 
+different driver biology, the same 375 compounds, an independent L1000 pull, 
 and it reproduces exactly: median +0.000, direction agreement 0.499.
 
 The pipeline is not broken either, and that is checkable: the compounds that do
@@ -1102,7 +1102,7 @@ agrees with *itself*. Over 45,120 replicate pairs in A549:
 | **active, same dose and timepoint** | **0.70** |
 
 Read the first row before the last. Pooled across doses and timepoints, two
-measurements of the same compound in the same cell line correlate at **0.09** , 
+measurements of the same compound in the same cell line correlate at **0.09**, 
 because most L1000 signatures are of a compound that did nothing at that dose,
 and two measurements of nothing agree only by chance. Under matched conditions
 on active compounds the ceiling is 0.70, not 1.0.
@@ -1131,7 +1131,7 @@ end of it, on the run that was submitted.
 
 ### Provenance
 
-The screen was frozen at **1,000 of the discovery library's 2,201 compounds , 
+The screen was frozen at **1,000 of the discovery library's 2,201 compounds, 
 45%**, on committed code (`d8ff518`), and every number below recomputes from
 the committed tables. The library is `data/library_discovery.csv`, shuffled with
 seed `20261215`; `library_hub.parquet` (2,427 rows) supplies annotation only and
@@ -1166,8 +1166,9 @@ Two further properties of the set, both printed rather than inferred:
   ranking is the thing this project showed to be at chance, and the runner
   prints it beside the set so the disagreement is a number rather than a claim.
 
-Both positive controls, **erlotinib and alectinib, are in the frozen set and
-both are unscorable on selectivity**, so the panel-based sanity check is
+**Erlotinib, one of the two positive controls, is in the frozen set and is
+unscorable on selectivity**; alectinib, the other, is among the rankable 418 and
+in the same state. So the panel-based sanity check is
 available and its answer is that it cannot be performed, see
 [docs/method.md](method.md#selectivity-is-missing-for-most-of-the-screen). The
 candidate selection does not read that column, so the 36 are unaffected.
@@ -1307,7 +1308,7 @@ INSUFFICIENT_EVIDENCE, which is the right answer.
 **One genuine quality gain, in the caveat rather than the verdict.** The
 targets-on entry for selinexor notes that the XPO1 mechanism papers it recovered
 are about *small cell* lung cancer, not adenocarcinoma. The drug-only arm
-did not have those papers to qualify, so it could not make that distinction , 
+did not have those papers to qualify, so it could not make that distinction, 
 which is the argument for the flag stated at its real size: better-qualified
 evidence about the same leads, not more leads.
 

@@ -34,8 +34,8 @@ though, comes out **close to random**, as does the same ranking computed from
 real laboratory measurements, which indicts the ranking step and not the model.
 The shortlist was built instead by spreading across mechanisms and chemical
 families: of 1,000 compounds screened, 418 could be ranked at all and **36**
-went forward, across 36 mechanisms and 36 scaffolds. Over 108 assessments with
-**zero fabricated citations**, the agent found **3 of the 36 with strong
+went forward, across 36 mechanisms and 36 scaffolds. With **zero fabricated citations**, here and across the 108 assessments of the
+evaluation panel, the agent found **3 of the 36 with strong
 published support, 7 with some and 26 with essentially none**, which is an
 absence of evidence and not evidence against. The one substantial lead is **selinexor**, an XPO1 inhibitor approved in
 myeloma and tested against KRAS G12C lung cancer cells and xenografts, all of it
@@ -46,14 +46,18 @@ happens, and that is what these 36 are for.
 
 <sub>Clinical figures from [*Targeting RAS in Lung Cancer: Where KRAS G12C Stands
 in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-cancer-where-kras-g12c-stands-in-2026/)
-(CodeBreaK 100/200 and KRYSTAL-1/12). Every figure about this screen is read
-out of a committed table by a script, not typed in.</sub>
+(CodeBreaK 100/200 and KRYSTAL-1/12). Every result figure in this repository is
+read out of a committed table by a script; the explainer diagrams carry the
+pipeline's budget as literals and say so.</sub>
 
 ### Results at a glance
 
-The first four rows are computed by `scripts/25_summarise.py` from the
-benchmark tables in `results/`. The last three read out of the frozen snapshot
-of the submitted run, `results/FINAL_candidates.csv` and
+Row 1 is computed by `scripts/25_summarise.py` from
+`results/benchmark_vs_tahoe.csv` and `results/majority_baseline.csv`. Rows 2 and
+3 read out of `results/drug_identity.csv` and `results/genotype_scored.csv`, and
+row 4 out of the comparison tables behind
+[`docs/results.md`](docs/results.md). The last three read out of the frozen
+snapshot of the submitted run, `results/FINAL_candidates.csv` and
 `results/FINAL_evidence.json`, which are committed for exactly this reason: the
 shortlist is the deliverable, so a reader should be able to open it. Each row
 carries its own caveat, because none of them should be quoted without one.
@@ -66,7 +70,7 @@ carries its own caveat, because none of them should be quoted without one.
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
 | The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring |
-| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**, with **zero fabricated citations across 108 assessments** | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical |
+| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, on these 36 and across the 108 assessments of the evaluation panel | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical |
 
 The full argument for each row, with its controls, is in
 **[`docs/results.md`](docs/results.md)**. The lab notebook, in the order things
@@ -135,10 +139,10 @@ baselines the method has to beat -- classical L1000 reversal over measured
 profiles, and a single-pass retrieval control for the agent -- and two
 controls that say whether the predictions are real.
 
-`python scripts/make_concept_figures.py` regenerates this figure. The counts
-on it are the ones the pipeline computed; none of them are typed in by hand
-anywhere except in that script's copy, which `scripts/08_manifest.py`
-cross-checks against the cache.
+`python scripts/make_concept_figures.py` regenerates this figure. Its stage
+counts are the pipeline's budget, written as literals in that script and listed
+beside the budget table in [`docs/method.md`](docs/method.md); unlike the result
+figures, they are not read back out of a committed table.
 
 ## 3. The method in detail
 
@@ -241,7 +245,11 @@ answers with nothing, since an empty result set from a healthy index is a real
 statement about the literature and is never retried elsewhere. The verification
 rule is the same for both, and every citation records which index served it,
 because a PubMed-served run searched a different corpus and is not a repeat of
-the Europe PMC run that produced the delivered dossier.
+the Europe PMC run that produced the delivered dossier. `--index europepmc` or
+`--index pubmed` pins one for a whole pass, which matters because leaving it on
+`auto` during an outage means the pass starts on PubMed and turns mixed the
+moment Europe PMC recovers. The shortlist pass prints its citation counts by
+index at the end and says so in capitals when more than one served it.
 
 The output is a dossier of citations per candidate, and the STRONG to
 INSUFFICIENT_EVIDENCE verdict beside it is an annotation on that evidence rather
@@ -356,8 +364,9 @@ is dressed. Each of these is stated at greater length in
 
 Four tiers, cheapest first. **Tier 0 works from a clone in under a minute with
 no GPU, no data download, no API key and no third-party package** -- it is pure
-standard-library Python -- and it reproduces every headline number in this
-README. Each tier after that buys something the one before it cannot do.
+standard-library Python -- and it recomputes the benchmark headline from the
+committed per-compound table and redraws its figure from exactly those values.
+The other committed tables can be read the same way, by hand or with pandas. Each tier after that buys something the one before it cannot do.
 
 ### Tier 0: check the results from a clone, in a minute
 
@@ -406,7 +415,7 @@ contradicting a number.
 ### Tier 1: run the tests and the pipeline validation
 
 ```bash
-python3 -m pip install -r requirements.txt   # numpy, pandas, scipy, rdkit
+python3 -m pip install numpy pandas scipy rdkit   # all Tier 1 needs
 for t in tests/test_*.py; do python3 "$t"; done
 ```
 
@@ -432,7 +441,7 @@ python3 scripts/13_repurposing_hub_library.py  # curated MoA and target
 
 The evidence agent needs an Anthropic API key in the environment. It is the one
 step that costs money. **Measured in a rehearsal on 16 December: 130-160
-seconds per candidate, so budget about an hour for 24**, not the ten minutes a
+seconds per candidate, so budget about ninety minutes for 36**, not the ten minutes a
 per-call estimate suggests. A warm retrieval cache barely helps, because the
 loop writes a new query each round and a new query is a cache miss by
 construction -- the cache makes the two evaluation arms comparable, it is not a
@@ -618,6 +627,19 @@ actually happened:
 A handful of things that would cost someone else an evening, kept because they
 generalise beyond this repository.
 
+**Say what differed between the two sides before quoting a comparison.** This
+caught three near-misses in one day, all the same shape: a hits table sorted by
+a selectivity column missing for 88% of its rows; a two-up, two-down verdict
+tally between the two evidence arms where one arm had lost 28 retrieval rounds
+and the other 2; and a plan to rerun part of a dossier against a second
+literature index while the rest came from the first. Each looked like a result
+and each had two sides that did not run under the same conditions. The rule this
+repository now follows is to state what else differed beside the thing being
+tested, next to the number, or not to quote the number. The targets-on
+comparison in [`docs/results.md`](docs/results.md) is written that way, and that
+is why its headline is evidence recovery on a few well-annotated targets and not
+a verdict tally.
+
 **A failure that does not look like one is the expensive kind.** Europe PMC
 answers a degraded request with records whose abstracts are empty and not
 with an error, so citation verification silently gets stricter exactly when the
@@ -684,23 +706,30 @@ somebody has to dose cells with selinexor and the rest, in a KRAS-mutant lung
 line, and measure what happens. Everything below is what would make that
 experiment better chosen, or what would tell us sooner that it is pointless.
 
-1. **Finish the screen.** 1,000 of the 2,201 compounds have been scored. The
+1. **Finish the screen.** 1,000 of the 2,201 compounds have been screened, of
+   which 418 could be ranked. The
    array resumes compound by compound and skips what already exists, so this
    costs GPU hours and no new code, but nothing in this repository bounds when
    it completes, and the shortlist is built from a prefix of a shuffled library
    until it does. A 2,201-compound screen would also let the shortlist be larger
    than what one literature pass costs to run.
-2. **Rerun the 17 candidates whose searches lost rounds.** Europe PMC was
+2. **Rerun the two candidates whose searches lost rounds**, fexofenadine and
+   erlotinib, the two the delivered dossier flags in bold. Europe PMC was
    degraded during the final pass, and a candidate can hold a real verdict while
    one of its retrieval rounds failed outright. Those rows are named on every
    resume and `--retry-incomplete` redoes them. With the PubMed fallback in
-   place, one index being down no longer stops the pass.
+   place, one index being down no longer stops the pass, but a rerun served by
+   PubMed while the other 34 candidates came from Europe PMC makes the dossier
+   mixed in provenance. Each citation records its index, so the mixture is at
+   least nameable; treating PubMed as a robustness check instead means running
+   all 36 through it, not two.
 3. **Dose the comparison properly, or say it cannot be.** A549 in L1000 is 4 to
    10 µM; this screen runs at 0.5 µM because that is a concentration Tahoe
    profiled. The comparison is matched on cell line and signature but not on
    dose. Scoring CellGemma at 5 µM as well would separate a dose artefact from a
    model failure.
-4. **A second cell line.** Everything here is A549, which is KRAS G12S.
+4. **A second benchmark cell line.** Every benchmark compound here is scored in
+   A549, which is KRAS G12S, and only the genotype arm goes wider.
    Repeating the benchmark in a G12C line would show whether the agreement is a
    property of the model or of one unusually well-profiled line.
 5. **The three fixes this repository documents and does not apply.** The panel
@@ -814,18 +843,23 @@ Three, and this repository already satisfies all three. They are written down
 because the first one is easy to break later.
 
 1. **ChEMBL is share-alike (CC BY-SA 3.0).** A redistributed adaptation of
-   ChEMBL data has to carry the same licence. This repository does not
-   redistribute any of it -- `.gitignore` excludes `data/`, and
-   `02a_fetch_approved.py` fetches the library at run time. **If the derived
-   library CSV is ever committed, that file comes under CC BY-SA 3.0** and must
-   be labelled, which is a condition on the data file, not on this code.
+   ChEMBL data has to carry the same licence. No library file is redistributed:
+   `.gitignore` excludes `data/`, and `02a_fetch_approved.py` fetches the
+   library at run time. One committed file does carry derived values, and it is
+   labelled accordingly: `results/FINAL_candidates.csv`, the frozen shortlist,
+   whose `skeleton` column is computed from the ChEMBL structure. That file is
+   **redistributed under CC BY-SA 3.0**, stated in
+   [`results/README.md`](results/README.md), and the condition travels with it
+   to anyone who adapts it further.
 2. **The Repurposing Hub annotations may not be repackaged for commercial
-   purposes.** Same situation: `13_repurposing_hub_library.py` fetches them, and
-   nothing from the Hub is committed here.
+   purposes.** `13_repurposing_hub_library.py` fetches them at run time and no
+   Hub table is committed. The same 36 shortlist rows carry two Hub-derived
+   columns, `moa` and `target`, which is attribution under CC BY 4.0 and well
+   short of repackaging the catalogue.
 3. **Europe PMC allows 10 requests per second.** `cellgemma_screen/evidence.py`
    is far below that -- it is one query at a time behind an LLM call -- but a
    parallel version of the agent would need a limiter.
 
-Everything actually committed is either this project's own code, the Apache 2.0
-preamble above, or `assets/evidence_panel.csv`, which is a hand-built list of
-drug names and approved indications written for this project.
+Everything else committed is this project's own code and output, the Apache 2.0
+preamble above, or `assets/evidence_panel.csv`, a hand-built list of drug names
+and approved indications written for this project.

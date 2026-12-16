@@ -6,6 +6,14 @@
 > name is silently overwritten by the next manifest run -- which is why this
 > file has a different name and must not be regenerated.
 >
+> This is a notebook, so it cites tables that are not committed: the screen's
+> bulk outputs are regenerated rather than kept, and five tables referenced
+> below (`signature_coverage.csv`, `connectivity_vs_measured_allgenes.csv`,
+> `responsive_signature.csv`, `noise_or_information.csv` and the pseudobulk
+> file index) live only in a run cache. The headline numbers the README quotes
+> are a different set, and all of those are committed; `results/README.md` says
+> which.
+>
 > `RESULTS.md` is not in the repository, and that is not an oversight: the
 > manifest reports what the cache actually holds, and the cache lives on the
 > cluster. Run the manifest in a checkout without one and it correctly reports

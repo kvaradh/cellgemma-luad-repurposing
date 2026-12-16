@@ -104,7 +104,8 @@ def main() -> None:
     ap.add_argument("--library", help="Hub table with moa and target")
     ap.add_argument("--genotype", help="csv: drug,genotype_delta")
     ap.add_argument("--pathways", help="GMT gene sets for coherence")
-    ap.add_argument("--n", type=int, default=24)
+    ap.add_argument("--n", type=int, default=36,
+                    help="shortlist size; the submitted run used 36")
     ap.add_argument("--per-moa", type=int, default=2)
     ap.add_argument("--per-scaffold", type=int, default=1)
     ap.add_argument("--generic-top", type=int, default=100,

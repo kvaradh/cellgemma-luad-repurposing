@@ -440,8 +440,34 @@ def check_retrieval_fallback() -> bool:
             if "europepmc" not in str(exc) or "pubmed" not in str(exc):
                 print("  FAIL: the failure does not name both backends")
                 ok = False
+
+        # Pinning one index has to STOP the fallthrough. Without it, which
+        # corpus a run searched is decided by EBI's uptime minute by minute,
+        # and a pass started during an outage silently becomes mixed when the
+        # service returns. The pin is read at call time, not bound as a
+        # default argument, which is the way this regresses.
+        EV.search_epmc, EV.search_pubmed = down, answers
+        EV.set_backends(["europepmc"])
+        try:
+            EV.search_literature("q")
+            print("  FAIL: a pinned index fell through to the other one")
+            ok = False
+        except EV.RetrievalFailed:
+            pass
+        EV.set_backends(["pubmed"])
+        got = EV.search_literature("q")
+        if len(got) != 1 or got[0].source != "pubmed":
+            print("  FAIL: pinning the second index did not use it")
+            ok = False
+        try:
+            EV.set_backends(["scholar"])
+            print("  FAIL: an unknown index was accepted")
+            ok = False
+        except ValueError:
+            pass
     finally:
         EV.search_epmc, EV.search_pubmed = orig_e, orig_p
+        EV.set_backends(EV.BACKENDS)
 
     # The parser is the other half: a real efetch payload, shaped as NCBI
     # returns it, must come back as a citation with its source stamped.
@@ -467,7 +493,7 @@ def check_retrieval_fallback() -> bool:
 
     if ok:
         print("  ok: falls through on an outage, never on an empty answer, "
-              "and every record names its index")
+              "honours a pinned index, and every record names its index")
     return ok
 
 

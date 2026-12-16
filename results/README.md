@@ -24,9 +24,15 @@ and no cluster can check the claims rather than take them on trust.
 | `FINAL_evidence.json` | 36 | the same assessments as machine-readable rows: verdict, verified and dropped citation counts, rounds, retrieval failures | `scripts/05_evidence.py --candidates` |
 | `evidence_panel_both.json` | 108 | the agent evaluation: every drug in both arms with its verdict, citations, rounds and full node trace. The stopping-rule numbers and the AUROCs are read from here | `scripts/05_evidence.py` |
 
-`comparison_disagreements.csv` is the three drugs the two agent arms scored
-differently, kept because the disagreements are the finding rather than the
-AUROC gap.
+`comparison_disagreements.csv` is the hit-overlap file from the
+CellGemma-versus-L1000 comparison, written by `scripts/12_compare_methods.py`:
+the compounds one method calls a hit and the other does not. **In this
+generation it is empty apart from its header**, because the two hit lists at
+this threshold do not disagree on any compound, and it is committed so that a
+reader can see that rather than wonder. The three drugs the two *agent* arms
+scored differently are loratadine, sertraline and docetaxel; they are derivable
+from `evidence_panel_both.json` and discussed in `docs/results.md`, since those
+disagreements, and not the AUROC gap, are what the evaluation actually found.
 
 Everything above is one generation: the **complete benchmark arm of 16 Dec
 2026**, 376 compounds run and 372 scored. Earlier partial arms (96 and 189

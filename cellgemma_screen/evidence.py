@@ -331,11 +331,36 @@ def search_pubmed(query: str, page_size: int = 10, retries: int = 3) -> list[Cit
 
 # Tried in order. Europe PMC first because every committed number in this
 # repository was produced from it.
-BACKENDS = ("europepmc", "pubmed")
+BACKENDS: tuple[str, ...] = ("europepmc", "pubmed")
+
+# Which indexes the current run may use. Separate from BACKENDS because the
+# choice has to be made by whoever starts the run and not by EBI's uptime:
+# left on "auto", a pass started during an outage is served by PubMed and then
+# silently becomes mixed the moment Europe PMC recovers, which is exactly the
+# confound the source field exists to prevent. Pin it with set_backends().
+_ACTIVE_BACKENDS: tuple[str, ...] = BACKENDS
+
+
+def set_backends(names: Sequence[str]) -> tuple[str, ...]:
+    """Pin the indexes this process may retrieve from. Returns what was set."""
+    global _ACTIVE_BACKENDS
+    names = tuple(names)
+    if not names:
+        raise ValueError("at least one retrieval backend is required")
+    unknown = [n for n in names if n not in BACKENDS]
+    if unknown:
+        raise ValueError(f"unknown retrieval backend(s): {unknown}")
+    _ACTIVE_BACKENDS = names
+    return _ACTIVE_BACKENDS
+
+
+def active_backends() -> tuple[str, ...]:
+    """The indexes this process may retrieve from, in order."""
+    return _ACTIVE_BACKENDS
 
 
 def search_literature(query: str, page_size: int = 10,
-                      backends: Sequence[str] = BACKENDS) -> list[Citation]:
+                      backends: Sequence[str] | None = None) -> list[Citation]:
     """Search the first backend that answers, and say which one did.
 
     A backend that ANSWERS wins, even with nothing to report: an empty result
@@ -352,7 +377,8 @@ def search_literature(query: str, page_size: int = 10,
     """
     fns = {"europepmc": "search_epmc", "pubmed": "search_pubmed"}
     failures = []
-    for name in backends:
+    # Resolved at call time, so a pin set after import is honoured.
+    for name in (tuple(backends) if backends is not None else _ACTIVE_BACKENDS):
         fn = globals().get(fns.get(name, ""))
         if fn is None:
             raise ValueError(f"unknown retrieval backend {name!r}")
