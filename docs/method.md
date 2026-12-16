@@ -16,15 +16,16 @@ ground truth in the same cell line, compound by compound, split into chemistry
 it saw during fine-tuning and chemistry it did not. Nobody has published this
 number.
 
-**Part 2 — screen.** Then apply it to ~15,000 approved compounds it never saw,
-rank by reversal of the LUAD signature, and validate retrospectively.
+**Part 2 - screen.** Then apply it to the 2,201 approved compounds of the
+discovery library, most of which it never saw, score them against the LUAD
+signature, and select a diversified candidate set from what can be ranked.
 
 Part 1 is what makes Part 2 believable.
 
 ### The agent layer
 ![Evidence agent architecture](agent_architecture.svg)
 
-A ranked list of 15,000 compounds is not usable by a human. The agent turns the
+A ranked list of a few hundred scorable compounds is not usable by a human. The agent turns the
 top of it into cited, checkable assessments -- and it is built so that its own
 usefulness is measured rather than asserted.
 

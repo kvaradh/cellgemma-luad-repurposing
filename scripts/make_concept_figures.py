@@ -157,8 +157,8 @@ def agent_architecture() -> None:
           'enumerable, so choosing the next search given the last result is real adaptive '
           'sampling. That is the only loop here.</text>',
           f'<text x="32" y="{ty + 66}" font-size="12.5" fill="{MUTED}">'
-          'Measured against decoys and a single-pass baseline: see the agent evaluation '
-          'section of the README.</text>', '</svg>']
+          'Measured against decoys and a single-pass baseline: see the agent '
+          'evaluation section of docs/method.md.</text>', '</svg>']
     (DOCS / "agent_architecture.svg").write_text("\n".join(p))
     print("wrote docs/agent_architecture.svg")
 
@@ -278,7 +278,7 @@ def pipeline_overview() -> None:
                      f'stroke-width="2" marker-end="url(#pa)"/>')
 
     dy = BY + BH + 34
-    note = ('Stages 1 and 2 run on GPU: 80,190 generations, ~35 wall-hours on 8 '
+    note = ('Stages 1 and 2 run on GPU: 80,910 generations, ~35 wall-hours on 8 '
             'concurrent GPUs at a measured 12.6 s per generation. Every compound '
             'is predicted at the depth the benchmark was validated at, so the '
             'benchmark error bars apply to the hits directly. Stages 3 to 5 are '
