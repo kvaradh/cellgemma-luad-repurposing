@@ -273,6 +273,74 @@ returns the same label about 86% of the time, moving by one notch on exactly the
 borderline cases where a careful reader would hesitate too. The citations are
 the deliverable; the label is a summary of them.
 
+### How the agent was tested, and why the loop was kept
+
+This is the part of the project that answers the class, so it is worth being
+exact about what was measured and what it showed.
+
+The loop is a ReAct cycle with explicit state. The model reasons about what to
+search for, a tool acts, the result comes back as an observation, and the model
+decides whether that is enough or whether to search again. What makes it
+testable rather than decorative is that the state is explicit and every citation
+passes a deterministic check before it can be used. The agent layer is
+orchestration rather than deep learning; the model-level contribution of this
+project is the benchmark against measured Tahoe responses, and the agent is
+judged on its own terms.
+
+The evaluation uses a fixed panel of 54 drugs with labels decided before
+anything ran: 24 with an approved NSCLC indication as positives, and two decoy
+strata of 15 each. Splitting the decoys is the design point. One stratum is
+approved oncology drugs with no lung indication, the other is non-oncology
+medicine, and reporting them separately is what distinguishes an agent that
+reads evidence from one that has merely learned to spot the word cancer. Against
+that panel the loop was compared with a single pass over the same literature,
+both reading an identical retrieval cache so neither is handed a cheaper search.
+
+**The loop does not beat the single pass, and the repository says so.** Pooled
+AUROC is 0.933 for the single pass against 0.903 for the loop, and the loop is
+behind on both strata separately, 0.908 against 0.897 on approved oncology and
+0.958 against 0.908 on non-oncology, at 2.44 retrieval rounds per drug against
+1.00. The pooled figure flatters both arms and should not be quoted alone: 10 of
+the 30 decoys have no verified citation at all, so the deterministic verifier
+decides them with no model involvement, and no positive gets that free win. Over
+the 44 drugs the model actually judged, the single pass scores 0.900. The arms
+disagree on only 3 of 54 drugs and every disagreement runs the same way, the
+loop rating two decoys higher and one positive lower, which is a mechanism
+rather than noise: more searching surfaces marginal literature, and marginal
+literature lifts decoys.
+
+So the loop was still chosen for the shortlist, deliberately, and the reason is
+that the evaluation and the shortlist are different jobs. The evaluation
+measures classification, where extra searching hurts because for most drugs thin
+evidence is the right answer. The shortlist needs recall: for a candidate nobody
+has studied, the cost of missing the one real paper is much higher than the cost
+of reading three more. The loop's measured weakness is confidence rather than
+searching, it finds the right papers and then overstates the label, which is
+exactly why the dossier of citations is the deliverable and the verdict is an
+annotation on it.
+
+**The panel's own limitation is the most useful thing the evaluation produced.**
+An AUROC against approval status cannot score a repurposing hypothesis. The
+positives are approved NSCLC drugs, so their abstracts are the clinical
+literature, which makes this a positive control on published knowledge rather
+than a test of discovery. And the labels are wrong in the interesting direction:
+loratadine counts as a decoy because it is sold as an antihistamine, while the
+literature holds two independent mechanisms for it in lung cancer with in vivo
+and xenograft data. The agent called it strongly supported, which scores as an
+error and reads as a correct answer. A perfect score against this panel would
+therefore be the suspicious result, not the good one, and that is the honest
+ceiling on what any benchmark of this shape can tell you.
+
+Two further measurements, because an agent that cannot be checked is not a
+method. Across more than a hundred assessments in both arms, not one citation
+was fabricated; what looks at first like a hallucination rate is a citation drop
+rate, on-topic search results that failed verification, and the two are reported
+separately for that reason. And asked the same question three times on
+byte-identical evidence, the verdict is identical for 86% of the 36 drugs that
+reached the model, with every one of the movers resting on thin evidence at a
+mid-scale verdict. Reproducible where the evidence is good, shaky exactly where
+a careful reader would also hesitate.
+
 ### What is in the repository
 
 The code is a Python package, `cellgemma_screen/`, holding the parts that are
