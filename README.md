@@ -77,6 +77,11 @@ evidence rather than evidence against. None of this is validation. Validation
 means treating cells and measuring what happens, and that is what these 36 are
 for.
 
+<sub>Clinical figures from [*Targeting RAS in Lung Cancer: Where KRAS G12C Stands
+in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-cancer-where-kras-g12c-stands-in-2026/)
+(CodeBreaK 100/200 and KRYSTAL-1/12). Every figure about this screen is computed
+from the committed tables, not typed in.</sub>
+
 Scoring every approved drug against lung adenocarcinoma with CellGemma, and
 measuring whether the oracle actually carries the information the method needs.
 
@@ -167,54 +172,41 @@ Do not read any hit list in this repository before both.
 
 ## 1. The gap in drug discovery
 
-**The clinical problem.** Lung adenocarcinoma is the most common form of lung
-cancer, and KRAS is its most common oncogenic driver. Only one KRAS allele is
-druggable today: G12C, about 13% of non-squamous NSCLC. For those patients the
-two approved inhibitors, sotorasib and adagrasib, reach objective response rates
-of 37% and 43% and extend progression-free survival over docetaxel by roughly a
-month and a half -- without a clear overall-survival benefit. Most KRAS-mutant NSCLC is
-*not* G12C -- G12D, G12V and G12S among them -- and those patients have **no
-approved targeted therapy at all**, and resistance to the G12C drugs is routine. So the gap is not
-"a drug exists and is hard to get"; for most of these patients there is nothing
-targeted to get.
+Signature reversal is twenty years old and the idea has not changed: find a drug
+whose transcriptional effect is the mirror image of the disease's, and it may
+push sick cells back toward healthy. What has always capped it is not the idea
+but the catalogue. A drug can only be scored against a cell line somebody
+physically profiled, and most drugs have not been profiled in the cell line that
+matters here.
 
-<sub>Prevalence and trial figures from [*Targeting RAS in Lung Cancer: Where KRAS
-G12C Stands in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-cancer-where-kras-g12c-stands-in-2026/)
-(CodeBreaK 100/200 and KRYSTAL-1/12). The coverage figures below are measured in
-this repository, not quoted -- see [the coverage
-argument](docs/results.md#3-coverage--measured-and-it-is-the-real-argument).</sub>
+That gap is measured in this repository rather than quoted. Of 2,427 launched
+drugs in the Broad Repurposing Hub, 49% have any A549 profile in the
+Connectivity Map's L1000 collection, and only 19% have one that passes the
+Connectivity Map's own quality control. Counted the other way, from this
+project's own library of 2,201 approved small molecules, 806 appear in neither
+L1000 nor the single-cell dataset used here as ground truth, and that is an
+upper bound because two further perturbation datasets have not yet been
+subtracted. Four fifths of the pharmacopoeia is invisible to the standard
+method, for a reason that has nothing to do with biology.
 
-**Why repurposing, rather than a new molecule.** A new drug takes a decade and
-costs billions, and most candidates fail on safety or pharmacokinetics that an
-approved drug has already cleared in humans. Repurposing starts from compounds
-whose dose, toxicity and formulation are known, so a hit can reach a trial in
-years rather than a decade. The bottleneck moves from chemistry to **finding
-which of the thousands of approved drugs is worth testing.**
-
-**How that search is normally done, and what caps it.** Signature reversal is
-twenty years old: find a drug whose transcriptional effect is the mirror image
-of the disease's, and it may push sick cells back toward healthy.
+So the hard problem is not scoring drugs. It is choosing which drugs to measure,
+before anything about them is known, and a wrong choice costs weeks of bench
+time rather than a wasted query. CellGemma, released on 1 December 2026, changes
+what is possible there because it takes a SMILES string and so can score any
+compound with a structure, measured or not. That removes the cap only if the
+predictions carry information specific to the drug, rather than recalling the
+datasets the model was fine-tuned on or reproducing a generic drug response.
+Nobody has published an answer to that.
 
 ![What a repurposing candidate looks like](docs/reversal_concept.svg)
 
-It has always been capped by the **size of the measured perturbation
-catalogue** -- you can only score a drug against a cell line somebody physically
-profiled. Measured in this repository: of 2,427 launched drugs, only **19% have
-an A549 profile that passes the Connectivity Map's own quality control**, and
-51% have no A549 profile at all. Four fifths of the pharmacopoeia is invisible
-to the standard method for a reason that has nothing to do with biology.
-
-**What changes, and the question that has to be answered first.** CellGemma
-(released 1 Dec 2026) takes a **SMILES string**, so in principle it scores any
-compound with a structure, measured or not. That removes the cap -- if the
-predictions carry drug-specific information. Whether they do, rather than
-recalling the model's fine-tuning sets or predicting a generic drug response,
-is an open question that nobody has published an answer to.
-
-**So this repository screens, and measures whether the screen means anything.**
-Both halves are necessary: a hit list from an unvalidated oracle is not a
-result, and the validation needs predictions *and* measurements for the same
-compounds in the same cells, which this design uniquely has.
+This repository therefore does two things that need each other. It screens, and
+it measures whether the screen means anything. A hit list from an unvalidated
+oracle is not a result, and validating the oracle needs predictions and
+measurements for the same compounds in the same cells, which this design has.
+The longer form of the clinical picture and the case for repurposing is in
+[docs/background.md](docs/background.md); the coverage figures above come from
+[the coverage argument](docs/results.md#3-coverage--measured-and-it-is-the-real-argument).
 
 ## 2. The technical approach
 
