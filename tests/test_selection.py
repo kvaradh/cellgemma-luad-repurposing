@@ -12,9 +12,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cellgemma_screen.selection import (  # noqa: E402
-    CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, generic_fraction, priority,
-    chosen_within_class, funnel, screened_note, select, selectivity_note,
-    thin_classes,
+    CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, drug_key, gene_key,
+    generic_fraction, priority, chosen_within_class, funnel, screened_note,
+    select, selectivity_note, thin_classes,
 )
 
 
@@ -232,6 +232,57 @@ def test_entropy_is_degenerate_and_chosen_within_class_is_not():
     print("  entropy is 1.00 either way; chosen_within_class separates 0 from 24")
 
 
+
+def test_drug_names_join_across_casing_conventions():
+    """The real bug: three casing conventions and a case-sensitive lookup.
+
+    The screen writes 'PEMIGATINIB', the Repurposing Hub library writes
+    'abacavir', and the scored benchmark tables write 'Adagrasib'. A plain dict
+    lookup between any two matched NOTHING: measured on the real inputs, exact
+    overlap was 0 against 207 case-insensitive matches, so all 379 scorable
+    compounds fell into the single 'unannotated' class, the per-mechanism cap
+    bound at 2, and the selector returned 2 candidates when asked for 36 --
+    while reporting that its caps had bound as intended.
+    """
+    assert drug_key("PEMIGATINIB") == drug_key("pemigatinib") == "pemigatinib"
+    assert drug_key("Adagrasib") == drug_key(" adagrasib ") == "adagrasib"
+    # Different drugs must stay different: this is normalisation, not fuzzy
+    # matching. Nothing here may collapse two compounds into one.
+    assert drug_key("Trametinib") != drug_key("Dabrafenib")
+    assert drug_key("Palbociclib") != drug_key("Ribociclib")
+
+    # Gene symbols take the OPPOSITE convention, and must: lowercasing a short
+    # symbol makes it an English word.
+    assert gene_key(" met ") == gene_key("MET") == "MET"
+    assert gene_key("egfr") == "EGFR"
+
+    # And the simulated end-to-end shape of the failure: an annotation dict
+    # built one way, looked up the other.
+    lib = {drug_key(n): "kinase inhibitor"
+           for n in ["pemigatinib", "erdafitinib", "osimertinib"]}
+    screened = ["PEMIGATINIB", "ERDAFITINIB", "OSIMERTINIB"]
+    naive = {"pemigatinib": "kinase inhibitor"}       # the old, exact-case dict
+    assert sum(1 for d in screened if d in naive) == 0, (
+        "the exact-case lookup is supposed to match nothing -- if this passes, "
+        "the fixture no longer reproduces the bug")
+    assert all(lib.get(drug_key(d)) for d in screened)
+
+    # The consequence, through the real selector: when every compound lands in
+    # one mechanism class, the per-moa cap caps the whole shortlist.
+    collapsed = [cand(f"d{i}", "unannotated", f"s{i}") for i in range(36)]
+    sel = select(collapsed, n=36, per_moa=2, per_scaffold=1)
+    assert len(sel.picked) == 2, (
+        f"expected the cap to bind at 2 with one class, got {len(sel.picked)}")
+    assert sel.coverage()["moa_classes"] == 1
+    # With mechanisms attached, the same 36 fill the shortlist.
+    spread = [cand(f"d{i}", f"moa{i}", f"s{i}") for i in range(36)]
+    sel2 = select(spread, n=36, per_moa=2, per_scaffold=1)
+    assert len(sel2.picked) == 36, (
+        f"annotated pool should fill 36 slots, got {len(sel2.picked)}")
+    print("  ok: names join across casing, symbols stay uppercase, and a "
+          "collapsed mechanism class is what caps the shortlist at 2")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -247,4 +298,5 @@ if __name__ == "__main__":
     test_small_sample_still_spreads_but_says_what_it_is()
     test_unscorable_shrinks_the_pool_and_is_never_a_zero()
     test_entropy_is_degenerate_and_chosen_within_class_is_not()
+    test_drug_names_join_across_casing_conventions()
     print("All selection assertions passed.")

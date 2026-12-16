@@ -60,6 +60,37 @@ DEFAULT_WEIGHTS = {
 # of these says "something cytotoxic happened", not "this target was hit", and a
 # panel built on them is the cytotoxic-dominated hit list oncology screens
 # always produce.
+def drug_key(name: object) -> str:
+    """The key to join two tables on a drug name. Lowercased, whitespace-trimmed.
+
+    EVERY JOIN ON A DRUG NAME MUST GO THROUGH THIS. Three conventions are live
+    in this project at once -- the screen writes `PEMIGATINIB`, the Repurposing
+    Hub library writes `abacavir`, and the scored benchmark tables write
+    `Adagrasib` -- and a plain dict lookup between any two of them silently
+    matches nothing. Measured on the real inputs: exact-case overlap between the
+    screen output and the Hub library was ZERO against 207 case-insensitive
+    matches, so every compound arrived unannotated and the selector returned 2
+    candidates instead of 36 while reporting that its caps had bound normally.
+
+    Lowercase rather than uppercase because the Hub is the authority on what a
+    drug is called and the Hub is lowercase; the direction does not matter as
+    long as there is exactly one function.
+    """
+    return str(name).strip().lower()
+
+
+def gene_key(symbol: object) -> str:
+    """The key to compare two gene symbols. Uppercased, whitespace-trimmed.
+
+    The opposite convention to `drug_key` on purpose: a gene symbol is written
+    in capitals and comparing it in lowercase would collide with English words.
+    Note this is a KEY for set membership, not the substring rule --
+    `evidence.target_in_text` searches free text and must stay word-boundary and
+    case-sensitive, which is a different problem with a different answer.
+    """
+    return str(symbol).strip().upper()
+
+
 GENERIC_PROGRAMME = frozenset({
     "TOP2A", "MKI67", "CCNB1", "CDK1", "PLK1", "AURKA", "AURKB", "BIRC5",
     "RRM2", "TYMS", "PCNA", "MCM2", "MCM3", "MCM7", "CENPF", "UBE2C",

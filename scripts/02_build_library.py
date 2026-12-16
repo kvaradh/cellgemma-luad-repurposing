@@ -161,7 +161,12 @@ def main() -> None:
               f"  NOT be counted as unseen chemistry -- doing so overstates the\n"
               f"  generalisation claim, which is the project's central result.")
 
-    missing = sorted(set(POSITIVES) - set(df["name"]))
+    # Case-insensitive: POSITIVES is hand-written in title case and the library
+    # takes its names from ChEMBL. A case mismatch here does not break the
+    # library, it just prints a warning about drugs that are present -- or,
+    # worse, stays quiet about one that is genuinely absent.
+    _have = {str(n).strip().lower() for n in df["name"]}
+    missing = sorted(p for p in POSITIVES if p.strip().lower() not in _have)
     if missing:
         print(f"WARNING: positives absent from the library: {', '.join(missing)}\n"
               "         Without them you cannot calibrate the hit threshold.\n"

@@ -33,6 +33,7 @@ from cellgemma_screen.scoring import (  # noqa: E402
     signature_overlap,
     signed_ranking,
 )
+from cellgemma_screen.selection import drug_key  # noqa: E402
 
 
 def load_signature(path: str, k: int) -> Signature:
@@ -143,9 +144,15 @@ def main() -> None:
         df.loc[df["control_role"].str.lower() == "nan", "control_role"] = ""
 
     if args.cmax:
-        cm = pd.read_csv(args.cmax).set_index("name")["cmax_um"].to_dict()
+        _cm = pd.read_csv(args.cmax)
+        # Case-insensitive on purpose: the Cmax table is hand-kept and the
+        # screen writes names in its own case. A silent miss here is invisible
+        # -- an unknown Cmax returns None, so a wholly failed join looks like
+        # "no clinical data for anything" rather than like a bug.
+        cm = {drug_key(n): v for n, v in zip(_cm["name"], _cm["cmax_um"])}
         df["dose_feasible"] = [
-            dose_is_feasible(args.concentration, cm.get(d)) for d in df["drug"]
+            dose_is_feasible(args.concentration, cm.get(drug_key(d)))
+            for d in df["drug"]
         ]
     else:
         df["dose_feasible"] = None

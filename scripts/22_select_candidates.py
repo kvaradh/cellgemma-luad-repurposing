@@ -41,8 +41,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.scoring import signed_ranking  # noqa: E402
 from cellgemma_screen.selection import (  # noqa: E402
-    Candidate, chosen_within_class, coherence, funnel, generic_fraction,
-    screened_note, select, selectivity_note, thin_classes,
+    Candidate, chosen_within_class, coherence, drug_key, funnel,
+    generic_fraction, screened_note, select, selectivity_note, thin_classes,
 )
 
 
@@ -63,7 +63,7 @@ def load_rankings(run_dir: Path) -> dict[str, list[list[str]]]:
             rec = json.loads(line)
             ranked = signed_ranking([(g, s) for g, s in rec["ranked"]])
             if ranked:
-                out[rec["drug"]["name"]].append(ranked)
+                out[drug_key(rec["drug"]["name"])].append(ranked)
     return out
 
 
@@ -125,22 +125,26 @@ def main() -> None:
     if a.library:
         lib = read_table(a.library)
         for _, r in lib.iterrows():
-            ann[str(r["name"])] = (
+            ann[drug_key(r["name"])] = (
                 str(r.get("moa") or ""), str(r.get("target") or ""),
                 str(r.get("skeleton") or r.get("inchikey") or "")[:14],
             )
     geno = {}
     if a.genotype:
         g = read_table(a.genotype)
-        geno = dict(zip(g["drug"].astype(str), g["genotype_delta"].astype(float)))
+        geno = {drug_key(d): float(v) for d, v in
+                zip(g["drug"], g["genotype_delta"])}
 
-    cands, no_ann = [], 0
+    cands, no_ann, no_draws = [], 0, 0
     for _, row in scored.iterrows():
         drug = str(row["drug"])
-        moa, target, skeleton = ann.get(drug, ("", "", ""))
+        key = drug_key(drug)
+        moa, target, skeleton = ann.get(key, ("", "", ""))
         if not moa:
             no_ann += 1
-        draws = rankings.get(drug, [])
+        draws = rankings.get(key, [])
+        if not draws:
+            no_draws += 1
         if draws:
             expected = expected_genes(target, pathways)
             coh = (sum(coherence(d, expected) for d in draws) / len(draws)
@@ -159,13 +163,44 @@ def main() -> None:
             sign_consistency=float(row.get("sign_consistency", 1.0)),
             coherence=coh,
             generic_fraction=gen,
-            genotype_delta=geno.get(drug),
+            genotype_delta=geno.get(key),
             evidence_class=str(row.get("tier", "C?")),
         ))
 
     if no_ann:
         print(f"{no_ann} of {len(cands)} compounds have no curated mechanism; "
               "they compete in the 'unannotated' class rather than being dropped")
+
+    # A JOIN THAT MATCHED NOTHING IS A BUG, NOT A THIN LIBRARY. This check
+    # exists because the failure it catches already happened: the annotation
+    # lookup was case-sensitive, the screen writes PEMIGATINIB and the Hub
+    # writes abacavir, so all 379 compounds landed in the single 'unannotated'
+    # class, the per-mechanism cap bound at 2, and the selector returned 2 of
+    # the 36 asked for while printing that its caps had bound as intended. The
+    # run looked orderly and the number was wrong, which is the worst case.
+    # Partial annotation is normal and silent; total failure against a library
+    # that was actually supplied is not.
+    if a.library and cands and no_ann == len(cands):
+        sys.exit(
+            f"every one of the {len(cands)} compounds failed to match "
+            f"{a.library} -- not one annotation was found. A library was "
+            f"supplied, so this is a join failure, not an unannotated "
+            f"library.\n"
+            f"  screen names look like: "
+            f"{[str(r) for r in scored['drug'].head(3)]}\n"
+            f"  library names look like: "
+            f"{[str(r) for r in lib['name'].head(3)]}\n"
+            f"Names are joined case-insensitively via selection.drug_key, so a "
+            f"total miss means the two tables name different compounds, not "
+            f"the same ones differently cased. Check that --library is the "
+            f"library the screen was run over.")
+    if cands and no_draws == len(cands):
+        sys.exit(
+            f"none of the {len(cands)} scored compounds has a cached ranking "
+            f"under {a.run_dir}. Coherence and genericity would be 0.0 for "
+            f"every compound, so the selector would be ranking on connectivity "
+            f"and stability alone without saying so. Check --run-dir points at "
+            f"the run that produced --scored.")
 
     sel = select(cands, n=a.n, per_moa=a.per_moa, per_scaffold=a.per_scaffold)
     cov = sel.coverage()
@@ -193,6 +228,22 @@ def main() -> None:
               f"(per-moa {a.per_moa}, per-scaffold {a.per_scaffold}) bind "
               f"before the pool runs out, which is the intended behaviour -- "
               f"a short diverse set beats a long redundant one")
+        # Say WHY the caps bound. "The caps bind, which is intended" read as
+        # reassuring when the real cause was that every compound had collapsed
+        # into one mechanism class, and that is exactly the shape a broken
+        # annotation join produces.
+        if cov["moa_classes"] <= 1:
+            print(f"  BUT every pick came from ONE mechanism class "
+                  f"({cov['moa_classes']}), so the per-moa cap is what bound, "
+                  f"not the diversity of the pool. With a real mechanism "
+                  f"spread this would have returned more. Check the annotation "
+                  f"join before using this set.")
+        elif len(sel.picked) < a.n / 2:
+            print(f"  Less than half of what was asked for. {cov['moa_classes']} "
+                  f"mechanism classes were available across "
+                  f"{len(cands) - no_ann} annotated compounds; if that looks "
+                  f"low for the screen size, suspect the annotation join "
+                  f"rather than the caps.")
     thin = thin_classes(sel)
     if thin:
         print(f"{len(thin)} class(es) had exactly one candidate, so that pick "

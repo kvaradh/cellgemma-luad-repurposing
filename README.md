@@ -2024,6 +2024,41 @@ waiters sitting on themselves while the laptop was idle and one status report
 wrong for the same reason. Wait on the recorded PID, or match a pattern the
 waiter cannot satisfy.
 
+**A second defect pattern, also found twice in one day: two tables joined on a
+name in different cases.** The selector attached mechanism annotation with a
+case-sensitive dict lookup. The screen writes `PEMIGATINIB`, the Repurposing
+Hub library writes `abacavir`, the scored benchmark tables write `Adagrasib` --
+three conventions live in this project at once. Exact-case overlap between the
+screen output and the library was **zero**, against **207** case-insensitive
+matches, so every one of 379 scorable compounds landed in the single
+`unannotated` class, the per-mechanism cap bound at 2, and the selector
+returned **2 candidates when asked for 36**. With the names matched: 36 across
+36 mechanism classes and 36 scaffolds, 174 of 379 still genuinely unannotated,
+18 of 36 picks chosen over peers.
+
+**The reason it would have shipped is the message it printed.** "Asked for 36
+and found 2: the caps bind before the pool runs out, which is the intended
+behaviour" is true of the code and false of the situation, and reads as
+reassurance. A run that is orderly and wrong is worse than one that crashes.
+Three things changed: every drug-name join goes through
+`selection.drug_key` and every symbol comparison through `gene_key` (opposite
+conventions, deliberately -- lowercasing a short gene symbol makes it an
+English word); a library that matches **nothing** is now a hard error that
+prints a sample of names from each side, because partial annotation is normal
+and total failure is a bug; and the short-shortlist message now says *why* the
+caps bound, naming the mechanism-class count when every pick came from one
+class. The same guard covers a `--run-dir` that yields no rankings, which would
+otherwise score every compound at coherence 0.0 without saying so.
+
+The other occurrence that day was the `<=4`-character symbol rule in
+`verify_citation`, which is why the target-level citation rescue found nothing
+live. Both are case-sensitivity defects in a join; neither crashed; both
+produced a plausible number. The audit covered the Cmax dose gate in
+`04_score.py` (a total miss there returns `None` for every compound, which
+looks like "no clinical data" rather than a bug) and the positives check in
+`02_build_library.py`. `11_baseline_l1000.py`, `12b`, `13` and
+`12_compare_methods.py` already normalised.
+
 **One defect pattern, found twice, so it is worth naming: a failed row counted
 as a finished row.** The shortlist resume built its done-set from every
 journalled row, `ERROR` included, so a candidate whose retrieval timed out was
