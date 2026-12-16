@@ -174,6 +174,7 @@ def main() -> None:
     # mid-table if it scored 0.0, or at the very top if it got a big number off
     # three genes. Both happened before this gate existed.
     unscorable = df[~df["scorable"].astype(bool)]
+    n_screened_total = len(df)
     if len(unscorable):
         frac = len(unscorable) / len(df)
         print(f"\nEXCLUDED {len(unscorable)}/{len(df)} compounds ({frac:.0%}) as "
@@ -185,6 +186,18 @@ def main() -> None:
         for r in worst.itertuples():
             print(f"    {r.drug:<22} median overlap {r.median_overlap}")
         df = df[df["scorable"].astype(bool)].copy()
+    # Carry the pre-exclusion count forward on EVERY row, excluded any or not.
+    # The unscorable compounds are dropped above, so every downstream reader
+    # sees only the survivors with no way to know how many there were -- and
+    # the candidate table's funnel then reported "418 screened -> 418 scorable
+    # (0 move too few signature genes to rank)" for a run that had excluded 582
+    # of 1,000. That exclusion is one of this project's findings, not a detail,
+    # and erasing it makes the shortlist look like a selection from everything
+    # screened. Written unconditionally so that an absent column means "an old
+    # table" and never "nothing was excluded", and as a column rather than a
+    # flag because a flag at the call site can be forgotten while a column
+    # travels with the file.
+    df["n_screened_total"] = n_screened_total
     if df.empty:
         sys.exit("no scorable compounds; nothing to rank")
 

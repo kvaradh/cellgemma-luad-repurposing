@@ -1122,3 +1122,126 @@ LUAD disease signature. Until those land the honest summary is that the
 coverage argument is established and the accuracy argument is not. If the
 agreement numbers come back poor against the 0.70 ceiling, that belongs in the
 README in the same plain terms as this paragraph.
+
+---
+
+## The frozen run, and what the shortlist found
+
+Everything above is about whether the method works. This is what came out of the
+end of it, on the run that was submitted.
+
+### Provenance
+
+The screen was frozen at **1,000 of the library's compounds** on committed code
+(`d8ff518`), and every number below recomputes from the committed tables. The
+funnel for that run:
+
+| Step | n | |
+|---|---:|---|
+| screened | 1,000 | the shuffled prefix the cluster had completed at the cutoff |
+| rankable | 418 | **582 excluded (58%)** — too few signature genes named to be scored at all |
+| selected | 36 | across **36 mechanism classes and 36 scaffolds** |
+
+**The 58% exclusion is a finding about the method's reach, not a pipeline
+wrinkle**, and it is worse than the benchmark arm's 41% because the discovery
+library is mostly non-oncology drugs that barely move these genes. An excluded
+compound is never scored as a zero — `connectivity()` returns `NaN`, the row is
+dropped before ranking, and `select()` cannot see it.
+
+Two further properties of the set, both printed rather than inferred:
+
+- The shortlist is **9% of the 418 rankable compounds** — a real selection, not
+  a sample of nearly everything, which is what the share would have meant at a
+  few hundred screened.
+- **20 of the 36 picks came from a mechanism class with more than one
+  candidate**, where the coherence, genotype and stability weighting actually
+  decided something. The other 16 were the only candidate in their class, so the
+  diversity constraint placed them and the scoring had no say. So roughly
+  **half the shortlist's composition is the diversity constraint**, which is
+  what selecting 36 compounds from a pool of 418 looks like.
+- Overlap with a **top-36 by reversal score: 5 of 36 (14%)**. The two orderings
+  disagree, which is the measured result rather than an accident — the reversal
+  ranking is the thing this project showed to be at chance, and the runner
+  prints it beside the set so the disagreement is a number rather than a claim.
+
+Both positive controls, **erlotinib and alectinib, are in the frozen set and
+both are unscorable on selectivity**, so the panel-based sanity check is
+available and its answer is that it cannot be performed — see
+[the README](../README.md#selectivity-is-missing-for-most-of-the-screen). The
+candidate selection does not read that column, so the 36 are unaffected.
+
+### The verdicts
+
+All 36 assessed, **zero `ERROR` rows**. Four candidates were lost to Europe PMC
+during the pass and recovered by a rerun, which is what the journalling and the
+resume exist for: the second run paid only for the four.
+
+| Verdict | n | Compounds (verified citations) |
+|---|---:|---|
+| STRONG | 3 | erlotinib (2), binimetinib (5), selinexor (3) |
+| PLAUSIBLE | 4 | alpelisib (2), fexofenadine (3), saquinavir (1), bazedoxifene (2) |
+| WEAK | 3 | dipyridamole (1), norepinephrine (1), vorinostat (1) |
+| INSUFFICIENT_EVIDENCE | 26 | — |
+
+**Of 36 mechanistically distinct candidates drawn from 1,000 screened
+compounds, 3 have strong published support, 7 have some, and 26 have
+essentially none.** The 26 are an *absence* of published evidence, not evidence
+against: for most of the shortlist the literature does not answer the question
+either way, which is exactly the state in which the next step is dosing cells.
+A shortlist that came back mostly well-supported would mean the selector had
+rediscovered the textbook, and would be the worse outcome.
+
+### STRONG means strong *literature*, not a good bet
+
+The three STRONG verdicts need reading individually, and in two of the three the
+dossier's caveat field is more informative than the verdict.
+
+**Erlotinib — the control, not a discovery.** A known EGFR inhibitor the
+selector happened to pick, and A549 is EGFR wild-type, so nothing about this
+cell line predicts it would work. The model's own caveat says the direct
+clinical support is *"a single case report [1] plus a review [2]"* and that
+*"efficacy is confined to the EGFR-mutant subset of lung adenocarcinoma, so the
+mechanistic link does not generalize to EGFR-wild-type disease."* Its value is
+as the **sanity check on the literature step**: a candidate with real published
+evidence returns STRONG, which is what licenses reading the 26 zeros as absent
+literature rather than a broken retrieval step. Without such a compound in the
+set, `INSUFFICIENT_EVIDENCE` and "the agent is broken" are indistinguishable.
+
+**Binimetinib — the right drug class, the wrong 2–3% of patients.** The
+citations are BRAF V600E literature: encorafenib plus binimetinib is approved in
+BRAF V600E-mutant NSCLC on the PHAROS trial. BRAF V600E is 2–3% of cases and is
+not the KRAS biology this screen targets. The dossier says so: *"the cited
+evidence is for 'NSCLC' generally and is driven by BRAF V600E (2–3% of cases)
+rather than lung adenocarcinoma biology as a whole; in the more common
+KRAS-mutant setting, binimetinib's single-agent benefit is unproven and the
+cited work addresses resistance rather than efficacy."* **The first summary
+written of this run read it as a KRAS result**, before anyone opened the caveat
+field. That mistake, made in-house on the project's own output, is the argument
+for the dossier being the deliverable and the label an annotation.
+
+**Selinexor — the one genuine lead.** An exportin (XPO1) inhibitor approved in
+multiple myeloma: not a compound anyone screening lung adenocarcinoma by hand
+would reach for. The retrieved work is specific rather than generic — XPO1 is
+overexpressed in NSCLC and mislocalises p53, FOXO and RB — and **selinexor has
+been tested directly in KRAS G12C-mutant NSCLC cells and xenografts in
+combination with sotorasib**, which is the genotype this project is built
+around, arrived at independently of it. The caveat is the honest limit: *"the
+supporting data are preclinical (cell lines and mouse xenografts) ... with no
+retrieved clinical evidence that selinexor produces benefit in lung
+adenocarcinoma patients."* A preclinical lead with a mechanism is what a
+repurposing shortlist is supposed to produce; a clinical claim is not.
+
+### Two limits on the verdict scale
+
+**The verdict tracks verified citation count, and the drop rate varies
+enormously.** Binimetinib kept 5 citations and lost 3; erlotinib kept 2 and lost
+14; saquinavir kept 1 and lost 20. A low verdict is therefore partly a statement
+about what the verifier rejected, not only about what the literature holds.
+
+**The label moves by one notch between runs on identical evidence** — measured
+at 86% stability over the 54-drug evaluation panel, with every mover a borderline
+case resting on thin evidence. So no one-notch difference between two compounds
+in the table above is a finding.
+
+This pass ran the graph arm **without `--use-targets`**, so every citation is
+about the compound itself and none is a target-level source.

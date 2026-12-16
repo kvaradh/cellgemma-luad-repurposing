@@ -283,6 +283,47 @@ def test_drug_names_join_across_casing_conventions():
           "collapsed mechanism class is what caps the shortlist at 2")
 
 
+
+def test_the_funnel_reports_compounds_excluded_before_ranking():
+    """The exclusion is a finding, so the funnel may never report it as zero.
+
+    04_score.py drops unscorable compounds before writing its table, so the
+    selector sees only survivors. Passing that count as "screened" produced
+    "418 screened -> 418 scorable (0 move too few signature genes to rank)" for
+    a run that had excluded 582 of 1,000 -- the project's own measured result
+    that most approved drugs cannot be ranked at all, printed as nothing, in
+    the deliverable.
+    """
+    picks = [cand(f"d{i}", f"moa{i}", f"s{i}") for i in range(10)]
+    sel = select(picks, n=4, per_moa=2, per_scaffold=1)
+
+    # 1,000 screened, 418 reached the selector: the shape of the real run.
+    f = funnel(sel, 1000, n_scored=418)
+    assert "1000 screened" in f, f
+    assert "418 scorable" in f, f
+    assert "582 move too few signature genes to rank" in f, f
+    assert "(0 move too few" not in f, f
+
+    note = screened_note(1000, 2201, n_scored=418)
+    assert "1000 screened" in note and "418" in note, note
+    assert "2201" in note, note
+    # The old sentence called the rankable count "screened"; it must not.
+    assert "selected from 418 of 2201" not in note, note
+
+    # When nothing was excluded the two counts agree and the wording is simple.
+    same = funnel(sel, 10, n_scored=10)
+    assert "10 screened" in same and "582" not in same, same
+    simple = screened_note(300, 2201, n_scored=300)
+    assert "selected from 300 of 2201" in simple, simple
+
+    # And with no count supplied at all it must still produce a sentence rather
+    # than raise -- older tables have no n_screened_total column.
+    assert screened_note(300, 2201)
+    assert funnel(sel, 10)
+    print("  ok: screened and rankable are reported as two numbers, and the "
+          "pre-ranking exclusion is never printed as zero")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -299,4 +340,5 @@ if __name__ == "__main__":
     test_unscorable_shrinks_the_pool_and_is_never_a_zero()
     test_entropy_is_degenerate_and_chosen_within_class_is_not()
     test_drug_names_join_across_casing_conventions()
+    test_the_funnel_reports_compounds_excluded_before_ranking()
     print("All selection assertions passed.")

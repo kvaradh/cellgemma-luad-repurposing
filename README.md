@@ -56,6 +56,16 @@ this project's own data rather than argued.
 Almost nobody runs this check, because it needs predictions *and* measurements
 for the same compounds in the same cells.
 
+**And what came out of the end of it.** The screen was frozen at 1,000
+compounds, the selector built a 36-compound shortlist spanning 36 mechanism
+classes and 36 scaffolds, and the evidence agent assessed every one of them:
+**3 have strong published support, 7 have some, 26 have essentially none.** For
+most of the shortlist there is no published evidence either way, which is why
+the next step is dosing cells. Of the three, **selinexor is the one worth
+reading** -- see [what the shortlist actually
+found](#what-the-shortlist-actually-found), and note there what STRONG does and
+does not mean before quoting any of it.
+
 **Where the evidence is.** This README is the gap, the approach, the method and
 how to run it. The full argument for each result above, with every number and
 its control, is in **[`docs/results.md`](docs/results.md)**; the lab notebook in
@@ -923,6 +933,7 @@ one everything else depends on.
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |
 | that the scorer finds its controls and survives one with no score | `python3 tests/test_score.py`, run as step 0 of `freeze.sh` |
+| what the shortlist actually found | [the verdicts and their caveats](#what-the-shortlist-actually-found), and `results/dossier.md` for the citations themselves |
 | whether the literature service is healthy enough to start | `python3 scripts/29_pmc_health.py` -- prints a verdict in words, costs nothing |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
 
@@ -1678,6 +1689,86 @@ What would actually indicate a fault is different and more specific: a
 genotype-*matched* control scoring near zero, or a control that cannot be scored
 at all. The scorer now says that instead.
 
+### What the shortlist actually found
+
+The screen was frozen at **1,000 compounds** and the evidence agent ran over the
+whole shortlist. **All 36 candidates were assessed, with zero `ERROR` rows** --
+four were lost to Europe PMC and recovered by a rerun, which is the journal and
+the resume doing exactly what they were built for.
+
+| Verdict | n | Compounds |
+|---|---:|---|
+| STRONG | 3 | erlotinib (2 citations), binimetinib (5), selinexor (3) |
+| PLAUSIBLE | 4 | alpelisib (2), fexofenadine (3), saquinavir (1), bazedoxifene (2) |
+| WEAK | 3 | dipyridamole, norepinephrine, vorinostat (1 each) |
+| INSUFFICIENT_EVIDENCE | 26 | the rest |
+
+**The result, stated as a result rather than a shortfall: of 36 mechanistically
+distinct candidates drawn from 1,000 screened compounds, 3 have strong published
+support, 7 have some, and 26 have essentially none. For most of the shortlist
+there is no published evidence either way** -- not evidence against, an absence
+of evidence -- **which is the reason the next step is dosing cells rather than
+reading more papers.** A repurposing shortlist that came back mostly
+well-supported would mean the selector had rediscovered the textbook.
+
+#### What STRONG means here, and what it does not
+
+**STRONG means "there is strong published literature about this drug in lung
+cancer". It does not mean "good bet in this cell line", and the difference
+decides how all three are read.** The dossier records a caveat per compound for
+this reason, and in two of the three the caveat is the more informative field.
+
+- **Erlotinib is not a discovery and must not be read as one.** It is a known
+  EGFR inhibitor that the selector happened to pick, and **A549 is EGFR
+  wild-type**, so there is no mechanistic reason to expect it to work in the
+  cell line this screen is built on. The model's own caveat says so: the direct
+  clinical support is *"a single case report plus a review"* and *"efficacy is
+  confined to the EGFR-mutant subset of lung adenocarcinoma, so the mechanistic
+  link does not generalize to EGFR-wild-type disease."* **Its value here is
+  solely as a sanity check on the literature step** -- a candidate with real
+  published evidence comes back STRONG, which is what licenses reading the 26
+  zeros as absent literature rather than a broken retrieval step. Without a
+  compound like it in the set, `INSUFFICIENT_EVIDENCE` and "the agent is not
+  working" would be indistinguishable.
+- **Binimetinib's STRONG rests on the wrong 2--3% of patients.** The citations
+  are BRAF V600E literature -- encorafenib plus binimetinib in BRAF-mutant NSCLC
+  -- and BRAF V600E is 2--3% of cases, not the KRAS biology this screen targets.
+  The dossier's caveat is explicit: *"driven by BRAF V600E (2--3% of cases)
+  rather than lung adenocarcinoma biology as a whole; in the more common
+  KRAS-mutant setting, binimetinib's single-agent benefit is unproven and the
+  cited work addresses resistance rather than efficacy."* **A reader who sees
+  only the verdict will take this for a KRAS result**, and so did the first
+  summary written of this run, before anyone opened the caveat field. That is
+  the argument for the dossier being the deliverable and the label an
+  annotation, made by the run itself.
+- **Selinexor is the one that is actually interesting.** An exportin (XPO1)
+  inhibitor approved in multiple myeloma, which nobody screening for lung
+  adenocarcinoma would reach for by hand. The retrieved work is specific rather
+  than generic: XPO1 is overexpressed in NSCLC and mislocalises p53, FOXO and
+  RB, and **selinexor has been tested directly in KRAS G12C-mutant NSCLC cells
+  and xenografts in combination with sotorasib** -- the same genotype this
+  project is built around, arrived at independently of it. Its caveat is the
+  honest limit: *"the supporting data are preclinical (cell lines and mouse
+  xenografts) ... with no retrieved clinical evidence that selinexor produces
+  benefit in lung adenocarcinoma patients."* So it is a preclinical lead with a
+  mechanism, not a clinical claim -- which is precisely what a repurposing
+  shortlist is supposed to produce.
+
+#### Reading the verdict scale honestly
+
+Two things keep the scale from being over-read. **The verdict tracks verified
+citation count**, and the number of records the verifier rejected varies enormously
+between compounds -- binimetinib kept 5 and dropped 3, while erlotinib kept 2
+and dropped 14 and saquinavir kept 1 and dropped 20. A low verdict is therefore
+partly a statement about retrieval, not only about the literature. And the
+label is **measured to move by one notch between runs on identical evidence**
+(86% stable over the evaluation panel), so no one-notch difference between two
+compounds here is a finding. Both are why the dossier, not the label, is the
+deliverable.
+
+This pass ran the **graph arm without `--use-targets`**, so every citation is
+about the compound itself and none is a target-level source.
+
 ### Hazards
 Four ways this work fails silently. The first is an analysis trap; the other
 three are pipeline bugs, now blocked in code. All are recorded because the next
@@ -1752,11 +1843,13 @@ extrapolation however it is dressed up.
 
 ### Selectivity is missing for most of the screen
 
-**Measured on the 369-compound prefix: 325 of 369 have no selectivity value at
-all** — every panel column (`brca`, `kirc`, `lihc`, `prad`, `thca`) is blank for
-them. Both positive controls in the prefix, erlotinib and alectinib, are among
-them, so **the sanity check is available and its answer is that it cannot be
-performed.**
+**Measured on the frozen run: only 52 of the 418 rankable compounds (12%) have
+a selectivity value at all** — every panel column (`brca`, `kirc`, `lihc`,
+`prad`, `thca`) is blank for the other 366. Both positive controls, erlotinib
+and alectinib, are among the blanks, so **the sanity check is available and its
+answer is that it cannot be performed.** Only **4 of the 36 selected
+candidates** have a value (prednicarbate, propiverine, binimetinib, selinexor),
+and the selector did not use it for any of them.
 
 The cause is an inconsistency between the two arms of the scorer, not a
 threshold. The target arm summarises a compound's draws with `aggregate()`,
@@ -1764,16 +1857,18 @@ which **drops** non-finite draws; the panel arm takes a raw mean over draws,
 which **propagates** one. `connectivity()` returns `NaN` below
 `MIN_SIGNATURE_OVERLAP`, so one thin draw against one panel signature loses the
 number — and with 30 draws against 5 panel signatures that is 150 chances per
-compound. The compounds that survive all 150 have `n_scored = 30` and a median
-overlap of 28, against 15–30 and 17 for the rest.
+compound. **Every one of the 52 survivors has `n_scored = 30`**, i.e. all thirty
+of its target-arm draws were scorable, against 15–30 for the compounds with no
+value. Verified on a fixture: 29 good draws plus one thin one leaves
+connectivity scored at n=29/30 and selectivity `NaN`.
 
-**So the 44 compounds with a value are not a random subset of the screen.** They
+**So the 52 compounds with a value are not a random subset of the screen.** They
 are precisely the ones whose predictions name enough signature genes in every
 draw, which is the same response-magnitude confound measured in
 [the benchmark confounds](docs/results.md#two-confounds-checked). A selectivity
 statistic computed over them is biased toward verbose, strongly-responding
 compounds by construction. **No selectivity number from this screen is reported
-as a property of the screen, and no figure is drawn from these 44.** The
+as a property of the screen, and no figure is drawn from these 52.** The
 synthetic check under [Pipeline validation](#pipeline-validation) is a different
 thing: it shows the selectivity *code* behaves correctly on data whose answer is
 known, and it makes no claim about coverage.
@@ -2078,6 +2173,23 @@ pattern matches the waiting command's own command line, so `until ! pgrep -f
 waiters sitting on themselves while the laptop was idle and one status report
 wrong for the same reason. Wait on the recorded PID, or match a pattern the
 waiter cannot satisfy.
+
+**A deliverable that reported its own headline finding as zero.** The candidate
+table carries a funnel sentence so a shortlist can never be read as a selection
+from everything screened. On the frozen run it said **"418 screened -> 418
+scorable (0 move too few signature genes to rank)"** for a screen that had
+excluded **582 of 1,000**. The cause is upstream: `04_score.py` drops unscorable
+compounds before writing its table, so the selector only ever saw survivors and
+`len(cands)` was both the screened and the scorable count. The 58% exclusion is
+one of this project's results -- it is the measured reach of the method -- and
+it was being printed as nothing, in the file a reader is most likely to open.
+`04_score.py` now records the pre-exclusion count on **every row it keeps**,
+unconditionally, so an absent column means "an old table" and never "nothing was
+excluded"; a column rather than a flag because a flag at the call site can be
+forgotten and a column travels with the file. The funnel and the provenance
+sentence now report screened and rankable as two numbers, and
+`test_the_funnel_reports_compounds_excluded_before_ranking` pins that the
+exclusion can never print as zero again.
 
 **A second defect pattern, also found twice in one day: two tables joined on a
 name in different cases.** The selector attached mechanism annotation with a

@@ -210,7 +210,25 @@ def main() -> None:
     # computed here and written into every row, so a candidate table cannot be
     # read as covering the library when it does not.
     n_library = a.library_size or (len(lib) if a.library else 0)
-    note = screened_note(len(cands), n_library)
+    # How many compounds the SCREEN ran, which is not how many rows arrived
+    # here: 04_score.py excludes unscorable compounds before writing its table
+    # and records the pre-exclusion count on every row it keeps. Without it the
+    # provenance sentence calls the scorable count "screened" and the funnel
+    # reports zero exclusions, which erases the measured finding that most
+    # approved drugs cannot be ranked at all.
+    n_screened = len(cands)
+    if "n_screened_total" in scored.columns and len(scored):
+        try:
+            n_screened = int(scored["n_screened_total"].iloc[0])
+        except (TypeError, ValueError):
+            n_screened = len(cands)
+    if n_screened < len(cands):
+        n_screened = len(cands)
+    if n_screened == len(cands) and "n_screened_total" not in scored.columns:
+        print("note: --scored carries no n_screened_total column, so the "
+              "numbers below cannot separate 'screened' from 'rankable'. "
+              "Rescore with the current 04_score.py to get both.")
+    note = screened_note(n_screened, n_library, n_scored=len(cands))
     print(f"\n{note}")
     print(f"selected {cov['n']} compounds across {cov['moa_classes']} "
           f"mechanism classes and {cov['scaffolds']} scaffolds")
@@ -221,7 +239,7 @@ def main() -> None:
     # Mechanism entropy is deliberately NOT printed: it is 1.00 whenever every
     # pick is a distinct class, which is almost always. See coverage().
     pool_total = sum(sel.pool_sizes.values())
-    print(funnel(sel, len(cands)))
+    print(funnel(sel, n_screened, n_scored=len(cands)))
     print(selectivity_note(len(sel.picked), pool_total))
     if len(sel.picked) < a.n:
         print(f"asked for {a.n} and found {len(sel.picked)}: the caps "
@@ -260,11 +278,16 @@ def main() -> None:
         "genotype_delta": c.genotype_delta, "tier": c.evidence_class,
         "why": sel.reasons[c.name],
         "class_pool_size": sel.pool_sizes.get(c.moa, 0),
-        "n_screened": len(cands),
+        # n_screened is the screen's own count and n_rankable is what reached
+        # the selector. They are different numbers and the table carries both,
+        # because a row saying only "n_screened: 418" for a 1,000-compound
+        # screen understates the screen and overstates the pool at once.
+        "n_screened": n_screened,
+        "n_rankable": len(cands),
         "n_library": n_library,
         "screened_note": note,
         "selectable_pool": pool_total,
-        "funnel": funnel(sel, len(cands)),
+        "funnel": funnel(sel, n_screened, n_scored=len(cands)),
         "picks_chosen_within_class": chosen_within_class(sel)[0],
         "selectivity_note": selectivity_note(len(sel.picked), pool_total),
     } for c in sel.picked])
