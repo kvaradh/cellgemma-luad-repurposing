@@ -124,8 +124,20 @@ def parse_verdict(text: str) -> tuple[str, str]:
     return verdict, text
 
 
+def row_targets(r) -> list[str]:
+    """The curated target symbols for one panel row, or an empty list.
+
+    `candidates.csv` carries a `target` column from the Repurposing Hub,
+    pipe- or semicolon-separated; the fixed evaluation panel has no such
+    column, which is why this returns nothing there rather than failing.
+    """
+    raw = str(getattr(r, "target", "") or "")
+    return [t.strip() for t in raw.replace(";", "|").split("|") if t.strip()]
+
+
 def run_arms(arms: dict, panel, llm, key: str,
-             journal: Path | None = None) -> list[dict]:
+             journal: Path | None = None,
+             use_targets: bool = False) -> list[dict]:
     """Run each arm over the panel. Shared by the evaluation and the shortlist
     pass so the two cannot drift into asking the model different things.
 
@@ -152,8 +164,14 @@ def run_arms(arms: dict, panel, llm, key: str,
     for arm_name, fn in arms.items():
         print(f"\n--- arm: {arm_name} ---")
         for r in panel.itertuples():
+            # OFF BY DEFAULT. Every committed result -- the AUROCs, the arm
+            # comparison -- was produced with no targets, and passing them
+            # widens what the verifier accepts, so turning this on by default
+            # would mean the committed results no longer match the code that
+            # produced them. The shortlist pass opts in with --use-targets.
+            tgts = row_targets(r) if use_targets else []
             try:
-                res = fn(llm, r.drug)
+                res = fn(llm, r.drug, tgts) if tgts else fn(llm, r.drug)
             except Exception as exc:                      # noqa: BLE001
                 res = {"verdict": "ERROR", "rationale": f"{type(exc).__name__}: {exc}",
                        "citations": [], "trace": [f"failed: {type(exc).__name__}"]}
@@ -194,6 +212,16 @@ def run_arms(arms: dict, panel, llm, key: str,
                 # because the whole point of raising RetrievalFailed is that a
                 # reader can tell a thin search from a thin literature.
                 "retrieval_failures": res.get("retrieval_failures", 0),
+                # Which test each kept citation passed: "drug" if the paper
+                # names the compound, "target:SYMBOL" if it names only the
+                # target. A reader counting citations would otherwise be
+                # counting two different kinds of evidence.
+                # getattr, not c.basis: a stub or an older cached Citation may
+                # predate the field, and a dossier is not worth crashing over a
+                # provenance label.
+                "citation_basis": [getattr(c, "basis", "") or "drug"
+                                   for c in cites],
+                "targets_supplied": tgts,
                 "rationale": res.get("rationale", ""),
                 "citations": [c.url for c in cites],
                 "trace": res.get("trace", []),
@@ -231,7 +259,12 @@ def write_dossier(records: list[dict], path: Path) -> None:
              "**The verdict label is an annotation, not the finding.** The "
              "evaluation showed the loop's weakness is confidence rather than "
              "search: it surfaces the right papers and then over-commits on the "
-             "label. Read the citations and judge the degree yourself.", ""]
+             "label. Read the citations and judge the degree yourself.", "",
+             "Where a pass was run with `--use-targets`, sources are split into "
+             "those that name the compound and those that name only its "
+             "curated target. The second group is weaker: it says the target "
+             "matters in lung adenocarcinoma, not that this drug does "
+             "anything.", ""]
     for rec in sorted(records, key=lambda r: -r["n_citations"]):
         lines += [f"## {rec['drug']}", ""]
         if rec.get("moa"):
@@ -247,8 +280,33 @@ def write_dossier(records: list[dict], path: Path) -> None:
         if rec["rationale"]:
             lines += [rec["rationale"], ""]
         if rec["citations"]:
-            lines.append("Verified sources:")
-            lines += [f"- {u}" for u in rec["citations"]]
+            # Two kinds of source, told apart on the page. A paper that names
+            # only the drug's target is on topic for the mechanism without
+            # being evidence about the compound, and a reader counting
+            # citations would otherwise be counting two different things.
+            basis = rec.get("citation_basis") or ["drug"] * len(rec["citations"])
+            drug_level = [u for u, b in zip(rec["citations"], basis)
+                          if not str(b).startswith("target:")]
+            tgt_level = [(u, str(b).split(":", 1)[1])
+                         for u, b in zip(rec["citations"], basis)
+                         if str(b).startswith("target:")]
+            if drug_level:
+                lines.append("Verified sources that mention the compound:")
+                lines += [f"- {u}" for u in drug_level]
+                lines.append("")
+            if tgt_level:
+                lines += [
+                    "Verified sources about the compound's target, which do "
+                    "**not** mention the compound. These are evidence about "
+                    "the target's role in lung adenocarcinoma, not about what "
+                    "this drug does:", ""]
+                lines += [f"- {u} (kept for `{sym}`)" for u, sym in tgt_level]
+                lines.append("")
+            if not drug_level and tgt_level:
+                lines += ["**Every source here is target-level.** Nothing "
+                          "retrieved mentions this compound by name, so the "
+                          "mechanism is an inference from the target rather "
+                          "than an observation about the drug.", ""]
         elif rec["verdict"] in ("ERROR", "REFUSED"):
             # Distinct wording on purpose. "Nothing survived verification"
             # says the papers were read and rejected; here the search never
@@ -287,6 +345,15 @@ def main() -> None:
     ap.add_argument("--out", default="results/evidence.json")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-tokens", type=int, default=2000)
+    ap.add_argument("--use-targets", action="store_true",
+                    help="let a paper pass verification when it names the "
+                         "drug's curated TARGET rather than the drug itself. "
+                         "Off by default, because every committed result was "
+                         "produced without it; the shortlist pass turns it on. "
+                         "Needs a `target` column, which candidates.csv has "
+                         "and the evaluation panel does not. Target-level "
+                         "citations are labelled as such in the dossier and in "
+                         "the prompt the model sees.")
     ap.add_argument("--query-cache", default="data/epmc_query_cache.json",
                     help="shared retrieval cache, keyed on the QUERY. Both "
                          "arms read the same one so neither is handed a "
@@ -357,7 +424,13 @@ def main() -> None:
                 panel = panel[~panel["drug"].isin(done)].reset_index(drop=True)
                 print(f"resuming from {journal}: {len(done)} of {before} already "
                       f"done, {len(panel)} to go")
-        records = run_arms({"graph": run_agent}, panel, llm, key, journal=journal)
+        if args.use_targets and "target" not in panel.columns:
+            raise SystemExit(
+                "--use-targets needs a `target` column; "
+                f"{args.candidates} has none. 22_select_candidates.py writes "
+                "one from the Repurposing Hub library.")
+        records = run_arms({"graph": run_agent}, panel, llm, key,
+                           journal=journal, use_targets=args.use_targets)
         if journal.exists():
             # Keep the LAST row per drug. The journal is append-only, so a
             # retried candidate has both its old failure and its new result in
@@ -403,6 +476,8 @@ def main() -> None:
         {"single_pass": run_single_pass} if args.arm == "baseline"
         else {"graph": run_agent, "single_pass": run_single_pass})
 
+    # The evaluation never passes targets, whatever the flag says: its panel has
+    # no target column, and the committed AUROCs were measured without them.
     records = run_arms(arms, panel, llm, key)
 
     out = Path(args.out)

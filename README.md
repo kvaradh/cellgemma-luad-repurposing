@@ -1803,11 +1803,40 @@ speed-up.
 ```bash
 python3 scripts/05_evidence.py --panel assets/evidence_panel.csv   # the evaluation
 python3 scripts/05_evidence.py --candidates results/candidates.csv \
-    --arm graph --out results/evidence.json --dossier results/dossier.md
+    --arm graph --use-targets \
+    --out results/evidence.json --dossier results/dossier.md
 ```
 
 `api.anthropic.com` is blocked from the UCSF cluster's proxy, so this runs on a
 laptop, never on a compute node.
+
+**The two commands are deliberately different configurations, and the dossiers
+say so.** The shortlist pass runs with `--use-targets`; **the evaluation does
+not, and every number in this README was measured without it.** The reason is
+the measurement above: without targets the verifier rejects most of what rounds
+2 and 3 were sent to find, so a shortlist built that way would be missing real
+literature about real targets. The reason it is not simply switched on
+everywhere is that the committed AUROCs and the arm comparison were produced
+with the strict rule, and the evaluation panel has no target column to supply
+anyway -- changing the default would leave the committed results no longer
+matching the code that produced them. So it is a flag, off by default, and
+`scripts/05_evidence.py` refuses `--use-targets` on a table with no `target`
+column rather than silently running without it.
+
+What a reader has to keep in mind when reading a dossier produced that way:
+**a paper that names only the target is not evidence about the compound.** The
+dossier heads the two groups separately, names the symbol that kept each
+target-level source, and says so outright when *every* source for a candidate
+is target-level -- in that case the mechanism is an inference from the target
+rather than an observation about the drug. The model is told the same thing in
+the prompt, beside each such citation, because otherwise it will write "drug X
+does Y [3]" from a paper that never mentions drug X.
+
+Gene symbols are matched on word boundaries, and symbols of four characters or
+fewer case-sensitively. This is not fussiness: a plain substring test rescues
+`MET` from *metastasis* and `ACE` from *surface*, and it inflated the measured
+gain by about a tenth before it was fixed. `tests/test_agent.py` pins it, along
+with targets-off reproducing the previous behaviour exactly.
 
 **It is safe to interrupt and rerun.** Each candidate is journalled to
 `results/evidence.jsonl` as it finishes and a rerun skips the candidates that
@@ -1871,6 +1900,17 @@ actually happened:
   as shell variables. There is no step where a wrong number can be pasted in.
 
 ### Notes for anyone working on this tree
+
+**One defect pattern, found twice, so it is worth naming: a failed row counted
+as a finished row.** The shortlist resume built its done-set from every
+journalled row, `ERROR` included, so a candidate whose retrieval timed out was
+skipped on every later run and the flakiness of a literature service quietly
+decided which compounds were in the measurement. The same mistake was written
+independently on the cluster side. Both are fixed. The rest of the tree was
+audited for it: the screen's per-compound checkpointing writes to
+`<drug>.jsonl.partial` and renames, so a half-written file never looks complete
+to a requeued job, and the retrieval cache stores through a `.tmp` and replaces.
+If you add a resume anywhere, make a failure *not* count as done.
 
 - **Regenerated SVGs always look modified.** Files written here get a C2PA
   provenance manifest appended and it differs on every write, so an identical
