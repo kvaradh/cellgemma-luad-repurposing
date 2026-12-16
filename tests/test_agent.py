@@ -104,8 +104,10 @@ def main() -> int:
     ok6 = check_one_failure_cannot_end_the_run()
     ok7 = check_late_outage_keeps_earlier_citations()
     ok8 = check_resume_retries_failures()
+    ok9 = check_targets_are_opt_in()
+    ok10 = check_dossier_labels_target_level_sources()
 
-    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8]
+    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10]
     print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
     return 0 if all(oks) else 1
 
@@ -356,6 +358,152 @@ def check_resume_retries_failures() -> bool:
 
     if ok:
         print("  ok: ERROR and REFUSED rows are retried, last row per drug wins")
+    return ok
+
+def check_targets_are_opt_in() -> bool:
+    """Targets off must reproduce today's behaviour; on must widen it, safely.
+
+    Every committed result in this repository -- the AUROCs, the arm comparison
+    -- was produced with no targets supplied, so the default has to stay
+    exactly as it was. And the widening has to be done with word-boundary,
+    case-aware symbol matching: a plain substring test on "MET" matches
+    *metastasis* and on "ACE" matches *surface*, which inflated the measured
+    gain by about a tenth before it was fixed. That bug is the one thing that
+    would discredit the change, so it is pinned here.
+    """
+    print("\n--- case: targets are opt-in, and symbols match on boundaries ---")
+    ok = True
+
+    def cite(title, abstract=""):
+        return E.Citation(pmid="1", pmcid=None, title=title, year="2024",
+                          journal="J", abstract=abstract)
+
+    # A paper about the target, in lung biology, that never names the drug.
+    target_paper = "EGFR signalling drives lung adenocarcinoma proliferation"
+
+    off = E.verify_citation(cite(target_paper), "erlotinib")
+    if off.verified:
+        print("  FAIL: with no targets a target-only paper must be dropped")
+        ok = False
+    if off.reason != "does not mention the drug":
+        print(f"  FAIL: unexpected reason {off.reason!r}")
+        ok = False
+
+    on = E.verify_citation(cite(target_paper), "erlotinib", ["EGFR", "NR1I2"])
+    if not on.verified:
+        print("  FAIL: with targets supplied the paper should be kept")
+        ok = False
+    if on.basis != "target:EGFR":
+        print(f"  FAIL: basis should name the target, got {on.basis!r}")
+        ok = False
+
+    # A paper that names the drug keeps basis "drug" even with targets on, so
+    # the dossier can tell the two apart.
+    named = E.verify_citation(
+        cite("Erlotinib in lung adenocarcinoma"), "erlotinib", ["EGFR"])
+    if not (named.verified and named.basis == "drug"):
+        print(f"  FAIL: a drug-level paper must stay drug-level, got "
+              f"{named.basis!r}")
+        ok = False
+
+    # THE SUBSTRING BUG. None of these name the gene; all contain its letters.
+    for text, sym in [
+        ("Metastasis in lung adenocarcinoma was measured", "MET"),
+        ("Cell surface markers in lung adenocarcinoma", "ACE"),
+        ("The method used in lung adenocarcinoma samples", "MET"),
+    ]:
+        got = E.verify_citation(cite(text), "somedrug", [sym])
+        if got.verified:
+            print(f"  FAIL: {sym!r} matched inside {text!r}")
+            ok = False
+
+    # The real symbol, as it is actually written, must still match.
+    real = E.verify_citation(
+        cite("MET exon 14 skipping in lung adenocarcinoma"), "somedrug", ["MET"])
+    if not real.verified:
+        print("  FAIL: a genuine MET paper was not matched")
+        ok = False
+
+    # A target paper outside lung biology is still dropped: supplying targets
+    # relaxes one of the two conditions, not both.
+    offtopic = E.verify_citation(
+        cite("EGFR signalling in colorectal cancer"), "erlotinib", ["EGFR"])
+    if offtopic.verified:
+        print("  FAIL: the lung requirement must still apply")
+        ok = False
+
+    if ok:
+        print("  ok: off reproduces today, on widens it, short symbols need a "
+              "word boundary")
+    return ok
+
+
+def check_dossier_labels_target_level_sources() -> bool:
+    """A reader must be able to see which citations are about the drug.
+
+    This is the interpretive cost of supplying targets, and it only counts as
+    paid if it reaches the page. A dossier that lists a target-level paper
+    beside a drug-level one under one heading would have a reader counting two
+    different kinds of evidence as the same thing.
+    """
+    import importlib.util
+    import tempfile
+
+    spec = importlib.util.spec_from_file_location(
+        "ev3", str(Path(__file__).resolve().parent.parent
+                   / "scripts" / "05_evidence.py"))
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+
+    print("\n--- case: the dossier labels target-level sources ---")
+    ok = True
+    rec = {
+        "drug": "erlotinib", "verdict": "PLAUSIBLE", "n_citations": 2,
+        "n_dropped": 1, "rounds": 2, "rationale": "Something [1].", "moa": "",
+        "citations": ["https://pubmed.ncbi.nlm.nih.gov/1/",
+                      "https://pubmed.ncbi.nlm.nih.gov/2/"],
+        "citation_basis": ["drug", "target:EGFR"],
+    }
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "dossier.md"
+        ev.write_dossier([rec], path)
+        text = path.read_text()
+    if "mention the compound:" not in text:
+        print("  FAIL: drug-level sources are not headed as such")
+        ok = False
+    if "do **not** mention the compound" not in text:
+        print("  FAIL: target-level sources are not marked")
+        ok = False
+    if "(kept for `EGFR`)" not in text:
+        print("  FAIL: the target that kept the paper is not named")
+        ok = False
+
+    # The all-target-level case gets its own warning, because then the whole
+    # mechanism is an inference from the target.
+    rec2 = dict(rec, n_citations=1,
+                citations=["https://pubmed.ncbi.nlm.nih.gov/2/"],
+                citation_basis=["target:EGFR"])
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "dossier.md"
+        ev.write_dossier([rec2], path)
+        text2 = path.read_text()
+    if "Every source here is target-level" not in text2:
+        print("  FAIL: a dossier with only target-level sources must say so")
+        ok = False
+
+    # A record from a run without targets has no basis field at all and must
+    # still render, as drug-level.
+    rec3 = {k: v for k, v in rec.items() if k != "citation_basis"}
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "dossier.md"
+        ev.write_dossier([rec3], path)
+        text3 = path.read_text()
+    if "do **not** mention the compound" in text3:
+        print("  FAIL: a targets-off record must not be labelled target-level")
+        ok = False
+
+    if ok:
+        print("  ok: both kinds of source are headed separately and named")
     return ok
 
 

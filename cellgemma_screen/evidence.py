@@ -39,6 +39,7 @@ from __future__ import annotations
 import re
 import json
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from dataclasses import asdict, dataclass, field
 
@@ -66,6 +67,13 @@ class Citation:
     abstract: str = ""
     verified: bool = False
     reason: str = ""
+    # Why this citation passed verification: "drug" if the paper names the
+    # compound, or "target:SYMBOL" if it names only the compound's target. The
+    # two are NOT the same kind of evidence -- EGFR biology in lung
+    # adenocarcinoma is on topic for erlotinib's mechanism without being
+    # evidence about erlotinib -- so the distinction is carried into the
+    # dossier rather than honoured only inside the verifier.
+    basis: str = ""
 
     @property
     def url(self) -> str:
@@ -212,13 +220,46 @@ def search_epmc(query: str, page_size: int = 10, retries: int = 4) -> list[Citat
     return cites
 
 
-def verify_citation(c: Citation, drug: str, target: str | None = None) -> Citation:
+def target_in_text(text: str, targets: Sequence[str] | None) -> str | None:
+    """Return the first target symbol the text actually names, or None.
+
+    Word-boundary and case-aware ON PURPOSE. A plain substring test on a short
+    gene symbol is badly wrong: "MET" matches *met*, *method* and *metastasis*,
+    and "ACE" matches *surface* and *placebo*. Measured on the replayed
+    queries, writing it that way inflated the rescued-citation count by about a
+    tenth -- exactly the kind of error that would discredit the whole change.
+    Symbols of four characters or fewer are matched case-sensitively, because a
+    gene symbol is written in capitals and the English word is not. Symbols of
+    two characters or fewer are skipped: nothing can disambiguate them.
+    """
+    for sym in targets or ():
+        sym = sym.strip()
+        if len(sym) <= 2:
+            continue
+        flags = 0 if len(sym) <= 4 else re.I
+        if re.search(rf"(?<![A-Za-z0-9]){re.escape(sym)}(?![A-Za-z0-9])",
+                     text, flags):
+            return sym
+    return None
+
+
+def verify_citation(c: Citation, drug: str,
+                    targets: Sequence[str] | None = None) -> Citation:
     """Deterministic check that a citation says what the agent claims it says.
 
     Requires that the record exists AND that its title or abstract mentions the
-    drug (or its target) AND a lung/NSCLC term. This does not confirm the
-    mechanism is real -- it confirms the paper is on topic, which is enough to
-    stop fabricated and irrelevant references from reaching the output.
+    drug -- or, when `targets` is supplied, one of the drug's curated target
+    symbols -- AND a lung/NSCLC term. This does not confirm the mechanism is
+    real; it confirms the paper is on topic, which is enough to stop fabricated
+    and irrelevant references from reaching the output.
+
+    `targets` DEFAULTS TO NONE, which is the behaviour every committed result
+    was produced with. Supplying targets widens what passes: rounds 2 and 3 of
+    the graph are told to search the target or pathway rather than the drug
+    name, so without targets the verifier rejects most of what the planner was
+    sent to find (measured: round 2 kept 8 of its records, and 52 with targets
+    supplied). The cost is that a target-level paper is weaker evidence about
+    the compound, which is why `Citation.basis` records which test it passed.
     """
     if not (c.pmid or c.pmcid):
         c.reason = "no identifier"
@@ -235,17 +276,18 @@ def verify_citation(c: Citation, drug: str, target: str | None = None) -> Citati
         c.abstract = found[0].abstract
         text = f"{c.title} {c.abstract}"
 
-    mentions_drug = drug.lower() in text.lower() or (
-        target is not None and target.lower() in text.lower()
-    )
     mentions_lung = bool(LUNG_TERMS.search(text))
+    names_drug = drug.lower() in text.lower()
+    hit = None if names_drug else target_in_text(text, targets)
 
-    if not mentions_drug:
-        c.reason = "does not mention the drug or its target"
+    if not (names_drug or hit):
+        c.reason = ("does not mention the drug" if not targets
+                    else "does not mention the drug or its target")
     elif not mentions_lung:
         c.reason = "not about lung/NSCLC biology"
     else:
         c.verified = True
+        c.basis = "drug" if names_drug else f"target:{hit}"
     return c
 
 
@@ -307,8 +349,19 @@ def evidence_prompt(ev: Evidence) -> str:
     if not ev.verified_citations:
         cites = "(no citations passed verification)"
     else:
+        # A target-level paper is marked as one. Without this the model sees a
+        # paper about EGFR biology and a paper about erlotinib as the same kind
+        # of source, and will write "erlotinib does X [3]" from a citation that
+        # never mentions erlotinib. The label is shown to the model for the
+        # same reason it is shown to a reader.
         cites = "\n".join(
-            f"[{i}] {c.title} ({c.journal}, {c.year}) {c.url}\n    {c.abstract[:600]}"
+            f"[{i}] {c.title} ({c.journal}, {c.year}) {c.url}"
+            + (f"\n    NOTE: this paper does NOT mention {ev.drug}. It was kept "
+               f"because it is about the target {c.basis.split(':', 1)[1]} in "
+               f"lung biology. It is evidence about the TARGET, not about the "
+               f"drug -- do not write a claim about {ev.drug} from it alone."
+               if c.basis.startswith("target:") else "")
+            + f"\n    {c.abstract[:600]}"
             for i, c in enumerate(ev.verified_citations, 1)
         )
     assoc = (
@@ -338,4 +391,7 @@ Rules:
 - If the retrieved sources do not support a mechanism, answer
   INSUFFICIENT_EVIDENCE. This is a correct and expected answer; a confident
   paragraph about a drug with no real link is a failure, not a success.
+- A source marked as not mentioning the drug is evidence about the target only.
+  It can support a claim about the target's role in lung adenocarcinoma; it
+  cannot by itself support a claim about what this drug does.
 """

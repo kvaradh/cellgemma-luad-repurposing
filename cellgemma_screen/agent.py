@@ -177,7 +177,7 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         drug = state["drug"]
         targets = state.get("targets") or []
         checked = [
-            c if c.verified else verify_citation(c, drug, targets[0] if targets else None)
+            c if c.verified else verify_citation(c, drug, targets)
             for c in state.get("citations", [])
         ]
         dropped = sum(1 for c in checked if not c.verified)
