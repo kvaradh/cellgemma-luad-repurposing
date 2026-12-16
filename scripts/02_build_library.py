@@ -23,6 +23,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.chem import canonical_record, classify, reconcile  # noqa: E402
+from cellgemma_screen.selection import drug_key  # noqa: E402
 
 CHEMBL = "https://www.ebi.ac.uk/chembl/api/data/molecule"
 HEADERS = {"User-Agent": "cellgemma-luad-screen/0.1"}
@@ -149,8 +150,24 @@ def main() -> None:
             "tier": {"seen": "A", "near_seen": "A*", "unseen": "B"}[cls],
         })
     df = pd.DataFrame(rows)
-    df.loc[df["name"].isin(POSITIVES), "tier"] = "C"
-    df["control_role"] = df["name"].map(POSITIVES).fillna("")
+    # Matched on drug_key, not on the raw name. ChEMBL's pref_name is
+    # UPPERCASE ("OSIMERTINIB") and POSITIVES is written in title case, so a
+    # raw isin()/map() matched NOTHING: the tier override never fired and
+    # control_role was empty for every compound in the library. The only
+    # symptom is 04_score.py reporting "no positive controls found", three
+    # scripts downstream, which reads as a property of the data. This is the
+    # upstream half of that bug -- fixing the join in 04_score.py is necessary
+    # and not sufficient if the library came from here.
+    _pos = {drug_key(k): v for k, v in POSITIVES.items()}
+    _key = df["name"].map(drug_key)
+    df.loc[_key.isin(_pos), "tier"] = "C"
+    df["control_role"] = _key.map(_pos).fillna("")
+    n_ctrl = int((df["control_role"] != "").sum())
+    if n_ctrl != len(POSITIVES):
+        print(f"\nnote: {n_ctrl} of {len(POSITIVES)} positive controls are in "
+              f"the library; the absent ones are named in the warning below. "
+              f"A library with ZERO control roles cannot be sanity checked by "
+              f"04_score.py.")
 
     print("\nmatch classes:")
     print(df["match_class"].value_counts().to_string())
