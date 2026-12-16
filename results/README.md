@@ -10,10 +10,10 @@ and no cluster can check the claims rather than take them on trust.
 |---|---:|---|---|
 | `benchmark_vs_tahoe.csv` | 372 | per-compound agreement with Tahoe's measured A549 response: direction agreement and its IQR, chance agreement, AUROC, Spearman, top-100 agreement | `scripts/16_benchmark_tahoe.py` |
 | `majority_baseline.csv` | 372 | the same compounds against always-guess-the-dominant-direction. The benchmark is meaningless without this column | `scripts/16_benchmark_tahoe.py` |
-| `drug_identity.csv` | 371 | the retrieval test: for each prediction, how its own measurement ranks among all measurements | `scripts/20_drug_identity.py` (cluster) |
-| `draw_sensitivity.csv` | 186 | agreement at 1, 2, 4, 8, 15 and 30 draws, by subsampling draws each compound already has | `scripts/13_draw_sensitivity.py` (cluster) |
+| `drug_identity.csv` | 371 | the retrieval test: for each prediction, how its own measurement ranks among all measurements | `scripts/20_drug_identity.py` |
+| `draw_sensitivity.csv` | 186 | agreement at 1, 2, 4, 8, 15 and 30 draws, by subsampling draws each compound already has | `scripts/13_draw_sensitivity.py` |
 | `genotype_scored.csv` | 6 | the allele-specificity arm: predicted and measured genes moved for adagrasib and trametinib in three KRAS backgrounds | `scripts/16_benchmark_tahoe.py` |
-| `failure_mode.csv` | 227 | per-compound accuracy on all genes vs on signature genes, before and after restricting to genes the drug actually moved | `scripts/17_connectivity_vs_measured.py` (cluster) |
+| `failure_mode.csv` | 227 | per-compound accuracy on all genes vs on signature genes, before and after restricting to genes the drug actually moved | `scripts/17_connectivity_vs_measured.py` |
 | `comparison_discovery.md` | — | the CellGemma-vs-classical-L1000 comparison, written as a report with its own caveats | `scripts/12_compare_methods.py` |
 | `comparison_profile_agreement.csv` | — | per-compound agreement between a CellGemma prediction and an L1000 profile | `scripts/12_compare_methods.py` |
 
@@ -30,6 +30,10 @@ comparison that the README quotes is reported in `FINDINGS.md` instead.
   `scripts/freeze.sh` from the cached rankings and are not committed.
 * **The cached rankings themselves** (`runs/`). Tens of thousands of generated
   gene lists. They live on the cluster.
+* **One analysis script.** `22_replicate_ceiling.py`, which computes the honest
+  0.611 plate-replicate ceiling, is still only in the cluster checkout. The
+  seven other analyses written there are committed under `scripts/` as the
+  exact versions that produced the tables above.
 * **Any input data.** Tahoe, LINCS, ChEMBL and the Repurposing Hub are fetched
   by the scripts, not redistributed here. See the README's licence section:
   ChEMBL is share-alike, so committing a derived library file would carry a

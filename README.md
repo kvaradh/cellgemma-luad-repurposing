@@ -468,6 +468,29 @@ scripts/   -- measure whether any of it means anything
   19_retrieval_control.py      can a real experiment retrieve its own compound?
   07_budget_sweep.py           the cost of truncation and of fewer draws
   09_model_check.py            does the model refuse the assess step?
+  17_connectivity_vs_measured.py  does the hit score predict anything real?
+  20_drug_identity.py          does the model predict THIS drug's response, or
+                               merely A drug's response?
+  19_retrieval_control.py      the L1000 route to the ceiling: can a real
+                               experiment retrieve its own compound?
+  21_retrieval_ceiling.py      **COMPUTES THE WRONG CEILING ON PURPOSE.** Kept,
+                               with the warning first in the file, because its
+                               cross-cell-line retrieval comes out at 0.992-0.996
+                               and would read as the model failing badly. That
+                               number is inflated -- Tahoe pools cell lines into
+                               shared wells, so the two measurements are
+                               technical siblings. Never quote it as a ceiling.
+                               The honest one is the plate-replicate route,
+                               0.611, computed in the cluster checkout's
+                               22_replicate_ceiling.py
+  13_draw_sensitivity.py       how many control-cell draws a compound needs
+  12c_allele_specificity.py    allele specificity across three lung lines,
+                               from measured data only -- no model involved
+  14_salt_replicates.py        the replicates nobody designed: the same drug
+                               entered the screen twice, as two salt forms
+  11b_index_pseudobulk.py      indexes which pseudobulk files hold which cell
+                               lines, because that table's layout resists
+                               guessing and three searches were wasted on it
   25_summarise.py              result tables -> shell variables, so no number is typed
   dump_prompt.py               print the assembled prompt bytes, for diffing
 scripts/   -- figures, all generated, none drawn
@@ -500,9 +523,14 @@ slurm/
 **On the numbers in script names.** They are rough stage labels, not a sequence
 to run in order, and some numbers repeat (`16_`, `17_`, `18_`, `19_`) because
 two analyses were written for the same stage. Run order is the tiers in
-section 4, not the numbers. A handful of analyses that produced committed
-tables were written in the cluster checkout rather than here and are named in
-`results/README.md`.
+section 4, not the numbers.
+
+Seven of the analysis scripts were written and run in the cluster checkout and
+are committed here as the exact versions that produced the committed tables, so
+they are not tidied -- one carries an unused import, which is left alone rather
+than lose that correspondence. One analysis is still only in that checkout:
+`22_replicate_ceiling.py`, which computes the honest 0.611 plate-replicate
+ceiling that `21_retrieval_ceiling.py` points at.
 
 ### Where to start, by claim
 
