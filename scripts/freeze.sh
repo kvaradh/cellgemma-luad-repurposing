@@ -20,6 +20,7 @@ PANEL_DIR="${PANEL_DIR:-data/panel}"
 LIBRARY="${LIBRARY:-data/library_hub.parquet}"
 RESULTS="${RESULTS:-results}"
 N_CANDIDATES="${N_CANDIDATES:-24}"
+GENOTYPE_DIR="${GENOTYPE_DIR:-}"
 DRY=""
 [ "${1:-}" = "--dry-run" ] && DRY=1
 
@@ -97,7 +98,12 @@ python3 scripts/make_concept_figures.py
 python3 scripts/make_validation_figure.py
 
 say "6/6  rewrite RESULTS.md from the cache"
-python3 scripts/08_manifest.py --write
+# Pass the same paths the rest of the freeze used. Without these the manifest
+# scans its own defaults, so overriding RUN_DIR would produce a RESULTS.md
+# reporting zero generations for an arm that had just been scored.
+python3 scripts/08_manifest.py --write \
+  --run-dir "$RUN_DIR" --bench-dir "$BENCH_DIR" \
+  ${GENOTYPE_DIR:+--genotype-dir "$GENOTYPE_DIR"}
 
 say "done"
 echo "Frozen: $RESULTS/hits.csv, $RESULTS/candidates.csv, $RESULTS/rejected.csv,"

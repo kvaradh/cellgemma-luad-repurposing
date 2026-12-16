@@ -19,12 +19,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Arms in the order the writeup needs them, smallest decisive ones first.
+#
+# The paths are DEFAULTS and are overridable, which matters: freeze.sh takes
+# RUN_DIR and BENCH_DIR, and a manifest that kept looking in runs/ while the
+# freeze scored a cache somewhere else would report zero generations for an arm
+# that had in fact completed -- understating the work in the one file whose
+# whole job is to state what was computed.
+#
+# `discovery` was called `stage1`/`stage2` while the design had a shallow pass
+# and a deep re-run. That design was dropped once the draw sweep showed one draw
+# is within 0.010 of thirty. The old names are still scanned so that an older
+# cache is reported rather than silently missed.
 ARMS = [
     ("benchmark", "runs/benchmark", "CellGemma vs measured Tahoe expression, A549"),
     ("genotype", "runs/genotype", "adagrasib / trametinib, A549 (G12S) vs NCI-H2030 (G12C homozygous)"),
-    ("stage1", "runs/stage1", "coarse screen, approved small molecules, A549"),
-    ("stage2", "runs/stage2", "precision re-run of stage-1 survivors"),
+    ("discovery", "runs/discovery", "the screen: approved small molecules, A549"),
+    ("stage1", "runs/stage1", "superseded two-stage design: coarse pass"),
+    ("stage2", "runs/stage2", "superseded two-stage design: deep re-run"),
 ]
+
+# An arm whose cache is absent is reported as not run. These two only ever exist
+# in an old checkout, so listing them as "not yet run" in every fresh manifest
+# would be noise rather than information.
+SUPERSEDED = {"stage1", "stage2"}
 
 
 def scan(run_dir: Path) -> dict:
@@ -51,7 +68,13 @@ def scan(run_dir: Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="write RESULTS.md")
+    ap.add_argument("--run-dir", help="override the discovery arm's cache path")
+    ap.add_argument("--bench-dir", help="override the benchmark arm's cache path")
+    ap.add_argument("--genotype-dir", help="override the genotype arm's cache path")
     args = ap.parse_args()
+
+    override = {"discovery": args.run_dir, "benchmark": args.bench_dir,
+                "genotype": args.genotype_dir}
 
     try:
         rev = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"],
@@ -59,7 +82,13 @@ def main() -> None:
     except Exception:
         rev = "unknown"
 
-    rows = [(name, desc, scan(ROOT / path)) for name, path, desc in ARMS]
+    rows = []
+    for name, path, desc in ARMS:
+        p = Path(override[name]) if override.get(name) else ROOT / path
+        st = scan(p)
+        if name in SUPERSEDED and st["compounds"] == 0:
+            continue
+        rows.append((name, desc, st))
 
     lines = [
         "# Results in this commit",
