@@ -2,6 +2,75 @@
 
 **Author:** Kavin Varadharajulu (sole author)
 
+## Abstract
+
+Lung adenocarcinoma driven by mutations in the KRAS gene is common and badly
+served. Around one in eight non-squamous lung cancers carries the G12C mutation,
+the two drugs approved against it shrink tumours in fewer than half of patients
+and buy roughly a month and a half before the disease progresses, and for every
+other KRAS mutation there is no targeted treatment at all. Finding something
+that already exists and works would be worth more than finding something new,
+because an approved drug has already cleared safety in humans.
+
+The usual way to look is signature reversal. A disease leaves a characteristic
+pattern in which genes are turned up or down, and the idea is to find a drug
+whose effect on those same genes runs the opposite way. Doing that for real
+means treating cells with each drug and sequencing them. The largest public
+collection of such experiments, called L1000, covers only part of the approved
+pharmacopoeia, and more than a third of the approved drugs in this project's own
+library have never been profiled in either L1000 or the single-cell dataset used
+here. So the compounds worth testing have to be chosen before anything is known
+about them, which is the bottleneck this project is about.
+
+CellGemma is a model trained on large single-cell experiments to predict how a
+given cell line responds to a given drug, returning the set of genes whose
+expression changes. If its predictions are close enough to reality, they can
+fill in the measurements nobody has made, and a whole library of approved drugs
+can be screened computationally for a tiny fraction of the cost of the bench
+equivalent. That is the hypothesis this project tests: not whether the model is
+accurate in the abstract, but whether it is accurate enough to choose what to
+put in a dish.
+
+Testing it needed a ground truth, so the predictions were compared against the
+Tahoe-100M dataset, which contains real drug experiments in the same cell line
+and had never been used this way before. The predictions agree with measured
+responses gene by gene, and they reproduce a real effect that depends on the
+exact KRAS mutation a cell carries, which is a demanding thing to get right.
+Ranking compounds by how well they reverse the disease signature, however, turns
+out to be close to random. Repeating that ranking using real laboratory
+measurements instead of predictions is no better, which places the fault in the
+ranking method rather than in the model. The shortlist was therefore built by
+spreading across drug mechanisms and chemical families instead of taking the top
+of a list, and 1,000 of the 2,201 compounds have been screened so far.
+
+Deciding whether any of those candidates is worth a bench experiment means
+reading the literature, and that is harder than it sounds, because a genuine
+repurposing candidate is by definition one nobody has written about. Asking "is
+there published evidence this drug works in this disease" rewards drugs that
+have already been tried. So the question was split into two that are not
+circular: does the drug engage its target, which is settled pharmacology, and
+does that target matter in this disease, which is published independently of any
+drug. The agent that does this is built with LangGraph as a loop with explicit
+state. It plans a search, retrieves papers from Europe PMC, checks that each
+paper actually supports the claim before it counts, judges the evidence,
+criticises its own judgement, and decides whether to search again. It was then
+measured rather than demonstrated: against a single-pass baseline, against a
+panel of drugs with known answers fixed before anything ran, and for whether it
+gives the same verdict when asked the same question repeatedly. It never
+fabricated a citation across more than a hundred assessments, and its verdicts
+are reproducible where the evidence is solid and unstable exactly where a
+careful reader would also hesitate.
+
+Of the 1,000 compounds screened, 418 produced predictions detailed enough to
+rank at all, a limit of the method's reach rather than of the screen. From
+those, 36 were taken forward, spread across 36 distinct drug mechanisms and 36
+chemical families, with the number set by what the literature pass costs to run
+rather than by any natural cut-off. Of those 36, 3 have strong published
+support, 7 have some, and 26 have essentially none, which is an absence of
+evidence rather than evidence against. None of this is validation. Validation
+means treating cells and measuring what happens, and that is what these 36 are
+for.
+
 Scoring every approved drug against lung adenocarcinoma with CellGemma, and
 measuring whether the oracle actually carries the information the method needs.
 
