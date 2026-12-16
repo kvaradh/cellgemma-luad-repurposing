@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cellgemma_screen.selection import (  # noqa: E402
     CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, generic_fraction, priority,
-    funnel, screened_note, select, selectivity_note, thin_classes,
+    chosen_within_class, funnel, screened_note, select, selectivity_note,
+    thin_classes,
 )
 
 
@@ -212,6 +213,25 @@ def test_unscorable_shrinks_the_pool_and_is_never_a_zero():
     print("  unscorable compounds shrink the pool and never enter the set")
 
 
+def test_entropy_is_degenerate_and_chosen_within_class_is_not():
+    """Mechanism entropy is 1.00 whenever every pick is a distinct class, which
+    is almost always, so it must not be read as evidence of diversity. The
+    statistic that does move is how many picks the priority actually chose."""
+    # Every class has exactly one candidate: nothing was chosen over anything.
+    singles = [cand(f"d{i}", f"moa{i}", f"S{i}") for i in range(40)]
+    sel = select(singles, n=24, per_moa=2, per_scaffold=1)
+    assert abs(sel.coverage()["moa_entropy"] - 1.0) < 1e-9
+    assert chosen_within_class(sel) == (0, 24), chosen_within_class(sel)
+
+    # Every class has three: the priority chose every pick.
+    triples = [cand(f"d{i}", f"moa{i // 3}", f"S{i}") for i in range(90)]
+    sel2 = select(triples, n=24, per_moa=2, per_scaffold=1)
+    assert abs(sel2.coverage()["moa_entropy"] - 1.0) < 1e-9  # unchanged!
+    chose, total = chosen_within_class(sel2)
+    assert chose == total == 24, (chose, total)
+    print("  entropy is 1.00 either way; chosen_within_class separates 0 from 24")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -226,4 +246,5 @@ if __name__ == "__main__":
     test_thin_classes_are_named()
     test_small_sample_still_spreads_but_says_what_it_is()
     test_unscorable_shrinks_the_pool_and_is_never_a_zero()
+    test_entropy_is_degenerate_and_chosen_within_class_is_not()
     print("All selection assertions passed.")
