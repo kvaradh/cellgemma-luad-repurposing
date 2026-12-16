@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Freeze the numbers for submission. CPU only: no GPU, no model, no network,
+# except the one step that is marked as needing an API key.
+#
+# Everything here reads the cache written by the screen, so it reruns in
+# minutes and can be rerun as often as you like. Run it once at the cutoff;
+# run it again whenever more shards finish.
+#
+#   bash scripts/freeze.sh                 # check inputs, then do it
+#   bash scripts/freeze.sh --dry-run       # check inputs only, change nothing
+#
+# Override any path with an environment variable, e.g.
+#   RUN_DIR=runs/discovery SIGNATURE=data/luad_all_paired.csv bash scripts/freeze.sh
+set -euo pipefail
+
+RUN_DIR="${RUN_DIR:-runs/discovery}"
+BENCH_DIR="${BENCH_DIR:-runs/benchmark}"
+SIGNATURE="${SIGNATURE:-data/luad_all_paired.csv}"
+PANEL_DIR="${PANEL_DIR:-data/panel}"
+LIBRARY="${LIBRARY:-data/library_hub.parquet}"
+RESULTS="${RESULTS:-results}"
+N_CANDIDATES="${N_CANDIDATES:-24}"
+DRY=""
+[ "${1:-}" = "--dry-run" ] && DRY=1
+
+cd "$(dirname "$0")/.."
+
+say()  { printf '\n=== %s\n' "$*"; }
+need() {
+  if [ ! -e "$1" ]; then
+    echo "MISSING: $1  ($2)" >&2
+    MISSING=1
+  else
+    echo "  ok  $1"
+  fi
+}
+
+# ---------------------------------------------------------------- preflight
+# Check every input BEFORE touching anything. A freeze that dies halfway
+# leaves a half-regenerated results directory, which is worse at a deadline
+# than one that refuses to start.
+say "preflight"
+MISSING=0
+need "$RUN_DIR" "cached discovery rankings from 03_run_screen.py"
+need "$BENCH_DIR" "cached benchmark rankings"
+need "$SIGNATURE" "disease signature from 06_build_signature.py"
+need "$LIBRARY" "compound library with moa and target"
+need "assets/evidence_panel.csv" "fixed agent evaluation panel"
+need "$RESULTS/benchmark_vs_tahoe.csv" "benchmark table, for step 3"
+need "$RESULTS/majority_baseline.csv" "majority baseline, for step 3"
+# make_validation_figure.py imports tests/test_pipeline.py so the figure cannot
+# drift from what the test asserts. Checked here because it is step 5, and a
+# freeze that dies at step 5 has already rewritten the result tables.
+need "tests/test_pipeline.py" "source of the selectivity figure's numbers"
+if [ "$MISSING" = "1" ]; then
+  echo >&2
+  echo "Refusing to start: fix the paths above or pass them as environment" >&2
+  echo "variables (RUN_DIR, BENCH_DIR, SIGNATURE, LIBRARY, RESULTS)." >&2
+  exit 1
+fi
+mkdir -p "$RESULTS" docs
+if [ -n "$DRY" ]; then say "dry run: inputs are present, nothing was written"; exit 0; fi
+
+# ------------------------------------------------------------------- score
+# Rescoring is the only step that must precede the others: the candidate
+# table and every figure read from it.
+say "1/6  score the cached discovery rankings"
+python3 scripts/04_score.py --run-dir "$RUN_DIR" --signature "$SIGNATURE" \
+  $(for f in "$PANEL_DIR"/*_all_paired.csv; do [ -e "$f" ] && printf -- "--signature %s " "$f"; done) \
+  --library "$LIBRARY" --out "$RESULTS/hits.csv"
+
+say "2/6  build the diversified candidate set"
+python3 scripts/22_select_candidates.py \
+  --scored "$RESULTS/hits.csv" --run-dir "$RUN_DIR" --library "$LIBRARY" \
+  --n "$N_CANDIDATES" --out "$RESULTS/candidates.csv" \
+  --rejected-out "$RESULTS/rejected.csv"
+
+say "3/6  summarise the benchmark from its own tables"
+eval "$(python3 scripts/25_summarise.py \
+          --benchmark "$RESULTS/benchmark_vs_tahoe.csv" \
+          --majority "$RESULTS/majority_baseline.csv")"
+echo "  n=$N direction=$DIRECTION margin=$MEDIAN_MARGIN fails=$FAIL_COUNT"
+
+say "4/6  regenerate the figures that take numbers"
+python3 scripts/17_benchmark_figure.py \
+  --n "$N" --n-available "$N" --direction "$DIRECTION" \
+  --direction-chance "$CHANCE" --direction-majority "$MAJORITY" \
+  --majority-n "$N" --median-margin "$MEDIAN_MARGIN" \
+  --auroc "$AUROC" --spearman "$SPEARMAN" --top100 "$TOP100" \
+  --beat-majority "$BEAT_MAJORITY" --fail-count "$FAIL_COUNT" --worst "$WORST" \
+  --magnitude-quartiles "$MAG_QUARTILES" --magnitude-margins "$MAG_MARGINS" \
+  --magnitude-r-direction "$MAG_R_DIRECTION" --magnitude-r-gene "$MAG_R_GENE" \
+  --magnitude-n "$N" --as-of "$(date -u +'%d %b %Y %H:%M UTC')"
+
+say "5/6  regenerate the figures that take no numbers"
+python3 scripts/make_concept_figures.py
+python3 scripts/make_validation_figure.py
+
+say "6/6  rewrite RESULTS.md from the cache"
+python3 scripts/08_manifest.py --write
+
+say "done"
+echo "Frozen: $RESULTS/hits.csv, $RESULTS/candidates.csv, $RESULTS/rejected.csv,"
+echo "RESULTS.md and docs/*.svg all now describe the cache as it stands."
+echo
+echo "NOT run here, because it needs an API key and costs money:"
+echo "  python3 scripts/05_evidence.py --candidates $RESULTS/candidates.csv \\"
+echo "      --arm graph --out $RESULTS/evidence.json --dossier $RESULTS/dossier.md"
+echo "Run that on the Mac with ~/.cellgemma.env loaded. It is the shortlist"
+echo "evidence pass and takes roughly 40 minutes for 24 candidates."
