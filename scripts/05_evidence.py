@@ -406,6 +406,46 @@ def write_dossier(records: list[dict], path: Path) -> None:
     path.write_text("\n".join(lines))
 
 
+def resolve_journal(journalled: list[dict],
+                    retry_incomplete: bool = False) -> dict:
+    """Decide, from an append-only journal, what the resume still owes.
+
+    Kept out of main() so the resume can be tested without a model call: this
+    logic has regressed twice and neither regression crashed.
+
+    Three states, not two:
+      done       -- a verdict from a complete search. Skipped, costs nothing.
+      retrying   -- ERROR or REFUSED. NOT finished: counting these as done
+                    makes a failure permanent, and the only recovery was
+                    deleting the journal and paying for every candidate again.
+      incomplete -- a real verdict, but at least one retrieval round failed
+                    outright, so the dossier itself says the search was
+                    incomplete and should be rerun. Skipped by DEFAULT and
+                    named loudly, because redoing one costs a model call;
+                    `retry_incomplete` folds them into `retrying`.
+
+    Only the LAST row per drug is read. The journal is append-only, so a
+    candidate that errored and was later retried successfully holds both rows;
+    reading them all made the pass announce "retrying <drug>" for a drug it had
+    already finished and was about to skip.
+    """
+    last: dict[str, dict] = {}
+    for r in journalled:
+        last[r["drug"]] = r
+
+    failed = {d for d, r in last.items()
+              if r["verdict"] in ("ERROR", "REFUSED")}
+    incomplete = sorted(d for d, r in last.items()
+                        if d not in failed
+                        and int(r.get("retrieval_failures") or 0) > 0)
+    retrying = sorted(failed)
+    if retry_incomplete:
+        retrying = sorted(failed | set(incomplete))
+    done = {d for d in last if d not in retrying}
+    return {"last": last, "done": done, "retrying": retrying,
+            "incomplete": incomplete}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
@@ -449,6 +489,11 @@ def main() -> None:
                     help="results/candidates.csv from 22_select_candidates.py: "
                          "run the final evidence pass over the selected set. "
                          "Forces the graph arm and writes a dossier.")
+    ap.add_argument("--retry-incomplete", action="store_true",
+                    help="on resume, also redo candidates whose verdict rests "
+                         "on an incomplete search (a retrieval round failed "
+                         "outright). Off by default because each one costs a "
+                         "model call; without it they are named and skipped.")
     ap.add_argument("--dossier", default="results/dossier.md",
                     help="markdown evidence dossier, written in --candidates "
                          "mode: the citations themselves rather than a label")
@@ -484,24 +529,33 @@ def main() -> None:
             # Resume rather than pay for the same candidates twice. This pass
             # costs money and 40 minutes; a rerun after an interruption should
             # cost only what is left.
-            # A FAILED ROW IS NOT A DONE ROW. Counting ERROR and REFUSED as
-            # finished makes the resume permanent: a candidate whose retrieval
-            # timed out is skipped on every later run, stays in the dossier as
-            # an error, and the only recovery is deleting the journal and
-            # paying for all 24 again. Verified: with a journal holding one
-            # ERROR row, the pass reported "3 of 3 already done, 0 to go" and
-            # retried nothing. Europe PMC timed out on 1 of 3 candidates in
-            # this project's own rehearsal, so this path is the common case,
-            # not a corner of it.
+            # What counts as done is resolve_journal()'s decision; its
+            # docstring says why a failed row is not a finished one.
             journalled = [json.loads(l) for l in journal.read_text().splitlines()
                           if l.strip()]
-            done = {r["drug"] for r in journalled
-                    if r["verdict"] not in ("ERROR", "REFUSED")}
-            retrying = [r["drug"] for r in journalled
-                        if r["verdict"] in ("ERROR", "REFUSED")]
+            resumed = resolve_journal(journalled,
+                                      retry_incomplete=args.retry_incomplete)
+            done = resumed["done"]
+            retrying = resumed["retrying"]
+            incomplete = resumed["incomplete"]
+
             if retrying:
-                print(f"retrying {len(retrying)} candidate(s) that failed "
-                      f"earlier: {', '.join(retrying)}")
+                print(f"retrying {len(retrying)} candidate(s): "
+                      f"{', '.join(retrying)}")
+            if incomplete and not args.retry_incomplete:
+                # Named, not silently skipped. Acting on these costs money, so
+                # it is reported here rather than decided here. Measured on the
+                # targets-on arm: 28 failed rounds across 17 of 36 candidates,
+                # every one journalled with a real verdict -- so a rerun
+                # started for exactly those rows used to report "17 already
+                # done, 0 to go" and spend nothing.
+                print(f"\n{len(incomplete)} journalled candidate(s) have a "
+                      f"verdict but at least one retrieval round failed, so "
+                      f"their searches are incomplete:\n"
+                      f"  {', '.join(incomplete)}\n"
+                      f"  They count as DONE and will be skipped. Pass "
+                      f"--retry-incomplete to redo them, which costs a model "
+                      f"call each.\n")
             if done:
                 before = len(panel)
                 panel = panel[~panel["drug"].isin(done)].reset_index(drop=True)

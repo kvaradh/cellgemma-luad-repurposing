@@ -1779,6 +1779,25 @@ deliverable.
 This pass ran the **graph arm without `--use-targets`**, so every citation is
 about the compound itself and none is a target-level source.
 
+**The same 36 were run again with `--use-targets`, and the flag recovers
+evidence rather than changing conclusions.** The comparison is confounded: the
+drug-only arm lost 2 retrieval rounds across 2 candidates, the targets-on arm
+lost **28 across 17**, because Europe PMC degraded while it ran. Total verified
+citations go 26 -> 52, but **compound-naming citations go 26 -> 23** -- the
+whole increase is target-level material, and a paper about XPO1 or PIK3CA is
+evidence about the target, not about the drug. Four verdicts moved and none is
+a result: vorinostat and selinexor were *downgraded* having each lost 2 of 3
+rounds, and selinexor's own entry opens by saying the assessment rests on an
+incomplete search, while the two upgrades are one notch, inside the judge's
+measured variance. What is clean is citation recovery on the few candidates with
+a well-studied annotated target -- erlotinib +10, alpelisib +5, sulfinpyrazone
++4 from zero -- a floor, given the worse service. **Nothing moved from
+nothing-known to genuinely supported.** The one real quality gain is in a
+caveat: the targets-on entry for selinexor notes its XPO1 papers are about
+*small cell* lung cancer rather than adenocarcinoma, a distinction the drug-only
+arm had no sources to make. Full comparison in
+[docs/results.md](docs/results.md#the-same-36-candidates-run-again-with---use-targets).
+
 ### Hazards
 Four ways this work fails silently. The first is an analysis trap; the other
 three are pipeline bugs, now blocked in code. All are recorded because the next
@@ -2087,8 +2106,10 @@ the candidates that failed. Budget the time for two passes rather than
 discovering it at the end of the first.
 
 **The two commands are deliberately different configurations, and the dossiers
-say so.** The shortlist pass runs with `--use-targets`; **the evaluation does
-not, and every number in this README was measured without it.** The reason is
+say so.** The command above shows the shortlist pass with `--use-targets`;
+**the delivered dossier was produced without it** (see the shortlist results
+above, where both arms are compared), and **the evaluation never uses it, so
+every AUROC in this README was measured without it.** The reason is
 the measurement above: without targets the verifier rejects most of what rounds
 2 and 3 were sent to find, so a shortlist built that way would be missing real
 literature about real targets. The reason it is not simply switched on
@@ -2123,6 +2144,18 @@ retried candidate appears once. Counting a failure as finished was a real bug
 here: with one `ERROR` row in the journal the pass reported "3 of 3 already
 done, 0 to go" and the only way to retry the failed candidate was to delete the
 journal and pay for all 24 again.
+
+There is a third state between finished and failed, and it used to be invisible.
+A candidate can hold a real verdict while one of its retrieval rounds failed
+outright -- the dossier says so in bold for exactly those rows and asks for a
+rerun -- and the resume counted them done, so the rerun someone starts *for
+those rows* reported "17 already done, 0 to go" and spent nothing. They are now
+named on every resume, with their count, and `--retry-incomplete` redoes them.
+It is off by default because each one costs a model call, and a flag that
+quietly multiplies the bill is the worse failure. The rule lives in
+`resolve_journal()` rather than inside `main()` so `tests/test_agent.py` can
+assert it; all three of these regressions were silent, and two of them read as
+reassurance.
 
 A candidate whose call fails -- a refusal, a Europe PMC outage, an unparseable
 reply -- is recorded with verdict `ERROR` and **excluded from every metric**,

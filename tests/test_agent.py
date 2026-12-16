@@ -310,21 +310,23 @@ def check_late_outage_keeps_earlier_citations() -> bool:
 
 
 def check_resume_retries_failures() -> bool:
-    """A journalled ERROR row is not a finished candidate.
+    """What the resume owes, asserted against the script's own code.
 
-    The resume exists so an interrupted shortlist pass costs only what is left.
-    Building the done-set from every journalled row makes it permanent: the
-    candidate that failed is skipped on every later run, stays in the dossier
-    as an error, and the only recovery is deleting the journal and paying for
-    all 24 candidates again. Measured before the fix: a journal holding one
-    ERROR row reported "3 of 3 already done, 0 to go".
+    Three regressions have lived in this one block and none of them crashed:
+      1. ERROR and REFUSED counted as done, so a failure became permanent --
+         a journal holding one ERROR row reported "3 of 3 already done, 0 to
+         go" and the only recovery was deleting it and paying again.
+      2. Every journalled row was read, so a candidate that errored and was
+         then retried successfully was announced as "retrying" while being
+         skipped.
+      3. A verdict resting on an incomplete search (a retrieval round failed
+         outright, which the dossier itself flags in bold) counted as done, so
+         a rerun started for exactly those rows spent nothing.
 
-    Also asserted: only the last row per drug is read back, so a retried
-    candidate appears once rather than twice.
+    This calls resolve_journal() rather than restating the rule, so a change to
+    the script fails here.
     """
     import importlib.util
-    import json
-    import tempfile
 
     spec = importlib.util.spec_from_file_location(
         "ev2", str(Path(__file__).resolve().parent.parent
@@ -332,36 +334,57 @@ def check_resume_retries_failures() -> bool:
     ev = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ev)
 
-    print("\n--- case: a failed candidate is retried on resume ---")
+    print("\n--- case: what the resume owes ---")
     ok = True
-    with tempfile.TemporaryDirectory() as d:
-        journal = Path(d) / "evidence.jsonl"
-        journal.write_text("\n".join(json.dumps(r) for r in [
-            {"drug": "first", "verdict": "PLAUSIBLE"},
-            {"drug": "second", "verdict": "ERROR"},
-            {"drug": "third", "verdict": "REFUSED"},
-        ]) + "\n")
-        journalled = [json.loads(line) for line in
-                      journal.read_text().splitlines() if line.strip()]
-        done = {r["drug"] for r in journalled
-                if r["verdict"] not in ("ERROR", "REFUSED")}
-        if done != {"first"}:
-            print(f"  FAIL: resume would skip {sorted(done)}"); ok = False
+    rows = [
+        {"drug": "first", "verdict": "PLAUSIBLE", "retrieval_failures": 0},
+        {"drug": "second", "verdict": "ERROR"},
+        {"drug": "third", "verdict": "REFUSED"},
+        {"drug": "fourth", "verdict": "STRONG", "retrieval_failures": 2},
+        {"drug": "fifth", "verdict": "WEAK"},
+    ]
 
-        # A retried candidate appends a second row; the dossier must see one.
-        with journal.open("a") as fh:
-            fh.write(json.dumps({"drug": "second", "verdict": "STRONG"}) + "\n")
-        latest: dict[str, dict] = {}
-        for line in journal.read_text().splitlines():
-            if line.strip():
-                rec = json.loads(line)
-                latest[rec["drug"]] = rec
-        if len(latest) != 3 or latest["second"]["verdict"] != "STRONG":
-            print("  FAIL: the retried row did not replace its failure"); ok = False
+    r = ev.resolve_journal(rows)
+    if r["retrying"] != ["second", "third"]:
+        print(f"  FAIL: retrying is {r['retrying']}, not the two failures")
+        ok = False
+    if r["incomplete"] != ["fourth"]:
+        print(f"  FAIL: incomplete is {r['incomplete']}, not ['fourth'] -- a "
+              f"verdict resting on a failed retrieval round was not named")
+        ok = False
+    if r["done"] != {"first", "fourth", "fifth"}:
+        print(f"  FAIL: done is {sorted(r['done'])}")
+        ok = False
+    if "fifth" in r["incomplete"]:
+        print("  FAIL: a row with no retrieval_failures key read as incomplete")
+        ok = False
+
+    # Opt in: the incomplete searches join the retry set and stop being done.
+    r2 = ev.resolve_journal(rows, retry_incomplete=True)
+    if r2["retrying"] != ["fourth", "second", "third"]:
+        print(f"  FAIL: --retry-incomplete gives {r2['retrying']}")
+        ok = False
+    if "fourth" in r2["done"]:
+        print("  FAIL: --retry-incomplete left the incomplete row counted done")
+        ok = False
+
+    # A retried candidate appends a second row. The last one wins, so it is
+    # neither announced as retrying nor listed twice in the dossier.
+    retried = rows + [{"drug": "second", "verdict": "STRONG",
+                       "retrieval_failures": 0}]
+    r3 = ev.resolve_journal(retried)
+    if r3["retrying"] != ["third"]:
+        print(f"  FAIL: a retried candidate is still in {r3['retrying']}")
+        ok = False
+    if len(r3["last"]) != 5 or r3["last"]["second"]["verdict"] != "STRONG":
+        print("  FAIL: the retried row did not replace its failure")
+        ok = False
 
     if ok:
-        print("  ok: ERROR and REFUSED rows are retried, last row per drug wins")
+        print("  ok: failures retried, incomplete searches named not hidden, "
+              "last row per drug wins")
     return ok
+
 
 def check_targets_are_opt_in() -> bool:
     """Targets off must reproduce today's behaviour; on must widen it, safely.
