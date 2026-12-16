@@ -1248,3 +1248,70 @@ in the table above is a finding.
 
 This pass ran the graph arm **without `--use-targets`**, so every citation is
 about the compound itself and none is a target-level source.
+
+### The same 36 candidates, run again with `--use-targets`
+
+The delivered dossier is the drug-only arm. A second pass over the identical 36
+candidates was run with `--use-targets`, which lets a paper verify on the
+compound's curated Repurposing Hub target as well as its name. It is reported
+here because the flag's whole justification — that the verifier was rejecting
+what the planner had been told to search for — had only ever been measured as a
+replay over cached records.
+
+**The comparison is confounded, and in a direction that matters.** The drug-only
+arm lost **2 retrieval rounds across 2 of 36 candidates**; the targets-on arm
+lost **28 across 17 of 36**, because Europe PMC degraded while it was running.
+Those are not two readings of the same literature, and the targets-on arm is the
+one searching through a worse service.
+
+| | drug-only | targets-on |
+|---|---|---|
+| Verified citations, total | 26 | 52 |
+| …that name the compound | 26 | **23** |
+| …that name only the target | 0 | 29 |
+| Candidates with at least one citation | 13 | 14 |
+| Failed retrieval rounds | 2, over 2 candidates | 28, over 17 candidates |
+
+**Read the second row before the first.** The gain is not 26 → 52 in evidence
+about these drugs; compound-level sources went slightly *down*, 26 → 23, which
+is what a degraded service does. Every bit of the increase is target-level
+material, and a paper about XPO1 or PIK3CA is evidence that the target matters
+in lung adenocarcinoma, not that this compound does anything. The dossier keeps
+the two groups under separate headings for that reason, and says so outright
+where a candidate's sources are all target-level.
+
+**The verdicts that moved are mostly artifacts of the outage, not of the flag.**
+Four of 36 changed, and two of the four are downgrades on candidates whose
+searches failed: vorinostat (WEAK → INSUFFICIENT_EVIDENCE) and selinexor
+(STRONG → PLAUSIBLE) each lost 2 of their 3 rounds, and selinexor's targets-on
+entry opens by saying so — *"2 retrieval round(s) failed outright, so this
+assessment rests on an incomplete search and should be rerun"*. **Selinexor was
+not downgraded by the targets; it was assessed on two thirds of a search.** The
+other two moves are one-notch upgrades (olanzapine INSUFFICIENT_EVIDENCE → WEAK,
+norepinephrine WEAK → PLAUSIBLE), and one notch is inside the judge's own
+measured run-to-run variance. So the flag should not be reported as changing
+conclusions at all.
+
+**What is clean is citation recovery**, and only for the handful of candidates
+whose target is both annotated and well studied: erlotinib +10 net citations,
+alpelisib +5, sulfinpyrazone +4 (from zero), and dipyridamole, fexofenadine and
+galantamine +1 each. Given that the targets-on arm searched through the worse
+service, those are a floor rather than an estimate.
+
+**The honest headline: nothing moved from nothing-known to genuinely
+supported.** The 22 candidates with no citation in the drug-only arm have, with
+one exception, no citation that names them in the targets-on arm either.
+Sulfinpyrazone is the exception that proves the labelling earns its keep — four
+new sources, every one of them about the target, verdict still
+INSUFFICIENT_EVIDENCE, which is the right answer.
+
+**One genuine quality gain, in the caveat rather than the verdict.** The
+targets-on entry for selinexor notes that the XPO1 mechanism papers it recovered
+are about *small cell* lung cancer rather than adenocarcinoma. The drug-only arm
+did not have those papers to qualify, so it could not make that distinction —
+which is the argument for the flag stated at its real size: better-qualified
+evidence about the same leads, not more leads.
+
+Both dossiers are reproducible from the same candidate table; the pass is
+`scripts/05_evidence.py --candidates results/candidates.csv --arm graph`, with
+and without `--use-targets`.
