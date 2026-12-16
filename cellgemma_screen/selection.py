@@ -160,7 +160,8 @@ class Selection:
         }
 
 
-def screened_note(n_screened: int, n_library: int) -> str:
+def screened_note(n_screened: int, n_library: int,
+                  n_scored: int | None = None) -> str:
     """The sentence that has to travel with every candidate set.
 
     The discovery screen will not finish the whole library before the deadline,
@@ -176,13 +177,30 @@ def screened_note(n_screened: int, n_library: int) -> str:
         return "screened fraction unknown: no library size recorded"
     frac = n_screened / n_library
     if n_screened >= n_library:
+        if n_scored is not None and n_scored < n_screened:
+            # Complete is not the same as fully rankable: most approved drugs
+            # name too few signature genes to be scored at all, and saying only
+            # "complete" invites reading the pool as the library.
+            return (f"screened all {n_library} compounds in the library "
+                    f"(complete, not a sample), of which {n_scored} were "
+                    f"rankable ({n_scored / n_library:.0%}); the rest name too "
+                    f"few signature genes to be scored")
         return (f"screened all {n_library} compounds in the library "
                 "(complete, not a sample)")
+    tail = ("an unbiased random sample: the library order is shuffled with a "
+            "recorded seed, so any prefix is a random subset. Mechanism classes "
+            "absent from this sample are absent from the sample, not from the "
+            "library.")
+    if n_scored is not None and n_scored != n_screened:
+        # Say both numbers. A shortlist drawn from the scorable subset of a
+        # prefix is two steps from the library, and collapsing them reads as
+        # though the screen itself were smaller than it was.
+        return (f"selected from the {n_scored} rankable compounds among "
+                f"{n_screened} screened of {n_library} in the library "
+                f"({n_screened / n_library:.0%} screened, "
+                f"{n_scored / n_library:.0%} rankable), {tail}")
     return (f"selected from {n_screened} of {n_library} compounds "
-            f"({frac:.0%} of the library), an unbiased random sample: the "
-            "library order is shuffled with a recorded seed, so any prefix is "
-            "a random subset. Mechanism classes absent from this sample are "
-            "absent from the sample, not from the library.")
+            f"({frac:.0%} of the library), {tail}")
 
 
 def chosen_within_class(sel: "Selection") -> tuple[int, int]:
@@ -202,7 +220,8 @@ def chosen_within_class(sel: "Selection") -> tuple[int, int]:
     return chose, len(sel.picked)
 
 
-def funnel(sel: "Selection", n_screened: int) -> str:
+def funnel(sel: "Selection", n_screened: int,
+           n_scored: int | None = None) -> str:
     """Screened -> scorable -> not generic -> picked, with the reasons.
 
     The pool is much smaller than the screen, and for a reason that is itself a
@@ -213,10 +232,25 @@ def funnel(sel: "Selection", n_screened: int) -> str:
     unscorable = sum(1 for v in sel.rejected.values() if "not scorable" in v)
     generic = sum(1 for v in sel.rejected.values() if "generic" in v)
     pool = sum(sel.pool_sizes.values())
-    return (f"{n_screened} screened -> {n_screened - unscorable} scorable "
-            f"({unscorable} move too few signature genes to rank) -> {pool} "
-            f"after dropping {generic} whose response is mostly the generic "
-            f"programme -> {len(sel.picked)} selected")
+    # `n_screened` is the number of compounds the SCREEN ran, which is not the
+    # number of rows this function can see: 04_score.py excludes unscorable
+    # compounds before writing its table, so passing len(cands) here produced
+    # "418 screened -> 418 scorable (0 move too few signature genes to rank)"
+    # for a run that had excluded 582 of 1,000. `n_scored` is what the table
+    # holds; the difference between the two is the exclusion, and it is one of
+    # this project's results rather than a rounding detail.
+    scored = n_scored if n_scored is not None else len(sel.rejected) + pool
+    if n_screened > scored:
+        head = (f"{n_screened} screened -> {scored} scorable "
+                f"({n_screened - scored} move too few signature genes to rank, "
+                f"excluded before ranking)")
+        if unscorable:
+            head += f" -> {scored - unscorable} after {unscorable} more"
+    else:
+        head = (f"{n_screened} screened -> {n_screened - unscorable} scorable "
+                f"({unscorable} move too few signature genes to rank)")
+    return (f"{head} -> {pool} after dropping {generic} whose response is "
+            f"mostly the generic programme -> {len(sel.picked)} selected")
 
 
 def selectivity_note(n_picked: int, pool_total: int) -> str:
