@@ -26,6 +26,7 @@ results/*
 !results/comparison_discovery.md
 !results/comparison_profile_agreement.csv
 !results/comparison_disagreements.csv
+!results/evidence_panel_both.json
 *.parquet
 *.jsonl
 *.h5ad
