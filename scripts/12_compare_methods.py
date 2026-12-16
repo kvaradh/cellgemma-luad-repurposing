@@ -32,7 +32,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.compare import (  # noqa: E402
-    coverage, profile_agreement, rank_agreement, reproducibility, topk_overlap,
+    coverage, profile_agreement, rank_agreement, topk_overlap,
 )
 from cellgemma_screen.l1000 import L1000Cache  # noqa: E402
 from cellgemma_screen.scoring import signed_ranking  # noqa: E402

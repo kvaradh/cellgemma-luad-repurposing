@@ -14,8 +14,6 @@ docs/ and keeping the repo free of a rendering dependency.
 from __future__ import annotations
 
 import argparse
-import csv
-import json
 import sys
 from pathlib import Path
 
