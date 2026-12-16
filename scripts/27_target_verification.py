@@ -17,7 +17,11 @@ model is called and nothing is written to results/.
 
 For every logged query it re-runs the search and verifies each returned record
 twice: once as the code does today (drug name only) and once with the
-Repurposing Hub's curated target supplied. The difference is the upside a
+Repurposing Hub's curated target supplied. The target test is
+`evidence.target_in_text`, imported rather than reimplemented, so the number
+this prints cannot drift from the rule the pipeline actually ships: word
+boundaries, and case-sensitive matching for symbols of four characters or
+fewer. The difference is the upside a
 one-line change would buy, and it is measured rather than argued.
 
 CAVEAT ON THE QUERIES, which matters for reading the round 2 and 3 numbers.
@@ -43,6 +47,7 @@ sys.path.insert(0, str(ROOT))
 
 from cellgemma_screen.evidence import (  # noqa: E402
     LUNG_TERMS, RetrievalFailed, enable_query_cache, search_epmc,
+    target_in_text,
 )
 
 HUB = ("https://s3.amazonaws.com/data.clue.io/repurposing/downloads/"
@@ -86,27 +91,6 @@ def repair(query: str) -> str:
     q = re.sub(r"\s+(AND|OR|NOT)$", "", q.strip())
     missing = q.count("(") - q.count(")")
     return q + ")" * max(0, missing)
-
-
-def mentions_target(text: str, symbols: list[str]) -> bool:
-    """Does the text name one of these gene symbols?
-
-    Word-boundary and case-aware on purpose. A plain substring test on a short
-    symbol is badly wrong: "MET" matches *met*, *method* and *metastasis*, and
-    "ACE" matches *surface* and *placebo*. Writing it that way first inflated
-    the rescued count by about a tenth, which is exactly the size of error that
-    would have made this experiment say something it should not. Symbols of
-    four characters or fewer are matched case-sensitively, because a gene
-    symbol is written in capitals and the English word is not.
-    """
-    for sym in symbols:
-        if len(sym) <= 2:
-            continue                       # too short to disambiguate at all
-        flags = 0 if len(sym) <= 4 else re.I
-        if re.search(rf"(?<![A-Za-z0-9]){re.escape(sym)}(?![A-Za-z0-9])",
-                     text, flags):
-            return True
-    return False
 
 
 def cached_only(query: str, page_size: int = 8):
@@ -184,7 +168,7 @@ def main() -> None:
                 if re.search(re.escape(drug), text, re.I):
                     d["drug_only"] += 1
                     d["with_target"] += 1
-                elif tgts and mentions_target(text, tgts):
+                elif tgts and target_in_text(text, tgts):
                     d["with_target"] += 1    # rescued by the target branch
                     gained += 1
             if gained:

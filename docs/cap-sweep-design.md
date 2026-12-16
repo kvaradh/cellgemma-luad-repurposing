@@ -50,6 +50,24 @@ rescues "MET" from *metastasis* and inflated the first version of this result by
 about a tenth; and **a paper about the target is not a paper about the drug**,
 which is the interpretive cost of the change rather than a measurement problem.
 
+**Open question, from a rehearsal that could not be finished.** A direct check
+of the ideal case -- papers retrieved for a target symbol in lung
+adenocarcinoma, verified with and without the target -- rescued nothing, and
+Europe PMC began returning 503 on every query before the diagnosis could be
+completed. Three things are known about it. The replay's matching is the shipped
+rule, not a looser one: `27_target_verification.py` imports
+`evidence.target_in_text`, and re-running it after that change reproduces 97 and
+171 exactly, so the committed number and the committed rule agree. Itraconazole,
+one of the compounds checked, has **no curated target in the Hub at all** (its
+annotation is "cytochrome P450 inhibitor" with an empty target field), so its
+target branch could never fire. And **8% of cached records have an empty
+abstract**, where `verify_citation` is left judging a title alone -- a title
+rarely carries both a gene symbol and a lung term, so those records fail both
+tests for a reason that is about metadata rather than content. Re-fetching when
+the abstract is empty would fix that, and it is not done here because it is the
+verifier's core path. The rescued-zero check needs repeating when the service
+recovers.
+
 **What this means for the sweep.** The cap is not the binding constraint, and a
 sweep run before the verifier is fixed would measure a loop that discards most
 of what it finds. Fix the verification first, then sweep.
