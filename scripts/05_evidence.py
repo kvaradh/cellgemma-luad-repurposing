@@ -85,14 +85,40 @@ def parse_verdict(text: str) -> tuple[str, str]:
     return verdict, text
 
 
-def run_arms(arms: dict, panel, llm, key: str) -> list[dict]:
+def run_arms(arms: dict, panel, llm, key: str,
+             journal: Path | None = None) -> list[dict]:
     """Run each arm over the panel. Shared by the evaluation and the shortlist
-    pass so the two cannot drift into asking the model different things."""
+    pass so the two cannot drift into asking the model different things.
+
+    Two properties that exist because this pass costs 40 minutes and is run
+    once, at a deadline, over compounds chosen for being under-studied:
+
+    * **One candidate cannot take down the run.** Each call is isolated. A
+      refusal, a Europe PMC outage or a parse failure is recorded as a row with
+      verdict ERROR and the run continues. Before this, an exception left the
+      loop and the results were written after it, so a single bad candidate
+      discarded every dossier computed before it.
+    * **Rows are journalled as they are produced.** `journal` appends one JSON
+      object per line as each candidate finishes, so an interrupted run leaves
+      the work it did on disk rather than nothing.
+
+    An ERROR row is deliberately NOT a verdict. It carries verdict_num 0 and is
+    excluded from any metric by the caller -- scoring a failed retrieval as
+    "no evidence found" is the error this project has been most careful about
+    elsewhere, and it would be the same error here.
+    """
     records = []
+    if journal:
+        journal.parent.mkdir(parents=True, exist_ok=True)
     for arm_name, fn in arms.items():
         print(f"\n--- arm: {arm_name} ---")
         for r in panel.itertuples():
-            res = fn(llm, r.drug)
+            try:
+                res = fn(llm, r.drug)
+            except Exception as exc:                      # noqa: BLE001
+                res = {"verdict": "ERROR", "rationale": f"{type(exc).__name__}: {exc}",
+                       "citations": [], "trace": [f"failed: {type(exc).__name__}"]}
+                print(f"  {r.drug:<24} ERROR  {type(exc).__name__}: {exc}")
             cites = [c for c in res.get("citations", []) if c.verified]
             verdict = res.get("verdict", "UNPARSEABLE")
             records.append({
@@ -110,8 +136,16 @@ def run_arms(arms: dict, panel, llm, key: str) -> list[dict]:
                 "citations": [c.url for c in cites],
                 "trace": res.get("trace", []),
             })
-            print(f"  {r.drug:<24} {verdict:<22} cites={len(cites)} "
-                  f"dropped={res.get('n_dropped', 0)} rounds={res.get('round', 1)}")
+            if journal:
+                with journal.open("a") as fh:
+                    fh.write(json.dumps(records[-1]) + "\n")
+            if verdict != "ERROR":
+                print(f"  {r.drug:<24} {verdict:<22} cites={len(cites)} "
+                      f"dropped={res.get('n_dropped', 0)} rounds={res.get('round', 1)}")
+    failed = [r["drug"] for r in records if r["verdict"] == "ERROR"]
+    if failed:
+        print(f"\n{len(failed)} of {len(records)} calls failed and are recorded "
+              f"as ERROR, not as absence of evidence: {', '.join(failed)}")
     return records
 
 
@@ -161,7 +195,15 @@ def main() -> None:
     ap.add_argument("--hits", help="results/hits.csv from 04_score.py")
     ap.add_argument("--n-hits", type=int, default=20)
     ap.add_argument("--n-decoys", type=int, default=20)
-    ap.add_argument("--model", default="claude-opus-5-5")
+    # PINNED to claude-opus-5, NOT -5-5. Reproduced on this exact prompt shape:
+    # claude-opus-5-5 returns stop_reason="refusal" with ZERO content blocks when
+    # the retrieved literature is thin -- loratadine 2 of 2 attempts, metformin
+    # 2 of 2, osimertinib 0 of 7. Thin literature is what a genuine repurposing
+    # candidate looks like, so the refusals are biased toward exactly the
+    # compounds this pass exists to examine, and scoring them as no-evidence
+    # would manufacture separation in the evaluation. Change this only with a
+    # refusal check (scripts/09_model_check.py) behind it.
+    ap.add_argument("--model", default="claude-opus-5")
     ap.add_argument("--out", default="results/evidence.json")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--arm", choices=["graph", "baseline", "both"], default="both",
@@ -196,9 +238,24 @@ def main() -> None:
               f"only. Labels are -1: there is no ground truth here, this is "
               f"evidence gathering, not classification.\n")
         llm = lambda prompt: ask_llm(prompt, args.model)  # noqa: E731
-        records = run_arms({"graph": run_agent}, panel, llm, key)
-        write_dossier(records, Path(args.dossier))
         out = Path(args.out)
+        journal = out.with_suffix(".jsonl")
+        if journal.exists():
+            # Resume rather than pay for the same candidates twice. This pass
+            # costs money and 40 minutes; a rerun after an interruption should
+            # cost only what is left.
+            done = {json.loads(l)["drug"] for l in journal.read_text().splitlines()
+                    if l.strip()}
+            if done:
+                before = len(panel)
+                panel = panel[~panel["drug"].isin(done)].reset_index(drop=True)
+                print(f"resuming from {journal}: {len(done)} of {before} already "
+                      f"done, {len(panel)} to go")
+        records = run_arms({"graph": run_agent}, panel, llm, key, journal=journal)
+        if journal.exists():
+            records = [json.loads(l) for l in journal.read_text().splitlines()
+                       if l.strip()]
+        write_dossier(records, Path(args.dossier))
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(records, indent=1))
         print(f"\nwrote {out} and {args.dossier}")
@@ -241,6 +298,16 @@ def main() -> None:
     summary = {}
 
     print("\n=== agent evaluation ===")
+    n_error = int((res.verdict == "ERROR").sum())
+    if n_error:
+        # A failed call is not a verdict. Letting an ERROR row through would
+        # score it as verdict_num 0, i.e. identically to INSUFFICIENT_EVIDENCE
+        # -- turning "the search failed" into "no evidence exists", which is
+        # the single mistake this evaluation is built to avoid.
+        print(f"\nEXCLUDED from every metric below: {n_error} calls that failed "
+              f"(verdict ERROR). They are kept in the JSON output and are not "
+              f"scored as absence of evidence.")
+        res = res[res.verdict != "ERROR"]
     for arm in res.arm.unique():
         a = res[res.arm == arm]
         total = int(a.n_citations.sum() + a.n_dropped.sum())
@@ -254,7 +321,12 @@ def main() -> None:
         else:
             auroc = float("nan")
         summary[arm] = {
-            "auroc": auroc, "hallucination_rate": float(drop_rate),
+            # NOT "hallucination_rate". This counts citations the verifier
+            # rejected -- on-topic search hits that failed re-fetch -- which is
+            # a different and much larger number than fabricated references.
+            # Measured: drop rate 77.7%, fabricated citations 0 of 54.
+            "auroc": auroc, "citation_drop_rate": float(drop_rate),
+            "n_excluded_errors": n_error,
             "mean_verdict_hits": float(pos.mean()), "mean_verdict_decoys": float(neg.mean()),
             "mean_rounds": float(a.rounds.mean()), "llm_calls_proxy": int(a.rounds.sum()),
         }

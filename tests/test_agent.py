@@ -101,8 +101,9 @@ def main() -> int:
         print("  FAIL: off-topic citation was not dropped")
 
     ok5 = check_dossier()
+    ok6 = check_one_failure_cannot_end_the_run()
 
-    oks = [ok1, ok2, ok3, ok4, ok5]
+    oks = [ok1, ok2, ok3, ok4, ok5, ok6]
     print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
     return 0 if all(oks) else 1
 
@@ -157,6 +158,73 @@ def check_dossier() -> bool:
         print("  FAIL: dossier must not list unverified sources"); ok = False
     if ok:
         print("  dossier leads with the evidence; verdict is an annotation")
+    return ok
+
+
+def check_one_failure_cannot_end_the_run() -> bool:
+    """A refused or failed candidate must not discard the whole run.
+
+    This is a regression test for a crash, not a style preference. The
+    shortlist pass costs roughly 40 minutes and real money, it is run once at a
+    deadline, and it is run over compounds selected for being under-studied.
+    claude-opus-5-5 returns a refusal with zero content blocks when the
+    retrieved literature is thin, which is what an under-studied compound looks
+    like -- so the failure is correlated with exactly the candidates the pass
+    exists to examine. With the per-candidate call unguarded and results written
+    only after the loop, one refusal threw away every dossier computed before
+    it.
+
+    Two things are asserted: the run continues and every candidate gets a row,
+    and the failed one is recorded as ERROR rather than as a verdict -- scoring
+    a failed search as "no evidence found" is the mistake this project is most
+    careful about elsewhere.
+    """
+    import importlib.util
+    import json
+    import tempfile
+
+    spec = importlib.util.spec_from_file_location(
+        "ev", str(Path(__file__).resolve().parent.parent
+                  / "scripts" / "05_evidence.py"))
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+
+    class Row:
+        def __init__(self, drug):
+            self.drug, self.label, self.connectivity, self.moa = drug, -1, 0.0, ""
+
+    class Panel:
+        def __init__(self, names): self.names = names
+        def itertuples(self): return [Row(n) for n in self.names]
+
+    def flaky(llm, drug):
+        if drug == "REFUSED":
+            raise RuntimeError("refusal: response had zero content blocks")
+        return {"verdict": "PLAUSIBLE", "citations": [], "rationale": "x",
+                "round": 2, "n_dropped": 1}
+
+    print("\n--- case: one failed candidate cannot end the run ---")
+    with tempfile.TemporaryDirectory() as d:
+        journal = Path(d) / "evidence.jsonl"
+        recs = ev.run_arms({"graph": flaky},
+                           Panel(["first", "REFUSED", "third", "fourth"]),
+                           lambda _p: "", "connectivity", journal=journal)
+        rows = [json.loads(l) for l in journal.read_text().splitlines() if l.strip()]
+
+    ok = True
+    if len(recs) != 4:
+        print(f"  FAIL: run stopped early, {len(recs)} of 4 candidates"); ok = False
+    if [r["verdict"] for r in recs].count("ERROR") != 1:
+        print("  FAIL: the failed candidate must be recorded as ERROR"); ok = False
+    if recs[1]["verdict"] != "ERROR":
+        print("  FAIL: the ERROR must be the candidate that failed"); ok = False
+    if ev.VERDICT_SCORE.get("ERROR") is not None:
+        print("  FAIL: ERROR must not be a scorable verdict"); ok = False
+    if len(rows) != 4:
+        print(f"  FAIL: journal holds {len(rows)} rows, not 4 -- an interrupted "
+              f"run would lose work"); ok = False
+    if ok:
+        print("  a refusal costs one candidate, not the run; every row journalled")
     return ok
 
 
