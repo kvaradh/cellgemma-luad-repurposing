@@ -11,6 +11,9 @@
 #
 # Override any path with an environment variable, e.g.
 #   RUN_DIR=runs/discovery SIGNATURE=data/luad_all_paired.csv bash scripts/freeze.sh
+#
+# DISCOVERY_LIBRARY is the library the screen ran and is where the screened
+# fraction's denominator comes from; LIBRARY is only the annotation table.
 set -euo pipefail
 
 RUN_DIR="${RUN_DIR:-runs/discovery}"
@@ -18,6 +21,15 @@ BENCH_DIR="${BENCH_DIR:-runs/benchmark}"
 SIGNATURE="${SIGNATURE:-data/luad_all_paired.csv}"
 PANEL_DIR="${PANEL_DIR:-data/panel}"
 LIBRARY="${LIBRARY:-data/library_hub.parquet}"
+# The library the SCREEN ran, which is NOT $LIBRARY. $LIBRARY is the annotation
+# table (moa, target, control_role) and the screen never reads it. They have
+# different sizes -- 2,427 for the Repurposing Hub annotations against 2,201 for
+# the discovery library -- and the screened fraction is a fraction of the one
+# the screen ran. Defaulting the denominator to $LIBRARY's row count put 2,427
+# into the deliverable and made a 45%-complete screen read as 19%.
+DISCOVERY_LIBRARY="${DISCOVERY_LIBRARY:-data/library_discovery.csv}"
+# Derived from that file, not typed. Set LIBRARY_SIZE to override.
+LIBRARY_SIZE="${LIBRARY_SIZE:-}"
 RESULTS="${RESULTS:-results}"
 N_CANDIDATES="${N_CANDIDATES:-24}"
 GENOTYPE_DIR="${GENOTYPE_DIR:-}"
@@ -27,6 +39,16 @@ DRY=""
 cd "$(dirname "$0")/.."
 
 say()  { printf '\n=== %s\n' "$*"; }
+
+# Row count of the discovery library, csv or parquet. Nobody types this number:
+# it is the denominator of every "screened N of M" sentence in the candidate
+# table, and a hand-typed one is exactly the kind of figure that goes stale.
+library_rows() {
+  case "$1" in
+    *.csv)  awk 'END{print NR-1}' "$1" ;;
+    *)      python3 -c "import sys,pandas as pd; print(len(pd.read_parquet(sys.argv[1])))" "$1" ;;
+  esac
+}
 need() {
   if [ ! -e "$1" ]; then
     echo "MISSING: $1  ($2)" >&2
@@ -57,10 +79,26 @@ need "tests/test_score.py" "the scorer's own regression test, run below"
 if [ "$MISSING" = "1" ]; then
   echo >&2
   echo "Refusing to start: fix the paths above or pass them as environment" >&2
-  echo "variables (RUN_DIR, BENCH_DIR, SIGNATURE, LIBRARY, RESULTS)." >&2
+  echo "variables (RUN_DIR, BENCH_DIR, SIGNATURE, LIBRARY, DISCOVERY_LIBRARY," >&2
+  echo "RESULTS)." >&2
   exit 1
 fi
 mkdir -p "$RESULTS" docs
+
+if [ -z "$LIBRARY_SIZE" ]; then
+  if [ -e "$DISCOVERY_LIBRARY" ]; then
+    LIBRARY_SIZE="$(library_rows "$DISCOVERY_LIBRARY")"
+    echo "  ok  $DISCOVERY_LIBRARY ($LIBRARY_SIZE compounds: the screened-fraction denominator)"
+  else
+    echo >&2
+    echo "WARNING: $DISCOVERY_LIBRARY not found and LIBRARY_SIZE not set, so the" >&2
+    echo "         candidate table's screened fraction will be computed against" >&2
+    echo "         $LIBRARY instead -- the ANNOTATION library, which the screen" >&2
+    echo "         never ran. That understates how much of the screen finished." >&2
+    echo "         Pass DISCOVERY_LIBRARY=<path> or LIBRARY_SIZE=<n>." >&2
+  fi
+fi
+
 
 # Step 1 is 04_score.py and it is the step that rewrites everything downstream,
 # so its own test runs BEFORE anything is written. Two defects in that script
@@ -88,6 +126,7 @@ python3 scripts/04_score.py --run-dir "$RUN_DIR" --signature "$SIGNATURE" \
 say "2/6  build the diversified candidate set"
 python3 scripts/22_select_candidates.py \
   --scored "$RESULTS/hits.csv" --run-dir "$RUN_DIR" --library "$LIBRARY" \
+  ${LIBRARY_SIZE:+--library-size "$LIBRARY_SIZE"} \
   --n "$N_CANDIDATES" --out "$RESULTS/candidates.csv" \
   --rejected-out "$RESULTS/rejected.csv"
 

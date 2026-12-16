@@ -612,18 +612,27 @@ Three things to keep honest about this number:
   construction, so **the gain it should expect is the small end of this table,
   not the headline.** A three-candidate rehearsal on 16 December returned six
   verified citations and *none* of them target-level, which is consistent with
-  that rather than evidence against it -- and one of the three, itraconazole,
-  has no curated target in the Hub at all, so its target branch could not fire
-  whatever the matching rule.
-* **The 97-to-171 figure is a replay, and the live target path is still
-  unexercised.** The rehearsal above accepted `--use-targets`, refused a table
-  with no `target` column, contained an error and surfaced
-  `retrieval_failures` to the reader, but produced no target-level citation, so
-  the target-level heading and the per-symbol attribution have never been
-  rendered on real output. Untested, not refuted. The replay's matching is the
-  shipped rule and not a looser one: `scripts/27_target_verification.py`
-  imports `evidence.target_in_text` rather than reimplementing it, and
-  re-running it after that change reproduces 97 and 171 exactly.
+  that rather than evidence against it -- though that rehearsal also ran during
+  a service outage (see below), and one of the three, itraconazole, has no
+  curated target in the Hub at all, so its target branch could not fire whatever
+  the matching rule.
+* **The 97-to-171 figure is a replay, but the live target path now works.** The
+  replay's matching is the shipped rule and not a looser one:
+  `scripts/27_target_verification.py` imports `evidence.target_in_text` rather
+  than reimplementing it, and re-running it after that change reproduces 97 and
+  171 exactly. The live path was unexercised for a while and the reason was
+  **not** the matching rule: the three-candidate rehearsal ran during a Europe
+  PMC outage that returned records with **empty abstracts**, so only titles were
+  searched, and a title rarely carries both a gene symbol and a lung term.
+  Retested once the service recovered, 4 of 5 `STAT3`-in-lung papers verify with
+  `basis = "target:STAT3"` and the fifth is correctly rejected for not naming
+  the symbol; a probe shows the labelling rendering as designed -- a separate
+  heading, a per-source "(kept for PIK3CA)" attribution, and the
+  all-target-level warning firing where it should. Alpelisib went from 2
+  verified citations to 4, sulfinpyrazone from 0 to 2. **So an empty abstract is
+  a retrieval failure that does not look like one**: `verify_citation` is then
+  judging a title alone, and it silently gets stricter exactly when the service
+  is unwell.
 * **A paper about the target is not a paper about the drug.** This is the
   interpretive cost, and it is the reason the strict rule was defensible: `EGFR`
   biology in lung adenocarcinoma is on topic for erlotinib's mechanism without
@@ -1691,7 +1700,8 @@ at all. The scorer now says that instead.
 
 ### What the shortlist actually found
 
-The screen was frozen at **1,000 compounds** and the evidence agent ran over the
+The screen was frozen at **1,000 of the discovery library's 2,201 compounds
+(45%)**, of which **418 were rankable**, and the evidence agent ran over the
 whole shortlist. **All 36 candidates were assessed, with zero `ERROR` rows** --
 four were lost to Europe PMC and recovered by a rerun, which is the journal and
 the resume doing exactly what they were built for.
@@ -2144,7 +2154,16 @@ bash scripts/freeze.sh              # rescore, reselect, redraw, rewrite
 missing path and what writes it -- so it is a Tier 3 command, not a first
 command to try from a clone. It is CPU only, finishes in under a minute, and can
 be rerun whenever more shards finish. Paths are overridable with `RUN_DIR`,
-`BENCH_DIR`, `SIGNATURE`, `LIBRARY`, `RESULTS`, `N_CANDIDATES`.
+`BENCH_DIR`, `SIGNATURE`, `LIBRARY`, `DISCOVERY_LIBRARY`, `RESULTS`,
+`N_CANDIDATES`.
+
+**`LIBRARY` and `DISCOVERY_LIBRARY` are different tables and the distinction
+matters.** `LIBRARY` is the annotation table (`moa`, `target`, `control_role`)
+and the screen never reads it; `DISCOVERY_LIBRARY` is the library the screen
+actually ran, and its row count is the denominator of every "screened N of M"
+sentence in the candidate table. `freeze.sh` derives that count from the file
+and warns if it cannot find it, because defaulting to the annotation table's
+size made a 45%-complete screen report itself as 19%.
 
 **What has and has not been exercised:** `freeze.sh` and
 `22_select_candidates.py` have been run end to end only against a *synthetic*
@@ -2173,6 +2192,18 @@ pattern matches the waiting command's own command line, so `until ! pgrep -f
 waiters sitting on themselves while the laptop was idle and one status report
 wrong for the same reason. Wait on the recorded PID, or match a pattern the
 waiter cannot satisfy.
+
+**Two libraries, and only one of them was screened.** `data/library_discovery.csv`
+is the 2,201-compound library the screen ran; `data/library_hub.parquet` is the
+2,427-compound Repurposing Hub table that supplies `moa`, `target` and
+`control_role`, and **the screen never reads it**. The candidate table defaulted
+its screened-fraction denominator to the row count of whatever `--library` was,
+which is the annotation table -- so a screen that was **45% complete reported
+itself as 19%**, understating the work by more than half. `freeze.sh` now takes
+`DISCOVERY_LIBRARY` and derives the denominator from that file's row count
+rather than from a number anyone types, warns loudly when it cannot, and passes
+`--library-size` through. Nobody types the number, which is this repository's
+rule everywhere else and should have applied here first.
 
 **A deliverable that reported its own headline finding as zero.** The candidate
 table carries a funnel sentence so a shortlist can never be read as a selection
