@@ -1132,13 +1132,16 @@ end of it, on the run that was submitted.
 
 ### Provenance
 
-The screen was frozen at **1,000 of the library's compounds** on committed code
-(`d8ff518`), and every number below recomputes from the committed tables. The
-funnel for that run:
+The screen was frozen at **1,000 of the discovery library's 2,201 compounds —
+45%** — on committed code (`d8ff518`), and every number below recomputes from
+the committed tables. The library is `data/library_discovery.csv`, shuffled with
+seed `20261215`; `library_hub.parquet` (2,427 rows) supplies annotation only and
+the screen never reads it, so the screened fraction is against 2,201. The funnel
+for that run:
 
 | Step | n | |
 |---|---:|---|
-| screened | 1,000 | the shuffled prefix the cluster had completed at the cutoff |
+| screened | 1,000 | the shuffled prefix the cluster had completed at the cutoff (45% of 2,201) |
 | rankable | 418 | **582 excluded (58%)** — too few signature genes named to be scored at all |
 | selected | 36 | across **36 mechanism classes and 36 scaffolds** |
 
