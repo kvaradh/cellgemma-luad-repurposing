@@ -83,93 +83,31 @@ in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-c
 (CodeBreaK 100/200 and KRYSTAL-1/12). Every figure about this screen is computed
 from the committed tables, not typed in.</sub>
 
-Scoring every approved drug against lung adenocarcinoma with CellGemma, and
-measuring whether the oracle actually carries the information the method needs.
+### Results at a glance
 
-**The headline answer is no -- and the reason is the method, not the model.**
+Every number here is computed from a committed table by
+`scripts/25_summarise.py`, not typed in, and each row carries its own caveat
+because none of them should be quoted without one.
 
-> **A generative cell model predicts drug responses about as well as a repeat of
-> the experiment, and the standard screening method fails for both.**
+| What was measured | Result | What it does not say |
+|---|---|---|
+| Gene-direction agreement against measured Tahoe responses, 372 compounds | **0.887**, against 0.517 shuffled and 0.594 for always guessing the majority direction | 50 of the 372 fall below the majority baseline, worst at 0.546 below, so the tail travels with the median |
+| Drug identity: does a prediction retrieve its own measurement? | **0.595** mean, 0.643 median over 371 compounds, where 0.5 is nothing drug-specific | a second plate of the same real experiment scores 0.611, so this is the ceiling, not a shortfall |
+| The KRAS-allele effect, adagrasib across three lines | predicted 436 / 2,314 / 2,612 genes moved, a six-fold spread tracking the allele; trametinib, which acts downstream, is flat at 6% | all three lines are in the training data, so this is recall of a real effect rather than generalisation |
+| Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
+| Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
+| The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition is the diversity constraint rather than the model's scoring |
+| Literature assessment of those 36 | **3 strong, 7 partial, 26 essentially nothing**, with **zero fabricated citations across 108 assessments** | the verdict is an annotation on the citations and moves by one notch between runs on identical evidence |
 
-CellGemma gets individual genes right: **0.887** direction agreement over the
-complete 372-compound benchmark, beating two null baselines. The statistic that
-turns those predictions into a ranked candidate list does not work -- it
-correlates with the same statistic computed from real experiments at
-**r = +0.161**, and its top 20 recovers 2 of the 20 a perfect predictor would
-pick. What makes that readable is the control: **a real experiment, put through
-the same scoring, fails the same way.**
-
-Asked *which measurement belongs to which drug*, CellGemma scores **0.595**
-mean / 0.643 median over 371 compounds, where 0.5 is nothing drug-specific. So
-does a real experiment: **a technical replicate of Tahoe itself -- the same drug,
-same line, same dose, run on a second plate -- scores 0.611 / 0.658**, and the
-difference is a paired p of 4.3e-06 on a scale where 0.5 is the floor. An L1000
-measurement retrieving its own Tahoe measurement scores 0.610. The model lands
-on the ceiling on both statistics, by two independent routes, one
-cross-platform and one within-platform. Gene by gene the comparison is starker still:
-**two real replicates of the same experiment correlate at +0.032, while
-CellGemma's predictions correlate with the measurement at +0.145.** The model
-matches the measurement more closely than two repeats of the experiment match
-each other.
-
-The consequence is that a single transcriptional contrast is too noisy to rank
-compounds by signature reversal, whether it comes from a model or from a
-pipette. That is a statement about connectivity scoring, and it is measured from
-this project's own data rather than argued.
-
-### The whole result in six steps
-
-1. CellGemma gets gene directions right **0.887** of the time on the genes the
-   experiment actually moved over the complete 372-compound arm, beating a
-   shuffled baseline on 94% of compounds and always-guess-the-majority on 87%.
-2. It retrieves drug identity at the level of a **repeat of the experiment**,
-   confirmed two independent ways (0.595 vs 0.611 and 0.610).
-3. Its predictions track the measurement **more closely than two replicates
-   track each other** (+0.145 vs +0.032).
-4. Compound-level connectivity ranking is nonetheless **at chance** — and it is
-   at chance for a real L1000 experiment put through the same scoring too.
-5. The cause is none of the obvious ones: not the model, not the gene set, not
-   the statistic, not the sampling. Each is ruled out by its own measurement.
-6. **A single transcriptional contrast does not support ranking compounds by
-   signature reversal.** That is the finding, and it indicts the method rather
-   than either platform.
-
-Almost nobody runs this check, because it needs predictions *and* measurements
-for the same compounds in the same cells.
-
-**And what came out of the end of it.** The screen was frozen at 1,000
-compounds, the selector built a 36-compound shortlist spanning 36 mechanism
-classes and 36 scaffolds, and the evidence agent assessed every one of them:
-**3 have strong published support, 7 have some, 26 have essentially none.** For
-most of the shortlist there is no published evidence either way, which is why
-the next step is dosing cells. Of the three, **selinexor is the one worth
-reading** -- see [what the shortlist actually
-found](docs/method.md#what-the-shortlist-actually-found), and note there what STRONG does and
-does not mean before quoting any of it.
-
-**Where the evidence is.** This README is the gap, the approach, the method and
-how to run it. The full argument for each result above, with every number and
-its control, is in **[`docs/results.md`](docs/results.md)**; the lab notebook in
-the order things were measured, with the corrections left in place, is in
-**[`FINDINGS.md`](FINDINGS.md)**.
-
-Start with [the predictions are
-drug-agnostic](docs/results.md#the-deepest-result-the-predictions-are-drug-agnostic), then [the
-ranking step](docs/results.md#the-central-negative-result-the-ranking-step-does-not-work).
-Do not read any hit list in this repository before both.
-
-> **Status: the pipeline runs and is validated at the gene level; the ranking
-> layer is not supported.** All steps are written, the scoring path is covered
-> by tests that run without a GPU, and the end-to-end pipeline reproduces (same
-> molecule, independent runs, 6x tighter than between random compounds).
->
-> The **disease signature is not needed to run the screen** -- it never enters
-> the prompt and is applied at scoring time, so it can be built in parallel with
-> the overnight job, and re-scored as often as you like afterwards.
->
-> The prompt format is verified byte-for-byte against the README.md inside the
-> model snapshot. `python scripts/dump_prompt.py --hash` prints a digest; two
-> checkouts showing the same digest have not diverged.
+The full argument for each row, with its controls, is in
+**[`docs/results.md`](docs/results.md)**. The lab notebook, in the order things
+were measured and with the corrections left in place, is
+**[`FINDINGS.md`](FINDINGS.md)**. If you read only two things, read [the
+predictions are
+drug-agnostic](docs/results.md#the-deepest-result-the-predictions-are-drug-agnostic)
+and [the ranking step does not
+work](docs/results.md#the-central-negative-result-the-ranking-step-does-not-work),
+and read them before any hit list in this repository.
 
 ## 1. The gap in drug discovery
 
@@ -626,124 +564,61 @@ actually happened:
 
 ### Notes for anyone working on this tree
 
-**A shell that waits on `pgrep -f "05_evidence.py"` waits on itself.** The
-pattern matches the waiting command's own command line, so `until ! pgrep -f
-...` never goes false. This cost about fifty minutes in one evening, with four
-waiters sitting on themselves while the laptop was idle and one status report
-wrong for the same reason. Wait on the recorded PID, or match a pattern the
-waiter cannot satisfy.
+A handful of things that would cost someone else an evening, kept because they
+generalise beyond this repository.
 
-**Two libraries, and only one of them was screened.** `data/library_discovery.csv`
-is the 2,201-compound library the screen ran; `data/library_hub.parquet` is the
-2,427-compound Repurposing Hub table that supplies `moa`, `target` and
-`control_role`, and **the screen never reads it**. The candidate table defaulted
-its screened-fraction denominator to the row count of whatever `--library` was,
-which is the annotation table -- so a screen that was **45% complete reported
-itself as 19%**, understating the work by more than half. `freeze.sh` now takes
-`DISCOVERY_LIBRARY` and derives the denominator from that file's row count
-rather than from a number anyone types, warns loudly when it cannot, and passes
-`--library-size` through. Nobody types the number, which is this repository's
-rule everywhere else and should have applied here first.
+**A failure that does not look like one is the expensive kind.** Europe PMC
+answers a degraded request with records whose abstracts are empty rather than
+with an error, so citation verification silently gets stricter exactly when the
+service is unwell, and a well-studied compound comes back looking unstudied.
+That is why `scripts/29_pmc_health.py` asserts a floor on four queries with
+thousands of papers behind them and a zero on one nonsense query: counting
+records cannot tell an outage from a literature that genuinely holds nothing,
+and only the second of those is a finding.
 
-**A deliverable that reported its own headline finding as zero.** The candidate
-table carries a funnel sentence so a shortlist can never be read as a selection
-from everything screened. On the frozen run it said **"418 screened -> 418
-scorable (0 move too few signature genes to rank)"** for a screen that had
-excluded **582 of 1,000**. The cause is upstream: `04_score.py` drops unscorable
-compounds before writing its table, so the selector only ever saw survivors and
-`len(cands)` was both the screened and the scorable count. The 58% exclusion is
-one of this project's results -- it is the measured reach of the method -- and
-it was being printed as nothing, in the file a reader is most likely to open.
-`04_score.py` now records the pre-exclusion count on **every row it keeps**,
-unconditionally, so an absent column means "an old table" and never "nothing was
-excluded"; a column rather than a flag because a flag at the call site can be
-forgotten and a column travels with the file. The funnel and the provenance
-sentence now report screened and rankable as two numbers, and
-`test_the_funnel_reports_compounds_excluded_before_ranking` pins that the
-exclusion can never print as zero again.
+**A row that failed is not a row that is finished.** Anything with a resume has
+to decide what counts as done, and counting an error as done makes a transient
+failure permanent: the flakiness of a service quietly decides which compounds
+are in the measurement. Here a candidate whose retrieval failed is retried, a
+candidate whose verdict rests on a search that partly failed is named and can be
+retried with a flag, and only the last journalled row per candidate is read
+back. The same question applies to every checkpoint: the screen writes each
+compound to `<drug>.jsonl.partial` and renames, so a half-written file never
+looks complete to a requeued job, and the retrieval cache stores through a
+`.tmp` and replaces.
 
-**A second defect pattern, also found twice in one day: two tables joined on a
-name in different cases.** The selector attached mechanism annotation with a
-case-sensitive dict lookup. The screen writes `PEMIGATINIB`, the Repurposing
-Hub library writes `abacavir`, the scored benchmark tables write `Adagrasib` --
-three conventions live in this project at once. Exact-case overlap between the
-screen output and the library was **zero**, against **207** case-insensitive
-matches, so every one of 379 scorable compounds landed in the single
-`unannotated` class, the per-mechanism cap bound at 2, and the selector
-returned **2 candidates when asked for 36**. With the names matched: 36 across
-36 mechanism classes and 36 scaffolds, 174 of 379 still genuinely unannotated,
-18 of 36 picks chosen over peers.
+**A number nobody types cannot drift, and a count that is filtered before it is
+written is invisible downstream.** The screened fraction in every candidate row
+is derived from the library file rather than passed as an argument, and the
+scorer records how many compounds it was given on every row it keeps, because
+it drops the unrankable ones before writing and a reader of that table would
+otherwise have no way to know anything was excluded.
 
-**The same defect was in five more places, found by grepping rather than by
-waiting for each to surface.** Two of them were in `04_score.py`: the
-control-role merge, and the `POSITIVES` map in `02_build_library.py` that fills
-the `control_role` column in the first place -- ChEMBL's `pref_name` is
-uppercase and that dict is title case, so the library carried **no control
-roles at all**. The only symptom, three scripts downstream, is `04_score.py`
-printing "no positive controls found. The run cannot be sanity checked" -- and
-the sanity check does not *fail*, it silently goes **missing**, which on a
-shuffled prefix of the library reads like a property of the data. Also fixed:
-the salt-pair control in `14_salt_replicates.py` (library names against scored
-names -- a miss reports "no salt pairs", indistinguishable from a library
-without any) and the majority-baseline merge in `17_benchmark_confounds.py`
-(`how="left"`, so a miss is a blank margin rather than an error).
+**Three casing conventions for drug names are live at once** across these
+sources: the screen writes `PEMIGATINIB`, the Repurposing Hub writes
+`abacavir`, the scored benchmark tables write `Adagrasib`. Every drug-name join
+goes through one key function and every gene-symbol comparison through another,
+deliberately opposite, because lowercasing a short gene symbol turns it into an
+English word and `MET` then matches *metastasis*. A join that matches nothing
+at all is a hard error that prints a sample of names from each side: partial
+annotation is normal, total failure is a bug, and a pipeline that is orderly and
+wrong is worse than one that crashes.
 
-**And a crash that only became reachable once the controls joined.** With
-`control_role` populated, a control can reach the scored table with `NaN`
-selectivity -- the panel spread is `NaN` when a compound has no panel draws --
-and `int(NaN)` raised, killing the freeze at step 1 of 6. The remaining
-controls are exactly what distinguishes one bad compound from a bad run, and a
-traceback reports none of them, so an unscorable control is now named as the
-pipeline fault the surrounding note already describes and the rest still
-report. **No test covered `04_score.py` at all**, which is why eight suites
-passed over both defects; `tests/test_score.py` now runs the real script over a
-fixture with lowercase library names and a control with no panel draws, and
-`freeze.sh` runs it as step 0, before anything is written.
-
-**The reason it would have shipped is the message it printed.** "Asked for 36
-and found 2: the caps bind before the pool runs out, which is the intended
-behaviour" is true of the code and false of the situation, and reads as
-reassurance. A run that is orderly and wrong is worse than one that crashes.
-Three things changed: every drug-name join goes through
-`selection.drug_key` and every symbol comparison through `gene_key` (opposite
-conventions, deliberately -- lowercasing a short gene symbol makes it an
-English word); a library that matches **nothing** is now a hard error that
-prints a sample of names from each side, because partial annotation is normal
-and total failure is a bug; and the short-shortlist message now says *why* the
-caps bound, naming the mechanism-class count when every pick came from one
-class. The same guard covers a `--run-dir` that yields no rankings, which would
-otherwise score every compound at coherence 0.0 without saying so.
-
-The other occurrence that day was the `<=4`-character symbol rule in
-`verify_citation`, which is why the target-level citation rescue found nothing
-live. Both are case-sensitivity defects in a join; neither crashed; both
-produced a plausible number. The audit covered the Cmax dose gate in
-`04_score.py` (a total miss there returns `None` for every compound, which
-looks like "no clinical data" rather than a bug) and the positives check in
-`02_build_library.py`. `11_baseline_l1000.py`, `12b`, `13` and
-`12_compare_methods.py` already normalised.
-
-**One defect pattern, found twice, so it is worth naming: a failed row counted
-as a finished row.** The shortlist resume built its done-set from every
-journalled row, `ERROR` included, so a candidate whose retrieval timed out was
-skipped on every later run and the flakiness of a literature service quietly
-decided which compounds were in the measurement. The same mistake was written
-independently on the cluster side. Both are fixed. The rest of the tree was
-audited for it: the screen's per-compound checkpointing writes to
-`<drug>.jsonl.partial` and renames, so a half-written file never looks complete
-to a requeued job, and the retrieval cache stores through a `.tmp` and replaces.
-If you add a resume anywhere, make a failure *not* count as done.
+**A shell that waits on `pgrep -f "05_evidence.py"` waits on itself,** because
+the pattern matches the waiting command's own command line, so `until ! pgrep -f
+...` never goes false. Wait on a recorded PID, or on a pattern the waiter cannot
+satisfy.
 
 - **Regenerated SVGs always look modified.** Files written here get a C2PA
   provenance manifest appended and it differs on every write, so an identical
   figure is byte-different. Compare the markup, not the file hash, and do not
   commit a figure whose only change is that trailing `<metadata>` blob.
-- **`assets/preamble.txt` is the model card's prompt preamble, verified
-  word for word** (309 bytes). `cellgemma_screen/prompts.py` refuses a full
-  library run if that file is ever replaced by something carrying an
-  `# UNVERIFIED:` banner, because a wrong preamble does not raise an error --
-  it silently degrades every generation in the screen, and you would not find
-  out until the controls came back flat after a night of GPU time.
+- **`assets/preamble.txt` is the model card's prompt preamble, verified word for
+  word** (309 bytes). `cellgemma_screen/prompts.py` refuses a full library run
+  if that file is replaced by something carrying an `# UNVERIFIED:` banner,
+  because a wrong preamble does not raise an error, it silently degrades every
+  generation in the screen, and you would not find out until the controls came
+  back flat after a night of GPU time.
 - **Stage explicit paths rather than `git add -A`.** Several sessions wrote to
   this checkout at once; a blanket add sweeps another session's in-flight files
   into the commit.
