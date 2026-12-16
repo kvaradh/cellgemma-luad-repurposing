@@ -147,6 +147,23 @@ def screened_note(n_screened: int, n_library: int) -> str:
             "absent from the sample, not from the library.")
 
 
+def funnel(sel: "Selection", n_screened: int) -> str:
+    """Screened -> scorable -> not generic -> picked, with the reasons.
+
+    The pool is much smaller than the screen, and for a reason that is itself a
+    result: most approved drugs barely move the signature genes, so they cannot
+    be ranked at all. Printing the funnel stops the shortlist from looking like
+    a selection from everything screened.
+    """
+    unscorable = sum(1 for v in sel.rejected.values() if "not scorable" in v)
+    generic = sum(1 for v in sel.rejected.values() if "generic" in v)
+    pool = sum(sel.pool_sizes.values())
+    return (f"{n_screened} screened -> {n_screened - unscorable} scorable "
+            f"({unscorable} move too few signature genes to rank) -> {pool} "
+            f"after dropping {generic} whose response is mostly the generic "
+            f"programme -> {len(sel.picked)} selected")
+
+
 def selectivity_note(n_picked: int, pool_total: int) -> str:
     """What share of the selectable pool the shortlist actually is.
 

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cellgemma_screen.selection import (  # noqa: E402
     CONNECTIVITY_WEIGHT_CAP, Candidate, coherence, generic_fraction, priority,
-    screened_note, select, selectivity_note, thin_classes,
+    funnel, screened_note, select, selectivity_note, thin_classes,
 )
 
 
@@ -188,6 +188,30 @@ def test_small_sample_still_spreads_but_says_what_it_is():
           "flagged")
 
 
+def test_unscorable_shrinks_the_pool_and_is_never_a_zero():
+    """Measured on the first 320 discovery compounds: 186 (58%) move too few
+    signature genes to rank. The pool is therefore ~40% of what was screened,
+    and the share-of-pool figure must be computed against that, not against
+    everything screened -- otherwise a shortlist looks four times more
+    selective than it is."""
+    cands = []
+    for i in range(320):
+        cands.append(cand(f"d{i}", f"moa{i // 2}", f"S{i}",
+                          scorable=(i < 134), generic=0.0))
+    sel = select(cands, n=24, per_moa=2, per_scaffold=1)
+    pool = sum(sel.pool_sizes.values())
+    assert pool == 134, pool
+    assert all("not scorable" in sel.rejected[f"d{i}"] for i in range(134, 320))
+    # No unscorable compound reaches the picked set, at any connectivity.
+    assert all(c.scorable for c in sel.picked)
+    # 24 of 134 is 18%, not 24 of 320 which would read as 7.5%.
+    assert "18% of the pool" in selectivity_note(24, pool)
+    text = funnel(sel, 320)
+    assert "320 screened" in text and "134 scorable" in text
+    assert "186 move too few signature genes to rank" in text
+    print("  unscorable compounds shrink the pool and never enter the set")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -201,4 +225,5 @@ if __name__ == "__main__":
     test_partial_library_is_declared()
     test_thin_classes_are_named()
     test_small_sample_still_spreads_but_says_what_it_is()
+    test_unscorable_shrinks_the_pool_and_is_never_a_zero()
     print("All selection assertions passed.")
