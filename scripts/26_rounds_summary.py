@@ -70,6 +70,50 @@ def main() -> None:
     for (rd, reason), n in sorted(reasons.items()):
         print(f"  round {rd}  {reason:<28} {n}")
 
+    # WHAT CHANGES FROM ROUND TO ROUND. Round 1 is a fixed template, so the
+    # drug name is always in it; later rounds are written by the model and are
+    # told to search the target or pathway instead. Whether they do that --
+    # rather than rephrasing the same search -- is the question, and whether
+    # the drug name survives into the query is the cheap test for it.
+    rounds_of: dict[int, list[dict]] = {}
+    for r in graph:
+        steps, cur = [], None
+        for t in r["trace"]:
+            m = re.match(r"plan_query\[(\d+)\]: (.*)", t)
+            if m:
+                cur = {"rd": int(m.group(1)), "q": m.group(2),
+                       "drug": r["drug"], "new": 0, "kept": 0}
+                steps.append(cur)
+                rounds_of.setdefault(cur["rd"], []).append(cur)
+            elif cur:
+                m = re.match(r"retrieve: (\d+) new records", t)
+                if m:
+                    cur["new"] = int(m.group(1))
+                m = re.match(r"verify: (\d+) kept", t)
+                if m:
+                    cur["kept"] = int(m.group(1))
+        prev = 0
+        for st in steps:                      # kept is cumulative, so difference
+            st["gained"] = st["kept"] - prev
+            prev = st["kept"]
+
+    print("\nwhat the query looks like, by round:")
+    print("  round  queries  names the drug  0 new records  verified gained")
+    for rd in sorted(rounds_of):
+        qs = rounds_of[rd]
+        named = sum(1 for q in qs if q["drug"].lower()[:6] in q["q"].lower())
+        zero = sum(1 for q in qs if q["new"] == 0)
+        print(f"  {rd:>5}  {len(qs):>7}  {named:>14}  {zero:>13}"
+              f"  {mean([q['gained'] for q in qs]):>15.2f}")
+
+    added = [(q["drug"], q["rd"], q["gained"]) for rd in sorted(rounds_of)
+             for q in rounds_of[rd] if rd > 1 and q["gained"] > 0]
+    extra = sum(len(rounds_of[rd]) for rd in rounds_of if rd > 1)
+    print(f"\nextra rounds that added any verified citation: "
+          f"{len(added)} of {extra}")
+    for drug, rd, gain in added:
+        print(f"  {drug:<16} round {rd}  +{gain}")
+
     # An empty round is the cheap stopping signal this loop does not use.
     total = empty = 0
     for r in graph:
