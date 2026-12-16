@@ -161,3 +161,65 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# --- name joins and draw consensus (scripts/12_compare_methods.py) ----------
+# These exist because both directions of the name problem have already bitten
+# this project once each, in opposite ways, and a passing join looks identical
+# to a broken one from the outside.
+
+def _cmp_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "compare_methods",
+        Path(__file__).resolve().parent.parent / "scripts" / "12_compare_methods.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_salt_forms_are_reported_not_silently_merged():
+    """Tahoe holds separate wells for separate salts; a join must say so.
+
+    Within-pair agreement for a salt pair is 0.054 against 0.317 between
+    random compounds, so these are not replicates. Collapsing them to the
+    first row halves n while looking like a tidier join.
+    """
+    m = _cmp_module()
+    names = ["Trametinib", "Trametinib (DMSO_TF solvate)", "Erlotinib"]
+    groups, collisions = m.group_by_key(names, [1.0, -2.0, 0.5])
+    assert set(collisions) == {"trametinib"}
+    assert len(collisions["trametinib"]) == 2
+
+    base = m.resolve_collisions(groups, collisions, "t", "base")
+    assert base["trametinib"] == 1.0          # the unadorned form, stated
+    dropped = m.resolve_collisions(groups, collisions, "t", "drop")
+    assert "trametinib" not in dropped
+    assert dropped["erlotinib"] == 0.5
+    mean = m.resolve_collisions(groups, collisions, "t", "mean")
+    assert abs(mean["trametinib"] - (-0.5)) < 1e-9
+
+
+def test_cross_catalogue_names_still_meet():
+    """The other direction: CMap 'crizotinib' must reach Tahoe's salt form."""
+    m = _cmp_module()
+    assert m.normalise_name("Crizotinib (hydrochloride)") == \
+        m.normalise_name("crizotinib") == "crizotinib"
+    assert m.normalise_name("(R)-Verapamil (hydrochloride)") == \
+        m.normalise_name("Verapamil")
+
+
+def test_consensus_ranking_pools_draws_of_different_length():
+    """Position cannot be averaged across draws; percentile can.
+
+    Rank 200 means something different in a 400-gene draw and a 3,000-gene
+    one, so the consensus works on within-draw percentile. A gene missing
+    from a draw counts as the middle of that draw, not as absent.
+    """
+    m = _cmp_module()
+    short = ["A", "B", "C"]
+    long = ["A"] + [f"X{i}" for i in range(20)] + ["B", "C"]
+    out = m.consensus_ranking([short, long])
+    assert out[0] == "A" and out[-1] == "C"
+    # A gene seen in one draw of two cannot outrank one seen high in both.
+    assert out.index("A") < out.index("X0")
