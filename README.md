@@ -2156,84 +2156,168 @@ was expected. There is no meaningful cross-platform ceiling to hit, because the
 platforms do not agree. Quoting 0.51 without that context invites the question
 in review instead of answering it.
 
-### 1. Agreement — run, on a partial cache
+### 1. Agreement — run on the discovery arm
 
-**First result, n = 46.** The benchmark arm has scored 206 compounds, 46 of
-which also have a QC-passing measured A549 profile at the baseline's chosen
-configuration. Over those:
+**The arm matters and the first run used the wrong one.** The earlier numbers in
+this section (n = 46, Spearman +0.154) came from `benchmark_hits.csv`, which is
+the *benchmark* arm — the Tahoe-seen compounds run to measure recall. The
+screen the repurposing claim rests on is the *discovery* arm, and it is now at
+320 compounds in `discovery_hits.csv`. Everything below is that arm. The old
+numbers are kept at the end of this section rather than deleted, because the
+substitution is the kind of thing a reader should be able to check.
+
+**Only 134 of the 320 can be ranked at all.** 186 (58%) move fewer than five
+signature genes per draw and are flagged `scorable=False`. Scored anyway, their
+connectivity is an artefact of an almost-empty intersection and it places them
+mid-table, indistinguishable from a compound that was measured and found inert.
+So they are dropped before ranking, by default, and the count is printed. The
+benchmark arm's figure was 41% — the discovery library is worse because it is
+largely non-oncology, and non-oncology compounds do not move the genes a tumour
+signature is built from. That gap between arms is itself a finding about what a
+signature-based screen can and cannot be pointed at.
+
+**Result, n = 24** shared with a measured A549 profile at the baseline's chosen
+configuration:
 
 | | value |
 |---|---:|
-| Spearman | **+0.154** |
-| 95% CI (bootstrap, 2,000 resamples) | −0.129 to +0.416 |
-| Kendall tau | +0.100 |
+| Spearman | **+0.045** |
+| 95% CI (bootstrap, 2,000 resamples) | −0.408 to +0.497 |
+| Kendall tau | +0.043 |
+| Pearson r | +0.198 |
 
-**The interval includes zero.** The two methods agree no better than chance on
-the evidence so far, and this is exactly what was predicted and written down
-before the comparison ran — the platform CellGemma learned from and the platform
-it is scored against agree at 0.01 with each other, so there is little room for
+**No detectable agreement**, and the interval is far too wide to say anything
+else — p(rho ≤ 0) = 0.42. This is what was predicted and written down before the
+comparison ran: the platform CellGemma learned from and the platform it is
+scored against agree with *each other* at +0.010, so there is little room for
 their derived rankings to agree.
 
-**n = 46 is underpowered and that is not a complaint, it is a number**:
-detecting a correlation of this size at 80% power needs **n ≈ 328**. The
-discovery screen will supply more. Reporting the point estimate without the
-interval would be the mistake here.
+**n = 24 is underpowered, and the target moved.** Detecting a correlation of
+this size at 80% power needs **n ≈ 328 scorable compounds**, which at a 42%
+scorable rate means roughly **800 compounds screened**, not 328. That is the
+honest version of the earlier estimate.
 
-Every compound in this comparison is category A — Tahoe-seen. Categories B and C
-are both empty so far, because the benchmark arm deliberately ran the training
-compounds first. **The interesting comparison is still ahead**: category B, seen
-on L1000 but not Tahoe, is where the question of transferable biology actually
-lives.
+**Category B has opened.** Stratified by what the model had already seen:
 
-### 2. Hit overlap — run, and it is chance
+| category | n | Spearman |
+|---|---:|---:|
+| A — in Tahoe (recall) | 8 | +0.238 |
+| B — L1000 only (the interesting one) | 16 | +0.050 |
+| C — neither | 0 | — |
+
+Category B is now two-thirds of the overlap, where in the benchmark arm it was
+empty. B is the nearest measurable thing to generalisation: seen, but seen on
+another platform under other conditions. Both strata are far too small to
+separate, and the A row sitting above the B row at n = 8 is not evidence of
+anything yet.
+
+### 1b. Gene-level agreement — run for the first time
+
+This is the comparison that was blocked on the raw run cache, and the cache has
+landed: 123 compounds of per-draw JSONL, 30 draws each. **32 of them have a
+measured A549 L1000 profile for the same molecule.** Predicted gene ordering
+against measured gene ordering, over the ~5,000 genes they share:
+
+| | Spearman rho |
+|---|---:|
+| median | **−0.007** |
+| 25th–75th pct | −0.054 to +0.052 |
+| fraction > 0 | 0.47 |
+| median, single draw instead of the consensus | −0.007 |
+
+**Read it against the right thing.** Not 1.0 — against what a *real experiment*
+scores on the same test. Tahoe's own measured A549 responses correlate with
+L1000's at a median **+0.006** over all genes (n = 158). A prediction and a
+plate somebody ran land in the same place: indistinguishable from zero. What
+fails on this test is the bridge between two platforms, not the model — the same
+conclusion the retrieval control reached from the opposite direction, and now
+confirmed at the level of individual genes rather than compound rankings.
+
+**Depth does not help here either.** The consensus over 30 draws and the first
+draw alone agree to three decimal places. The benchmark arm found the same thing
+by comparing 1 draw with 30 on a different statistic; this is an independent
+route to it. Draws buy ranking stability, not accuracy.
+
+The consensus pools draws on within-draw *percentile*, not position: rank 200
+means different things in a 400-gene draw and a 3,000-gene one, and a gene a
+draw never mentions counts as that draw's middle rather than as absent.
+
+### 2. Hit overlap — chance, where it is measurable at all
 
 | top k | in both | expected by chance | Jaccard |
 |---:|---:|---:|---:|
-| 5 | 1 | 0.5 | 0.11 |
-| 10 | 1 | 2.2 | 0.05 |
-| 15 | 6 | 4.9 | 0.25 |
-| 25 | 15 | 13.6 | 0.43 |
+| 5 | 2 | 1.0 | 0.25 |
+| 10 | 5 | 4.2 | 0.33 |
+| 15 | 9 | 9.4 | 0.43 |
+| 25 | 24 | 24.0 | 1.00 |
 
-Overlap tracks chance at every cut-off. The top-25 row looks impressive at a
-Jaccard of 0.43 and is not: 25 of 46 shared compounds is more than half the
-list, so most of the agreement is arithmetic rather than biology. **A top-k
-comparison needs roughly 10k shared compounds to mean anything**, so k = 25
-needs about 250 and k = 10 needs about 100. Neither is available yet.
+Overlap tracks chance at every cut-off that is not degenerate, and **the k = 25
+row is degenerate**: with 24 shared compounds a top-25 list is every compound,
+so a Jaccard of 1.00 is arithmetic and nothing else. It is printed rather than
+hidden because a reader scanning for the biggest number would otherwise find it
+and believe it. **A top-k comparison needs roughly 10k shared compounds**, so
+k = 10 needs about 100 and k = 25 about 250. Neither is available yet.
+
+### A name join can break in both directions, and it did
+
+Worth recording as a method note, because the two failures look identical from
+the outside and point opposite ways.
+
+Tahoe writes `Crizotinib (hydrochloride)`, CMap writes `crizotinib`. Joined on
+the raw string, the first run of this comparison matched **4 compounds** and
+reported a confident-looking **+0.80**. So the join normalises: salts, stereo
+prefixes and punctuation are stripped.
+
+But Tahoe *also* holds `crizotinib`, `(S)-Crizotinib` and
+`Crizotinib (hydrochloride)` as three separate wells with three separate
+measurements, and `Trametinib` beside `Trametinib (DMSO_TF solvate)` — 20 such
+collisions among its 379 compounds. Within-pair agreement for a salt pair is
+0.054, against 0.317 between random compounds, so these are not replicates of
+one experiment. Normalising and keeping whichever row came first is the same
+error wearing a cleaner face: it quietly halves n while looking like a tidier
+join.
+
+So the join groups by normalised name, **names every collision in the report**,
+and resolves it by a stated policy (`--salt-policy base|drop|mean`, default
+`base` = the unadorned form). The compound-level tables above have no collisions
+at all; the exposure is on the Tahoe side.
+
+**The already-published numbers were audited for this.** Tahoe rows were always
+grouped on the raw name in `16_platform_agreement.py` and `19_retrieval_control.py`,
+so no measurements were ever merged — but two wells of one molecule can share one
+L1000 consensus profile, which is mild pseudo-replication in the n. Restricting
+to one well per molecule:
+
+| | as published | one well per molecule |
+|---|---:|---:|
+| A549 platform agreement, median Spearman | +0.010 (n=158) | +0.009 (n=150) |
+| HT-29 platform agreement | +0.000 (n=188) | −0.001 (n=173) |
+| retrieval control, A549 mean | 0.610 (n=157) | 0.610 (n=149) |
+| retrieval control, HT-29 mean | 0.540 (n=188) | 0.531 (n=173) |
+
+Nothing moves by more than 0.009. The numbers stand; the check is recorded
+because "it did not matter" is only worth something if someone looked.
 
 ### What each comparison needs before it is quotable
 
 | comparison | needs | have | status |
 |---|---|---|---|
 | 3 — coverage | library + L1000 only | — | **done**, no screen needed |
-| 1 — rank agreement | ≈328 shared compounds | 46 | underpowered, interval includes zero |
-| 2 — hit overlap | ≈10× the top-k cut | 46 | chance at every k |
-| 1b — gene-level agreement | the raw run cache (`--cellgemma-run-dir`), not the hit table | — | **not possible yet** |
-
-The last row is the one that matters most and the one the hit table cannot
-supply. Comparing predicted against measured *gene* rankings is the only
-comparison that tests whether the model predicts a response rather than ranks
-one, and it needs the per-compound JSONL rather than a summary score. If one
-thing comes off the cluster next, it should be that.
+| 1 — rank agreement | ≈328 scorable ⇒ ≈800 screened | 24 scorable of 320 | underpowered, interval spans zero |
+| 1b — gene-level | the raw run cache | 123 compounds, 32 matched | **run**; at the cross-platform floor |
+| 2 — hit overlap | ≈10× the top-k cut | 24 | chance where not degenerate |
 
 Nothing here needs the *full* library to mean something. The library order was
 shuffled with a recorded seed, so any prefix is an unbiased random sample, and
 every number above is reported with its n.
 
-### Superseded: what this section said before the cache landed
+### Superseded: the benchmark-arm run of this comparison
 
-Pending the CellGemma screen cache and the TCGA signature. Two numbers are
-computed when they land: Spearman over compound-level connectivity, and the
-stricter one, Spearman between the predicted and measured **gene** rankings of
-the same molecule. A method can order compounds correctly while getting the
-genes wrong, and only the second number separates prediction from a lucky
-summary statistic.
-
-**Hit overlap, as originally planned.** Pending the fuller cache. When it runs, overlap is measured only over compounds
-both methods score, so a coverage difference cannot masquerade as disagreement,
-and the compounds each method finds alone are classified against a fixed,
-auditable list of mechanism classes with a prior in lung adenocarcinoma. An LLM
-is deliberately not asked which hit is more plausible: it will write a convincing
-lung-cancer rationale for almost any molecule, so prose is not evidence.
+Kept because the substitution should be checkable. Over 46 compounds of
+`benchmark_hits.csv`: Spearman **+0.154**, bootstrap 95% CI −0.129 to +0.416,
+Kendall +0.100; top-k overlap 1/5, 1/10, 6/15, 15/25 against 0.5, 2.2, 4.9, 13.6
+expected. Every compound was category A. Same conclusion, wrong arm, and run
+without the `scorable` filter — which on that arm would have removed 41%.
 
 ### 3. Coverage — measured, and it is the real argument
 

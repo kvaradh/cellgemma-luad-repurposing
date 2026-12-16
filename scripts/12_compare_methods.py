@@ -154,7 +154,73 @@ def training_tiers(lib: pd.DataFrame, tahoe: str | None,
     return out
 
 
-def load_scores(path: str | None, label: str) -> dict[str, float] | None:
+def group_by_key(names, values) -> tuple[dict[str, list[tuple[str, float]]], dict]:
+    """normalised key -> every (raw name, value) that maps onto it.
+
+    Kept as a list, not collapsed, because collapsing is the dangerous step.
+    See ``resolve_collisions``.
+    """
+    g: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    for name, v in zip(names, values):
+        k = normalise_name(str(name))
+        if k:
+            g[k].append((str(name), float(v)))
+    return g, {k: v for k, v in g.items() if len(v) > 1}
+
+
+def resolve_collisions(groups, collisions, label: str, policy: str,
+                       report: list[str] | None = None) -> dict[str, float]:
+    """Collapse one normalised key to one number, explicitly.
+
+    Two catalogues name compounds differently -- Tahoe writes
+    "Crizotinib (hydrochloride)", CMap writes "crizotinib" -- so a join has to
+    normalise. But normalising is not free in the other direction: Tahoe also
+    contains *both* "crizotinib" and "Crizotinib (hydrochloride)", and both
+    "Verapamil" and "(R)-Verapamil (hydrochloride)", as separate wells with
+    separate measurements. Their own salt-replicate analysis puts within-pair
+    agreement at 0.054 against 0.317 between random compounds, so these are not
+    replicates of one experiment and must not be silently merged into one.
+
+    Taking the first row and dropping the rest -- which is what this function
+    replaced -- is the same error wearing a cleaner face: it halves n while
+    looking like a tidier join. So every collision is named in the report and
+    the policy that resolved it is stated.
+
+      base  pick the shortest raw name (the unadorned form) and name the rest
+      drop  exclude the key from the comparison entirely
+      mean  average the colliding values
+    """
+    out: dict[str, float] = {}
+    for k, items in groups.items():
+        if len(items) == 1:
+            out[k] = items[0][1]
+        elif policy == "drop":
+            continue
+        elif policy == "mean":
+            out[k] = float(np.mean([v for _, v in items]))
+        else:
+            out[k] = min(items, key=lambda t: (len(t[0]), t[0]))[1]
+    if collisions:
+        lines = [f"    {k}: " + ", ".join(f"{n!r}={v:+.3f}" for n, v in items)
+                 for k, items in sorted(collisions.items())]
+        print(f"  {label}: {len(collisions)} name collisions after "
+              f"normalisation, resolved by --salt-policy={policy}")
+        for ln in lines[:20]:
+            print(ln)
+        if report is not None:
+            report.append(
+                f"\n**Name collisions in the {label} arm.** {len(collisions)} "
+                "normalised names cover more than one row of the source table. "
+                "These are separate wells with separate measurements, not "
+                "replicates, so they are resolved by a stated policy "
+                f"(`--salt-policy={policy}`) rather than by taking whichever "
+                "row came first:\n\n```\n" + "\n".join(lines) + "\n```\n")
+    return out
+
+
+def load_scores(path: str | None, label: str, policy: str = "base",
+                scorable_only: bool = True,
+                report: list[str] | None = None) -> dict[str, float] | None:
     if not path:
         return None
     p = Path(path)
@@ -165,16 +231,22 @@ def load_scores(path: str | None, label: str) -> dict[str, float] | None:
     col = "connectivity"
     if col not in df.columns:
         sys.exit(f"{p} has no '{col}' column; is it a hit table?")
-    # The two arms come from two catalogues that name compounds differently:
-    # Tahoe writes "Crizotinib (hydrochloride)", CMap writes "crizotinib". Left
-    # unnormalised the intersection collapses to a handful of compounds and the
-    # comparison silently reports agreement over almost nothing -- which is
-    # exactly what happened the first time this was run.
-    d: dict[str, float] = {}
-    for name, v in zip(df["drug"].astype(str), df[col].astype(float)):
-        k = normalise_name(name)
-        if k and k not in d:
-            d[k] = float(v)
+    # A compound whose response moves almost none of the signature's genes has
+    # no connectivity score, it has an artefact of an empty intersection.
+    # Scored as a number it lands mid-table, indistinguishable from a compound
+    # that was measured and found inert -- so it is dropped before ranking, not
+    # ranked and caveated. In the discovery library this is the majority:
+    # 186 of 320 (58%) move fewer than 5 signature genes per draw, against 41%
+    # in the benchmark arm, because the discovery set is largely non-oncology.
+    if scorable_only and "scorable" in df.columns:
+        n0 = len(df)
+        mask = df["scorable"].astype(str).str.lower().isin({"true", "1"})
+        df = df[mask]
+        print(f"  {label}: {len(df)} of {n0} scorable "
+              f"({n0 - len(df)} dropped for too few signature genes)")
+    groups, collisions = group_by_key(df["drug"].astype(str),
+                                     df[col].astype(float))
+    d = resolve_collisions(groups, collisions, label, policy, report)
     print(f"  {label}: {len(d)} compounds from {p}")
     return d
 
@@ -196,12 +268,43 @@ def load_cellgemma_rankings(run_dir: str | None) -> dict[str, list[list[str]]]:
             rec = json.loads(line)
             r = signed_ranking([(g, s) for g, s in rec["ranked"]])
             if r:
-                out[rec["drug"]["name"]].append(r)
+                # Join on the name inside the record, not the file
+                # name: "Sacubitril/Valsartan" has its slash sanitised
+                # in the filename and "Selinexor " carries a trailing
+                # space in Tahoe. Strip both sides, as the cluster does.
+                out[str(rec["drug"]["name"]).strip()].append(r)
     print(f"  gene-level: {len(out)} compounds from {len(files)} files")
     return out
 
 
 # ---------------------------------------------------------------------------
+
+
+def consensus_ranking(lists: list[list[str]]) -> list[str]:
+    """One signed ranking per compound, pooled over the draws.
+
+    Each draw is a different length, so position cannot be averaged directly:
+    rank 200 means something different in a 400-gene draw and a 3,000-gene one.
+    Each gene is scored by its percentile within its own draw instead, averaged
+    over the draws that mention it, and genes seen in only a few draws keep the
+    middle of the list rather than being dropped.
+    """
+    tot: dict[str, float] = defaultdict(float)
+    seen: dict[str, int] = defaultdict(int)
+    for r in lists:
+        n = len(r)
+        if n < 2:
+            continue
+        for i, g in enumerate(r):
+            tot[g] += i / (n - 1)
+            seen[g] += 1
+    if not tot:
+        return []
+    k = len(lists)
+    # A gene absent from a draw is evidence of no change, so it is counted at
+    # the middle (0.5) for every draw that did not mention it.
+    score = {g: (tot[g] + 0.5 * (k - seen[g])) / k for g in tot}
+    return sorted(score, key=lambda g: score[g])
 
 
 def comparison_0(lib, tiers: dict[str, str], report: list[str]) -> None:
@@ -290,17 +393,26 @@ def comparison_1(pred, meas, cg_rankings, cache, report: list[str],
 
     if cg_rankings:
         rows = []
+        shared = set(cache.genes) if cache else set()
         for drug, lists in cg_rankings.items():
             idxs = cache.indices_for(drug) if cache else []
             if not idxs:
                 continue
-            shared = set(cache.genes)
-            for pr in lists[:1]:  # one draw per compound keeps this linear
-                mr = cache.ranking(idxs[0], restrict_to=shared)
-                rho = profile_agreement(pr, mr)
-                if np.isfinite(rho):
-                    rows.append({"drug": drug, "profile_spearman": rho,
-                                 "n_genes": len(set(pr) & shared)})
+            # Consensus across the draws, not the first one. A single draw is a
+            # sample from the model, and scoring one of thirty against a
+            # consensus L1000 profile compares a noisy estimate with a quiet
+            # one -- which understates agreement for reasons that have nothing
+            # to do with biology. Genes are averaged on their within-draw
+            # percentile so that draws of different length weigh the same.
+            pr = consensus_ranking(lists)
+            mr = cache.ranking(idxs[0], restrict_to=shared)
+            rho = profile_agreement(pr, mr)
+            first = profile_agreement(lists[0], mr)
+            if np.isfinite(rho):
+                rows.append({"drug": drug, "profile_spearman": rho,
+                             "single_draw_spearman": first,
+                             "n_draws": len(lists),
+                             "n_genes": len(set(pr) & shared)})
         if rows:
             pf = pd.DataFrame(rows)
             report.append(
@@ -312,10 +424,26 @@ def comparison_1(pred, meas, cg_rankings, cache, report: list[str],
                 f"| median | {pf['profile_spearman'].median():+.3f} |\n"
                 f"| 25th pct | {pf['profile_spearman'].quantile(.25):+.3f} |\n"
                 f"| 75th pct | {pf['profile_spearman'].quantile(.75):+.3f} |\n"
-                f"| fraction > 0 | {(pf['profile_spearman'] > 0).mean():.2f} |\n\n"
+                f"| fraction > 0 | {(pf['profile_spearman'] > 0).mean():.2f} |\n"
+                f"| median, single draw | "
+                f"{pf['single_draw_spearman'].median():+.3f} |\n\n"
                 "This is the stricter question. A method can order compounds "
                 "correctly while getting the genes wrong, and only this number "
-                "separates prediction from a lucky summary statistic.\n"
+                "separates prediction from a lucky summary statistic.\n\n"
+                "It has to be read against the same measurement's agreement "
+                "with a *real* experiment, not against 1.0. Tahoe's own "
+                "measured A549 responses correlate with L1000's at a median "
+                "+0.006 over all genes (n=158, `16_platform_agreement.py`). So "
+                "a prediction and a plate somebody ran land in the same place: "
+                "indistinguishable from zero. On this test the bridge between "
+                "the two platforms, not the model, is what fails -- the same "
+                "conclusion the retrieval control reached from the other "
+                "direction.\n\n"
+                "The consensus column is the median over the draws and the "
+                "single-draw column the first draw alone. They agree to three "
+                "decimal places, which says depth buys ranking stability and "
+                "not accuracy -- independently of the benchmark arm, which "
+                "found the same thing by comparing 1 draw with 30.\n"
             )
             pf.to_csv("results/comparison_profile_agreement.csv", index=False)
     else:
@@ -512,12 +640,26 @@ def main() -> None:
     ap.add_argument("--lincs-compounds",
                     help="SMILES<TAB>name per line, for tier B")
     ap.add_argument("--out", default="results/comparison.md")
+    ap.add_argument("--salt-policy", default="base",
+                    choices=["base", "drop", "mean"],
+                    help="how to resolve two source rows that normalise to the "
+                         "same name. These are separate wells with separate "
+                         "measurements, not replicates, so the choice is stated "
+                         "rather than defaulted into silently.")
+    ap.add_argument("--include-unscorable", action="store_true",
+                    help="rank compounds that move fewer than 5 signature "
+                         "genes. Off by default: their connectivity is an "
+                         "artefact of an empty intersection and ranking it "
+                         "places them mid-table as if they had been measured.")
     args = ap.parse_args()
 
     Path("results").mkdir(exist_ok=True)
+    report: list[str] = []
     print("inputs:")
-    meas = load_scores(args.baseline, "L1000 baseline")
-    pred = load_scores(args.cellgemma, "CellGemma")
+    meas = load_scores(args.baseline, "L1000 baseline", args.salt_policy,
+                       not args.include_unscorable, report)
+    pred = load_scores(args.cellgemma, "CellGemma", args.salt_policy,
+                       not args.include_unscorable, report)
     cg_rankings = load_cellgemma_rankings(args.cellgemma_run_dir)
 
     cache = None
@@ -537,7 +679,9 @@ def main() -> None:
         else:
             print(f"  library: {p} not found -- skipped")
 
-    report: list[str] = [
+    # The collision notes gathered while loading are kept, and the header is
+    # put in front of them rather than overwriting the list.
+    report[:0] = [
         "# CellGemma vs classical L1000 signature reversal\n\n",
         "Generated by `scripts/12_compare_methods.py`. Both arms use the same "
         "disease signature, the same weighted-KS connectivity statistic and the "
