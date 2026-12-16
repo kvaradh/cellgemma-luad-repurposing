@@ -13,6 +13,7 @@ the graph existing at all:
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -107,8 +108,9 @@ def main() -> int:
     ok9 = check_targets_are_opt_in()
     ok10 = check_dossier_labels_target_level_sources()
     ok11 = check_setup_failures_are_not_candidates()
+    ok12 = check_health_check_verdicts()
 
-    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]
+    oks = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12]
     print("\nAll agent assertions passed." if all(oks) else "\nFAILURES above.")
     return 0 if all(oks) else 1
 
@@ -570,6 +572,67 @@ def check_setup_failures_are_not_candidates() -> bool:
 
     if ok:
         print("  ok: no key fails before the loop; an auth error stops the run")
+    return ok
+
+
+def check_health_check_verdicts() -> bool:
+    """The health check must not confuse an outage with an empty result set.
+
+    This regresses a real bug. The first version reported "the control query is
+    correctly empty" when the control query had in fact TIMED OUT -- asserting
+    the one thing the script exists to establish, from a probe that never
+    answered. Distinguishing a dead service from a genuinely silent literature
+    is the whole job, so a wrong word there is worse than no check at all.
+    """
+    print("\ncheck: health check verdicts tell an outage from an empty answer")
+    import importlib.util
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    spec = importlib.util.spec_from_file_location(
+        "pmc_health", os.path.join(here, "scripts", "29_pmc_health.py"))
+    hc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hc)
+    ok = True
+
+    def fake(probe_results, control):
+        """Replace probe() with a canned sequence: probes then the control."""
+        seq = list(probe_results) + [control]
+        it = iter(seq)
+        hc.probe = lambda *a, **k: next(it)
+
+    full = {"ok": True, "status": 200, "seconds": 1.0, "n": 8}
+    empty = {"ok": True, "status": 200, "seconds": 1.0, "n": 0}
+    dead = {"ok": False, "status": 503, "seconds": 1.0, "error": "HTTP 503"}
+    n = len(hc.PROBES)
+
+    cases = [
+        ("all probes full, control empty", [full] * n, empty, 0, "VERDICT: START"),
+        ("all probes dead", [dead] * n, dead, 2, "DO NOT START"),
+        ("probes full but control unanswered", [full] * n, dead, 0,
+         "control query did not answer"),
+        ("service answers everything with nothing", [empty] * n, empty, 2,
+         "cannot be empty"),
+        ("majority of probes failed", [dead] * (n - 1) + [full], dead, 2,
+         "VERDICT: WAIT"),
+    ]
+    for name, probes, control, want_status, want_text in cases:
+        fake(probes, control)
+        status, lines = hc.check()
+        text = "\n".join(lines)
+        if status != want_status:
+            print(f"  FAIL: {name}: exit {status}, expected {want_status}")
+            ok = False
+        if want_text not in text:
+            print(f"  FAIL: {name}: verdict does not say {want_text!r}")
+            ok = False
+        # The specific bug: never claim the control was empty unless it was.
+        if not control["ok"] and "correctly empty" in text:
+            print(f"  FAIL: {name}: claims the control was empty, but it "
+                  f"never answered")
+            ok = False
+
+    if ok:
+        print("  ok: outage, empty-but-answering and genuine silence are "
+              "reported as three different things")
     return ok
 
 

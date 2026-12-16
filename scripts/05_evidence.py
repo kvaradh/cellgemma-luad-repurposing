@@ -107,6 +107,39 @@ def preflight(model: str) -> None:
         raise SystemExit("--model is empty")
 
 
+def literature_preflight() -> None:
+    """Warn, never block, if Europe PMC is unwell. Costs nothing.
+
+    DELIBERATELY NOT A HARD STOP. A degraded service is still worth running
+    against: a failed candidate becomes an ERROR row, the journal keeps every
+    row that did succeed, and a rerun pays only for the failures. Refusing to
+    start on the night before a deadline would be the wrong trade. What this
+    buys is knowing BEFORE forty minutes of the hour have gone.
+
+    scripts/29_pmc_health.py is the same check, standalone, so it can be rerun
+    while waiting without touching the pass.
+    """
+    import subprocess
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        r = subprocess.run(
+            [sys.executable, os.path.join(here, "scripts", "29_pmc_health.py"),
+             "--quiet"],
+            capture_output=True, text=True, timeout=180)
+    except Exception as e:                                   # noqa: BLE001
+        print(f"literature health check could not run ({type(e).__name__}); "
+              f"continuing.\n")
+        return
+    line = (r.stdout or r.stderr).strip().splitlines()
+    line = line[-1] if line else "(no output)"
+    print(f"literature service: {line}")
+    if r.returncode != 0:
+        print("  Running anyway. Failures become ERROR rows and a rerun pays "
+              "only for those.")
+        print("  Recheck with: python3 scripts/29_pmc_health.py")
+    print()
+
+
 def ask_llm(prompt: str, model: str, max_tokens: int = 2000,
             retries: int = 3) -> str:
     """One non-iterative call. Deliberately not a loop -- see the baselines.
@@ -426,6 +459,7 @@ def main() -> None:
     # BEFORE the retrieval cache is opened and before any search runs, because
     # the point is to fail without spending anything.
     preflight(args.model)
+    literature_preflight()
     if args.query_cache:
         n_cached = enable_query_cache(args.query_cache)
         print(f"retrieval cache: {args.query_cache} ({n_cached} queries held)")
