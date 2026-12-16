@@ -47,11 +47,17 @@ Deciding whether any of those candidates is worth a bench experiment means
 reading the literature, and that is harder than it sounds, because a genuine
 repurposing candidate is by definition one nobody has written about. Asking "is
 there published evidence this drug works in this disease" rewards drugs that
-have already been tried. So the question was split into two that are not
-circular: does the drug engage its target, which is settled pharmacology, and
-does that target matter in this disease, which is published independently of any
-drug. The agent that does this is built with LangGraph as a loop with explicit
-state. It plans a search, retrieves papers from Europe PMC, checks that each
+have already been tried. So the agent is built to keep two questions apart
+rather than collapse them into that one: does the drug engage its target, which
+is settled pharmacology, and does that target matter in this disease, which is
+published independently of any drug. It is barred from treating "already in
+trials for lung cancer" as evidence, since that is the signal being validated
+and cannot also be an input. The two kinds of source are retrieved, verified and
+labelled separately, and a paper that names only the target is reported as
+evidence about the target rather than about the drug. The run that produced the
+candidate dossier below asked the drug-level question only; a second run over
+the same 36 candidates exercised the target-level half, and both are reported.
+The agent itself is built with LangGraph as a loop with explicit state. It plans a search, retrieves papers from Europe PMC, checks that each
 paper actually supports the claim before it counts, judges the evidence,
 criticises its own judgement, and decides whether to search again. It was then
 measured rather than demonstrated: against a single-pass baseline, against a
