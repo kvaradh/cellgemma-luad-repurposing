@@ -182,6 +182,12 @@ def run_arms(arms: dict, panel, llm, key: str,
                 "n_citations": len(cites),
                 "n_dropped": res.get("n_dropped", 0),
                 "rounds": res.get("round", 1),
+                # The full query text of every round. The trace truncates each
+                # query to 70 characters for readability, which makes a logged
+                # run impossible to replay -- and replaying the queries against
+                # Europe PMC is free, so that truncation was the only thing
+                # standing between us and a no-cost retrieval experiment.
+                "queries": res.get("queries", []),
                 # Nonzero means a retrieval round failed while earlier rounds
                 # had already found citations, so the verdict rests on an
                 # INCOMPLETE search. Carried into the row and the dossier

@@ -444,6 +444,61 @@ reported verdict was decided by when the critic happened to stop, not by what
 the search found. On the merits PLAUSIBLE is the better-supported label, and
 the run that reached it had seen no more evidence than the run that did not.
 
+##### What the agent actually does differently in round 2 and round 3
+
+A loop is only adaptive if the second search is a *different* search. **Round 1
+is a fixed template** -- `"<drug>" AND ("lung adenocarcinoma" OR NSCLC OR "lung
+cancer")` -- deliberately, so that every drug enters on identical terms and the
+single-pass baseline is a fair comparison. **Rounds 2 and 3 are written by the
+model**, which is shown the queries already tried, the current verdict and the
+critique, and told to search the drug's molecular target or pathway rather than
+the drug name.
+
+It does that, and more literally than expected. From `26_rounds_summary.py`:
+
+| round | queries | names the drug | returned 0 new records | verified citations gained |
+|---|---:|---:|---:|---:|
+| 1 | 54 | 54 | 0 | 2.48 |
+| 2 | 44 | 2 | 5 | 0.30 |
+| 3 | 34 | 4 | 19 | 0.15 |
+
+**Round 2 drops the drug name in 42 of 44 cases** and searches the mechanism
+instead. These are real examples, not paraphrases:
+
+| drug | round 1 | round 2 | round 3 |
+|---|---|---|---|
+| venetoclax | `"venetoclax" AND (lung…)` | `("BCL-2" OR BCL2 OR "BH3 mimetic" OR "MCL-1")` | `("ABT-199" OR "ABT-737" OR navitoclax OR BCL2L1 …)` |
+| atorvastatin | `"atorvastatin" AND (lung…)` | `("HMG-CoA reductase" OR HMGCR OR "mevalonate pathway")` | `("protein prenylation" OR geranylgeranylation …)` |
+| azacitidine | `"azacitidine" AND (lung…)` | `("DNMT1" OR "DNMT3A" OR "DNA hypermethylation")` | `("viral mimicry" OR "endogenous retrovirus" OR "dsRNA sensing")` |
+| docetaxel | `"docetaxel" AND (lung…)` | `("class III beta-tubulin" OR TUBB3 …)` | `("STMN1" OR stathmin OR MAPT OR ABCB1 OR "P-glycoprotein")` |
+
+So the progression is **drug name -> primary target or pathway -> downstream
+mechanism or resistance biology**, and round 3 sometimes falls back to drug
+synonyms (`desloratadine`, `SU11248`, `ABT-199`). That is a recognisable search
+strategy, not rephrasing, and it is more than was asked of it.
+
+**And it almost never pays.** Of the 78 extra rounds across the panel, **12
+added even one verified citation**, and seven of those twelve are approved NSCLC
+drugs -- osimertinib, capmatinib, sotorasib, crizotinib, pemetrexed -- which are
+the compounds that needed the extra search least. Round 3 returned no new
+records at all in 19 of 34 attempts.
+
+**The reason is structural, and it is the single most useful thing measured
+here.** `verify_citation` requires the title or abstract to mention the drug
+*or its target*, and the evaluation never passes a target -- `run_arms` calls
+`fn(llm, r.drug)` with no target list, so the panel CSV has no target column to
+supply one. The adaptive step is therefore searching for target-level papers
+that the verifier is configured to reject, because they do not name the drug.
+**The loop's two halves work against each other**: the planner is told to leave
+the drug name behind and the verifier insists on it. That explains both the
+0.30/0.15 citation yield and why the rejected-citation count climbs to 15 per
+drug at the cap while the verified count falls to 1.8.
+
+It also means **the cap is not the binding constraint**. Raising `MAX_ROUNDS`
+would buy more target-level searches whose results cannot pass verification.
+[`docs/cap-sweep-design.md`](docs/cap-sweep-design.md) sets out what to fix
+first and how to test it for nothing.
+
 **The drugs that ran longest are also the unstable ones.** All three
 disagreements between the graph arm and the single pass sit at two rounds or
 more: loratadine PLAUSIBLE -> STRONG (3 rounds), docetaxel WEAK ->
@@ -550,6 +605,8 @@ README.md            this file: gap, approach, method, how to run it
 docs/results.md      the evidence for every result the README states in one line
 docs/loratadine_trace.md  one candidate's two runs node by node: why the same
                      evidence produced two different labels
+docs/cap-sweep-design.md  whether more rounds would help, and the free
+                     experiment to run before paying to find out
 docs/publishing-checklist.md  the repository practices used here, with sources
 FINDINGS.md          the lab notebook, in the order things were measured, with
                      the wrong earlier versions kept and marked
@@ -699,6 +756,7 @@ one everything else depends on.
 | that the selector cannot become a top-N | `python3 tests/test_selection.py` |
 | the agent's evaluation panel and its labels | [`assets/evidence_panel.csv`](assets/evidence_panel.csv) |
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
+| what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
 
 ### Where each step runs
