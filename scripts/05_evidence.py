@@ -73,6 +73,40 @@ def smoke() -> int:
 REFUSED = "__REFUSED__"
 
 
+# Exception types that mean the run is MISCONFIGURED rather than unlucky. The
+# per-candidate try/except exists for transient faults -- a timeout, a refusal,
+# an unparseable reply -- and turning one of those into an ERROR row keeps the
+# other 23 candidates alive. A missing API key is not that: without the key
+# every candidate fails identically, so the broad except turns one mistake into
+# 24 ERROR rows, an all-errors dossier, and a bill for every retrieval that ran
+# before each model call. Measured in a shell with the key unsourced.
+FATAL_SETUP = ("AuthenticationError", "PermissionDeniedError", "NotFoundError",
+               "ModuleNotFoundError", "ImportError")
+
+
+def preflight(model: str) -> None:
+    """Fail before the loop on anything that would fail on every candidate.
+
+    Checked here rather than on the first candidate because the first candidate
+    has already paid for its literature search by the time the model is called.
+    Cheap, offline, and deliberately not a test call: a ping would cost money
+    and still not prove the model name is right for the whole run.
+    """
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise SystemExit(
+            "ANTHROPIC_API_KEY is not set, so every candidate would fail "
+            "identically and the dossier would be all errors. Source the key "
+            "first:\n    source ~/.cellgemma.env\n"
+            "This pass runs on a laptop; api.anthropic.com is blocked from the "
+            "cluster.")
+    import importlib.util
+    if importlib.util.find_spec("anthropic") is None:
+        raise SystemExit("the anthropic package is not installed. "
+                         "pip install -r requirements.txt")
+    if not model:
+        raise SystemExit("--model is empty")
+
+
 def ask_llm(prompt: str, model: str, max_tokens: int = 2000,
             retries: int = 3) -> str:
     """One non-iterative call. Deliberately not a loop -- see the baselines.
@@ -173,6 +207,18 @@ def run_arms(arms: dict, panel, llm, key: str,
             try:
                 res = fn(llm, r.drug, tgts) if tgts else fn(llm, r.drug)
             except Exception as exc:                      # noqa: BLE001
+                # A misconfiguration is not a transient fault. Swallowing an
+                # auth failure or a wrong model name would produce 24 identical
+                # ERROR rows and spend the retrieval budget doing it, so these
+                # abort the run instead of becoming a row.
+                if type(exc).__name__ in FATAL_SETUP:
+                    raise SystemExit(
+                        f"{type(exc).__name__}: {exc}\n"
+                        f"This is a setup failure, not a bad candidate: every "
+                        f"candidate would fail the same way, so the run is "
+                        f"stopping at {r.drug} rather than writing a dossier "
+                        f"of errors. Rows already journalled are kept and a "
+                        f"rerun will resume from them.") from None
                 res = {"verdict": "ERROR", "rationale": f"{type(exc).__name__}: {exc}",
                        "citations": [], "trace": [f"failed: {type(exc).__name__}"]}
                 print(f"  {r.drug:<24} ERROR  {type(exc).__name__}: {exc}")
@@ -377,6 +423,9 @@ def main() -> None:
 
     if args.smoke:
         raise SystemExit(smoke())
+    # BEFORE the retrieval cache is opened and before any search runs, because
+    # the point is to fail without spending anything.
+    preflight(args.model)
     if args.query_cache:
         n_cached = enable_query_cache(args.query_cache)
         print(f"retrieval cache: {args.query_cache} ({n_cached} queries held)")
