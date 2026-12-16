@@ -1,5 +1,12 @@
 # CellGemma LUAD repurposing screen
 
+**Authors:** Kavin `<FULL NAME>` — _TODO before submission_
+
+<!-- BLOCKING, worth 0 points to omit and easy to forget: the assignment
+     requires ALL group member names in README.md. Replace the line above with
+     every member's full name as they want it graded, including the correct
+     spelling of your own surname, which is deliberately not guessed here. -->
+
 Scoring every approved drug against lung adenocarcinoma with CellGemma, and
 measuring whether the oracle actually carries the information the method needs.
 
@@ -72,9 +79,26 @@ Do not read any hit list in this repository before both.
 > model snapshot. `python scripts/dump_prompt.py --hash` prints a digest; two
 > checkouts showing the same digest have not diverged.
 
-## The approach
+## 1. The gap in drug discovery
+Signature reversal is twenty years old: find a drug whose transcriptional effect
+is the mirror image of a disease's, and it may push sick cells back toward
+healthy. It has always been capped by the **size of the measured perturbation
+catalogue** — you can only score drug–cell combinations somebody physically ran.
 
-![How the screen works end to end](docs/pipeline_overview.svg)
+![What a repurposing candidate looks like](docs/reversal_concept.svg)
+
+CellGemma (released 1 Dec 2026) takes a **SMILES string**, so in principle it
+scores any compound with a structure. That removes the cap. Whether it actually
+generalises over chemistry, rather than recalling its fine-tuning sets, is an
+open question — and it is the question this repo answers before it screens
+anything.
+
+## 2. The technical approach
+
+**The whole method on one page.** Everything in section 3 is a detail of this
+diagram; every other figure in this README is a *result*, not the approach.
+
+![The approach: six stages, two baselines and two controls](docs/pipeline_overview.svg)
 
 Six stages, two of them on GPU. Everything downstream of the cached
 predictions is deterministic arithmetic and re-runs on a laptop. The first
@@ -91,23 +115,10 @@ on it are the ones the pipeline computed; none of them are typed in by hand
 anywhere except in that script's copy, which `scripts/08_manifest.py`
 cross-checks against the cache.
 
-## The gap
+## 3. The method in detail
+This README has four sections: the gap, the approach, the method and the run instructions. This is the third. Everything from here to *Running it* is the method -- what each component does, what was measured about it, and what those measurements rule out. It is long because the negative results are load-bearing, and they are reported with their evidence rather than summarised away.
 
-Signature reversal is twenty years old: find a drug whose transcriptional effect
-is the mirror image of a disease's, and it may push sick cells back toward
-healthy. It has always been capped by the **size of the measured perturbation
-catalogue** — you can only score drug–cell combinations somebody physically ran.
-
-![What a repurposing candidate looks like](docs/reversal_concept.svg)
-
-CellGemma (released 1 Dec 2026) takes a **SMILES string**, so in principle it
-scores any compound with a structure. That removes the cap. Whether it actually
-generalises over chemistry, rather than recalling its fine-tuning sets, is an
-open question — and it is the question this repo answers before it screens
-anything.
-
-## Two parts, in this order
-
+### Two parts, in this order
 **Part 1 — benchmark.** Tahoe-100M contains *measured* post-perturbation
 expression in A549. So CellGemma's predictions are directly checkable against
 ground truth in the same cell line, compound by compound, split into chemistry
@@ -119,8 +130,7 @@ rank by reversal of the LUAD signature, and validate retrospectively.
 
 Part 1 is what makes Part 2 believable.
 
-## The agent layer
-
+### The agent layer
 ![Evidence agent architecture](docs/agent_architecture.svg)
 
 A ranked list of 15,000 compounds is not usable by a human. The agent turns the
@@ -146,7 +156,7 @@ not evidence.
 2. `critique` checks each claim against its cited abstract and can send the
    graph back for more evidence rather than accept an unsupported verdict.
 
-### How the agent is evaluated
+#### How the agent is evaluated
 
 **The evaluation panel is fixed and external, not taken from the hit ranking.**
 An earlier version of `05_evidence.py` labelled the top of `04_score.py`'s
@@ -167,7 +177,7 @@ versus non-oncology is the easy number; **positives versus other-cancer is the
 one that means something**, and if the second collapses while the first looks
 strong, that is the result and it gets reported as such.
 
-#### Which arm runs on the real candidates, and why it is the one that scores worse
+##### Which arm runs on the real candidates, and why it is the one that scores worse
 
 **The final evidence pass over the selected shortlist uses the graph loop, not
 the single pass.** The loop costs **2.4x** more and is the **worse classifier**.
@@ -237,7 +247,7 @@ in the file it writes. `--candidates results/candidates.csv` runs this pass; it
 forces the graph arm and reports no AUROC, because a shortlist has no labels to
 score against.
 
-#### Baseline arm: results over all 54 drugs
+##### Baseline arm: results over all 54 drugs
 
 The **single-pass baseline** ran to completion -- 54 of 54 drugs, **0 refusals,
 0 retrieval errors**. Everything in this subsection is the baseline alone; the
@@ -344,8 +354,7 @@ If the loop does not beat the single pass, the README should say so. A clean
 negative result about agent architectures, with a fair baseline, is worth more
 than a positive one nobody can reproduce.
 
-## What is deliberately *not* an LLM
-
+### What is deliberately *not* an LLM
 The two filters that carry the most weight are arithmetic, not judgment:
 
 - **Selectivity** (`scoring.selectivity`) — score each compound against a panel of
@@ -359,8 +368,7 @@ The two filters that carry the most weight are arithmetic, not judgment:
 See `../plan/architecture-review.md` for why these were moved out of the agent
 layer, and what baselines any agent component has to beat.
 
-## Layout
-
+### Layout
 ```
 cellgemma_screen/
   agent.py       LangGraph evidence agent + single-pass baseline
@@ -385,7 +393,6 @@ scripts/
   09_model_check.py         refusal check before the first evidence run
   make_concept_figures.py   regenerates the two explainer figures
   dump_prompt.py            print assembled prompt bytes, for diffing
-  make_validation_figure.py regenerates docs/selectivity_validation.svg
   10_fetch_l1000.py         pull measured A549 signatures from CMap (no GPU)
   11_baseline_l1000.py      classical signature reversal over measured profiles
   12_compare_methods.py     the three CellGemma-vs-L1000 comparisons
@@ -394,6 +401,12 @@ scripts/
   22_select_candidates.py   builds the shortlist the agent evaluates
   25_summarise.py           benchmark tables -> shell variables for freeze.sh
   freeze.sh                 regenerate every number and figure from the cache
+  17_benchmark_figure.py    renders docs/benchmark_results.svg
+  19_draw_sensitivity_figure.py  renders docs/draw_sensitivity.svg
+  20_reproducibility_figure.py   renders docs/reproducibility.svg
+  make_retrieval_figure.py  renders docs/retrieval_control.svg
+  make_validation_figure.py renders docs/selectivity_validation.svg,
+                            from tests/test_pipeline.py's own numbers
   23_genotype_figure.py     renders docs/genotype_control.svg
   make_comparison_figure.py regenerates docs/method_comparison.svg
 tests/
@@ -421,8 +434,7 @@ Two result files sit at the root and they are **not** interchangeable:
   hand-edit it, and never file hand-written notes under that name -- the next
   manifest run overwrites them without a word. That nearly happened once.
 
-## Where each step runs
-
+### Where each step runs
 CoreHPC proxies all egress through an allowlist and `api.anthropic.com` fails at
 CONNECT, so **nothing that calls Claude can run on the cluster**. The split:
 
@@ -437,8 +449,7 @@ The agent runs against `results/hits.csv`, which is a small file, so the usual
 flow is: screen on the cluster, rsync the hit table down, run the agent locally.
 Nothing about the agent needs the cluster.
 
-## Compute budget
-
+### Compute budget
 Measured on an L40S: generation is **sequence-bound**, not compute-bound. Wall
 time per batch is nearly flat from batch 4 to 16 (319 / 320 / 350 s), because
 CellGemma ranks ~2,000 genes (~6,000 output tokens) every time. So throughput
@@ -497,7 +508,7 @@ python scripts/07_budget_sweep.py --run-dir runs/benchmark \
     --signature data/signatures/luad_all.csv
 ```
 
-### Run order: what the submission needs vs what keeps running
+#### Run order: what the submission needs vs what keeps running
 
 The writeup is built from whatever has finished by Wednesday morning, and the
 screen keeps running afterwards so the repo grows into a complete project. So
@@ -529,7 +540,7 @@ completes, and `04_score.py` scores whatever has landed. `08_manifest.py
 --write` regenerates `RESULTS.md` from the cache, so each commit states exactly
 which results it covers rather than what was planned.
 
-### The genotype control
+#### The genotype control
 
 Tahoe has **adagrasib** at all three doses (18 samples) and **trametinib**;
 sotorasib is absent. A549 is KRAS **G12S**. The G12C line is **NCI-H2030**,
@@ -546,7 +557,7 @@ retain a wild-type allele, which was expected to blunt the contrast. So H2030
 it is. **The measured data does not bear out the zygosity part of that
 reasoning**, and the choice is recorded with its own refutation below.
 
-#### What the measured data already says, before any prediction
+##### What the measured data already says, before any prediction
 
 This is measured Tahoe data only -- no CellGemma involved -- and it is the bar
 the prediction has to clear (`scripts/12c_allele_specificity.py`):
@@ -584,7 +595,7 @@ Adagrasib binds the G12C cysteine covalently and does nothing to G12S, so:
 > Adagrasib should separate NCI-H2030 from A549. Trametinib, acting on MEK
 > downstream of KRAS, should hit both.
 
-#### What is measured and what is predicted
+##### What is measured and what is predicted
 
 This arm has two halves and **they do not have the same evidential standing**.
 Stated separately so the stronger half cannot borrow credibility from the
@@ -620,7 +631,7 @@ With the second measured contrast in hand the arm is **two-sided**: both halves
 of the comparison have a measured answer for the prediction to be checked
 against, instead of one measured half and one argued from covalent chemistry.
 
-#### The genotype arms came back, and this is the project's clearest positive
+##### The genotype arms came back, and this is the project's clearest positive
 
 ![CellGemma reproduces the KRAS-allele interaction](docs/genotype_control.svg)
 
@@ -686,79 +697,7 @@ let the project do better, so the honest move is to name the confound.
 Dose: **0.5 µM** throughout. Tahoe profiled only 0.05, 0.5 and 5 µM, so any
 other value is off-distribution and breaks the ground-truth comparison.
 
-## Reproducing every number in one command
-
-```bash
-bash scripts/freeze.sh --dry-run    # check the inputs, change nothing
-bash scripts/freeze.sh              # rescore, reselect, redraw, rewrite
-```
-
-CPU only -- no GPU, no model call, no network. It reads the cache the screen
-wrote, so it finishes in under a minute and can be rerun as often as you like;
-run it again whenever more shards finish. Paths are overridable:
-`RUN_DIR`, `BENCH_DIR`, `SIGNATURE`, `LIBRARY`, `RESULTS`, `N_CANDIDATES`.
-
-It does, in order: score the cached rankings (`04_score.py`), build the
-diversified candidate set (`22_select_candidates.py`), derive the benchmark
-summary from its own result tables (`25_summarise.py`), redraw the figures that
-take numbers and those that do not, and rewrite `RESULTS.md` from the cache.
-
-Two deliberate properties:
-
-- **It checks every input before writing anything.** A freeze that dies halfway
-  leaves a half-regenerated `results/`, which at a deadline is worse than one
-  that refuses to start. The preflight names each missing path and what writes
-  it. It also checks `tests/test_pipeline.py`, because the selectivity figure is
-  generated from the test's own numbers and a late failure there would come
-  after the result tables had already been rewritten.
-- **Nobody types a number.** The figure scripts take their values as arguments
-  so a figure cannot drift from the run; `25_summarise.py` computes those values
-  from the result tables and emits them as shell variables for `freeze.sh` to
-  source. The numbers still come from the run -- there is just no step where a
-  wrong one can be pasted in.
-
-The one step `freeze.sh` does **not** run is the shortlist evidence pass, which
-needs an API key and costs money. It prints the command at the end:
-
-```bash
-python3 scripts/05_evidence.py --candidates results/candidates.csv --arm graph \
-    --out results/evidence.json --dossier results/dossier.md
-```
-
-That runs on a machine with the key (`api.anthropic.com` is blocked from the
-cluster), takes roughly 40 minutes for 24 candidates, and writes the evidence
-dossier that is the shortlist's actual deliverable.
-
-## Before you run anything
-
-**1. Verify the preamble.** `assets/preamble.txt` now holds the preamble text,
-but it is marked **UNVERIFIED** -- it came from a cached copy of the model card
-rather than the card itself. Check it word for word against the
-[model card](https://huggingface.co/google/cellgemma-e4b), then delete the
-comment block at the top of the file.
-
-Until you do, `--limit` calibration runs work but a full-library run is refused.
-That gate is deliberate: a wrong preamble does not error at run time, it
-silently degrades every generation in the screen, and you would not find out
-until the controls came back flat after a night of GPU time.
-
-**2. Run the gate check.** `python scripts/00_check_tahoe_lines.py`. If no NSCLC
-line is in Tahoe's panel, the design needs revisiting before any GPU time.
-
-**3. Stage assets from a login node.** `SCRATCH=/path bash slurm/stage_assets.sh`.
-Compute nodes usually have no outbound internet.
-
-**4. Calibrate, then size the array.** `sbatch slurm/calibrate.sbatch` measures
-real throughput on 10 compounds. The plan's estimate (~0.5 s/generation, ~62
-GPU-hours for 15,000 compounds) could be off 3× in either direction.
-
-**5. Queue it.** `sbatch slurm/screen.sbatch`. Resumable — re-running picks up
-where it stopped.
-
-The GPU is needed **once**. Scoring and controls run on the cached rankings.
-
-## Compound identity across sources
-
+### Compound identity across sources
 The benchmark library comes from Tahoe's own SMILES; the discovery library comes
 from ChEMBL. Those are not guaranteed to be the same strings for the same drug,
 and two failures follow if they diverge:
@@ -780,7 +719,7 @@ compares predictions against Tahoe's measurements, so the prompt must carry the
 exact string the model was trained on. Canonicalising the prompt would quietly
 change the input being compared. `Compound` keeps both.
 
-### The discovery library
+#### The discovery library
 
 **Source: ChEMBL `max_phase=4`, `molecule_type == "Small molecule"`**, fetched
 2026-12-15 via `scripts/02a_fetch_approved.py`. Proteins, oligonucleotides and
@@ -807,7 +746,7 @@ The population is nameable, which is the property that makes it defensible: it
 is not "the first 2,201 compounds", it is "approved small molecules in ChEMBL
 as of 2026-12-15, deduplicated by parent InChIKey".
 
-### The real size of the discovery screen
+#### The real size of the discovery screen
 
 Measured against the LINCS L1000 compound set (28,574 SMILES from the LINCS
 2020 `compoundinfo` table, which supersedes the GSE92742/GSE70138 metadata):
@@ -830,7 +769,7 @@ mix and are not yet subtracted, so 806 is an **upper bound** on the discovery
 set. Both are small next to LINCS, but the README should say "unseen by LINCS
 and Tahoe" until they are folded in.
 
-### Three match classes, not two
+#### Three match classes, not two
 
 | Class | Tier | Meaning |
 |---|---|---|
@@ -870,7 +809,7 @@ One useful consequence: the SciPlex and EmeraldBay fetches are now needed only
 for **compound identities**. That they were training sources is already settled
 by the decoder being in the snapshot.
 
-### What each class can actually be used to claim
+#### What each class can actually be used to claim
 
 This is the part a reviewer attacks first, so it is stated first. **Neither
 comparator is independent of the model.** Tahoe-100M and LINCS L1000 are both
@@ -984,8 +923,7 @@ an incomplete subtraction shows up in the output instead of inflating class C.
 As of 15 Dec, SciPlex 3 and EmeraldBay are not yet subtracted, so the current
 numbers are `C?`.
 
-## Benchmark results, complete arm
-
+### Benchmark results, complete arm
 ![CellGemma against measured Tahoe responses in A549](docs/benchmark_results.svg)
 
 The benchmark arm is **finished: 376 of 376 compounds run, 372 scored**. The
@@ -1027,7 +965,7 @@ fine-tuning mix, so this measures **recall of training data**. It is a floor --
 failing it would have sunk the project -- and it is not evidence of
 generalisation. The transfer question is class B and is a separate number.
 
-### Two confounds, checked
+#### Two confounds, checked
 
 **Accuracy rises with how much the drug moved the transcriptome -- and that is
 the right name for it.** The obvious objection is that a model only predicts
@@ -1081,7 +1019,7 @@ reader skim past a tail that a dot strip does not.
 Both numbers are reported because both are the kind of thing that gets found in
 review if it is not stated first.
 
-### How many draws a generative perturbation model actually needs
+#### How many draws a generative perturbation model actually needs
 
 ![Depth buys ranking stability, not accuracy](docs/draw_sensitivity.svg)
 
@@ -1131,8 +1069,7 @@ is cheap here and simpler to explain**, which is what it actually is.
 > 5 percentage points per compound missed, so 0.80 and 0.90 are one or two
 > compounds apart, not meaningfully different. A rerun at 376 is queued.
 
-## The deepest result: the predictions are drug-agnostic
-
+### The deepest result: the predictions are drug-agnostic
 Nothing else in this project asked this question, and it explains the
 chance-level ranking **without needing a signature, a threshold, or any scoring
 choice at all**. That is why it goes first.
@@ -1153,7 +1090,7 @@ response and ask where its own lands. Over **371 compounds**:
 **The gap is 0.02.** Statistically real at p = 0.0016, and practically almost
 nothing on its own.
 
-### The ceiling, which has to be quoted beside it
+#### The ceiling, which has to be quoted beside it
 
 Read alone, 0.595 looks like an indictment. It is not, and the controls that
 show why were run afterwards -- two of them, by independent routes:
@@ -1207,7 +1144,7 @@ result, and the two reinforce each other: Tahoe and L1000 agree about the same
 compound at chance gene-by-gene, and they can barely retrieve each other's
 identity either. The same limitation produces both.
 
-### What this does to the one result that was holding up
+#### What this does to the one result that was holding up
 
 The scope table below used to call gene-level prediction "untouched and good".
 That needs qualifying rather than defending: a model that predicted the average
@@ -1216,7 +1153,7 @@ drug response and ignored its input entirely would score much of that 0.89.
 drug-specific** -- and the honest answer is that these measurements cannot
 separate the two, because a real experiment scores the same way.
 
-### The rescue was tried and it failed
+#### The rescue was tried and it failed
 
 Rebuilding the disease signature from drug-responsive genes rather than
 tumour-versus-normal extremes -- the fix the weighting diagnosis points to --
@@ -1225,8 +1162,7 @@ tumour-versus-normal extremes -- the fix the weighting diagnosis points to --
 a failed rescue that is not reported is how a method survives longer than it
 should.
 
-## The central negative result: the ranking step does not work
-
+### The central negative result: the ranking step does not work
 This is the most important finding in the project and it is a negative one, so
 it goes above the results it qualifies rather than below them.
 
@@ -1242,7 +1178,7 @@ output and once from the experimental data. They do not agree.
 Two of twenty is chance. **The hit score carries essentially no information
 about which compounds actually reverse the signature.**
 
-### Scope: what this does and does not invalidate
+#### Scope: what this does and does not invalidate
 
 This has to be stated carefully, because the two results sit next to each other
 and are easy to conflate.
@@ -1258,7 +1194,7 @@ signature. What follows from that is a change to how the shortlist is built, not
 the end of the screen -- see [how candidates are picked
 instead](#so-how-are-candidates-picked-instead).
 
-### Why: the statistic's weights land where the signature is uninformative
+#### Why: the statistic's weights land where the signature is uninformative
 
 **The gene sets are not disjoint, and the signature is not the problem at the
 set level.** The canonical counts, reconciled between two threads that measured
@@ -1302,7 +1238,7 @@ define the disease contribute noise at the heaviest weights**. The weighting is
 standard CMap practice and it is exactly wrong here, which is why no amount of
 model quality fixes it.
 
-### It is the same failure in both arms
+#### It is the same failure in both arms
 
 This unifies two results that looked separate, which is the strongest reason to
 believe it:
@@ -1321,7 +1257,7 @@ genes are the only part of the signature that anything moves.
 
 Measured by `scripts/18_signature_responsiveness.py`.
 
-### The wrong diagnosis, recorded because it was convincing
+#### The wrong diagnosis, recorded because it was convincing
 
 The first explanation looked clean and was wrong, which is worth keeping.
 
@@ -1336,7 +1272,7 @@ apparent deficit came from scoring genes the drug never touched, where the
 measured direction is arbitrary noise. The model was not weak on signature
 genes; the comparison was scoring coin flips.
 
-### So how are candidates picked instead?
+#### So how are candidates picked instead?
 
 **The screen is not cancelled by this result; one selection rule is.** What was
 measured to be at chance is specifically *sort the library by reversal score and
@@ -1382,7 +1318,7 @@ The script prints the top-N-by-reversal-score beside the selected set and
 reports how many compounds they share, so a reader can see the two disagree.
 That overlap is a reported number, not an input.
 
-#### The candidate set is drawn from a partial screen, and says so
+##### The candidate set is drawn from a partial screen, and says so
 
 **Every number describing the screen's extent lives in generated files, not in
 this prose.** `RESULTS.md` is rewritten from the cache on each freeze and states
@@ -1411,7 +1347,7 @@ class that had exactly one candidate -- on a partial library that pick was not
 chosen over its peers, it had none, and it is the row most likely to change as
 more compounds finish.
 
-#### Most approved drugs cannot be ranked at all, and that is a finding
+##### Most approved drugs cannot be ranked at all, and that is a finding
 
 Measured on the **first 320 discovery compounds: 186 of them, 58%, move too few
 signature genes to produce a score** and are flagged `scorable=False`. Only 134
@@ -1466,7 +1402,7 @@ explained below. Note the spread *within* a row: which compounds finish first
 moves "picks the scoring chose" by five, which is why it is read off the run and
 not off this table.
 
-#### What stops being meaningful at this scale -- say it before you are asked
+##### What stops being meaningful at this scale -- say it before you are asked
 
 Two statistics degrade at a few hundred compounds, and one of them was
 misleading at *every* size:
@@ -1508,7 +1444,7 @@ represented at all, and a reader who skips that line will read a thin panel as
 a statement about the drug universe. At this scale that sentence is doing more
 work than any number in the table.
 
-### What is being tried on the signature itself
+#### What is being tried on the signature itself
 
 Building the disease signature from **genes that drugs actually move in the cell
 line**, rather than from tumour-versus-normal extremes. That targets the
@@ -1523,7 +1459,7 @@ fixes**. That is a real finding, measured rather than asserted, with a diagnosed
 mechanism rather than a shrug -- and it is more useful to the next person than a
 hit list would have been.
 
-### A bug that put unmeasured compounds in ranked positions
+#### A bug that put unmeasured compounds in ranked positions
 
 Found by running the hit scorer early against benchmark compounds, which is the
 argument for running it early.
@@ -1556,7 +1492,7 @@ is not scored**.
 > prompt**, so the model does not stay inside the cell it is shown, and the
 > restriction would discard most of what it can reach.
 
-### The pipeline reproduces, and the control was free
+#### The pipeline reproduces, and the control was free
 
 ![The same molecule, scored twice, independently](docs/reproducibility.svg)
 
@@ -1582,7 +1518,7 @@ It does not test whether the predictions are *right* -- only that the pipeline
 returns the same answer when asked the same question. That is worth separating,
 and the figure says so.
 
-### Why mid-pack positive controls are the correct result
+#### Why mid-pack positive controls are the correct result
 
 The scorer used to print "if these are not near the top, stop and fix the
 pipeline". **That instruction was wrong**, and it has been replaced.
@@ -1597,7 +1533,7 @@ What would actually indicate a fault is different and more specific: a
 genotype-*matched* control scoring near zero, or a control that cannot be scored
 at all. The scorer now says that instead.
 
-### The measurement ceiling, and what it does to the generalisation claim
+#### The measurement ceiling, and what it does to the generalisation claim
 
 The ceiling came back and it is not what was expected, so the sentence reserved
 for it has been replaced rather than filled in.
@@ -1660,8 +1596,7 @@ predicting was that half the pharmacopoeia has never been profiled in a lung
 line. The stronger argument is that even where it has been profiled, the profile
 does not replicate across platforms.
 
-## What the stability finding changes in this arm
-
+### What the stability finding changes in this arm
 The baseline sweep established two things about the scoring that apply to the
 CellGemma arm identically, because both arms score the same way against the same
 signatures. The measurements and the reasoning are in [Choosing the baseline's
@@ -1691,28 +1626,7 @@ perturb everything. Any criterion that rewards coherence therefore punishes the
 filter, so a pipeline tuned to look tidy has quietly turned the filter off.
 Configuration is chosen on stability alone for this reason.
 
-## Working in this tree
-
-Several sessions write to this checkout at once. Two consequences:
-
-- **Stage explicit paths, not `git add -A`.** A blanket add sweeps another
-  session's in-flight files into your commit, so the message no longer
-  describes the change. Some of the early commits here did that; the files are
-  correct, the attribution is not.
-- **Regenerated SVGs always look modified.** Files written here get a C2PA
-  provenance manifest appended, and it differs on every write. So
-  `make_concept_figures.py` produces byte-different output from identical
-  source. Compare the markup, not the file hash, and do not commit a figure
-  whose only change is that trailing `<metadata>` blob.
-- **Re-read a file before editing it.** It may have changed since you last
-  looked.
-
-`python -m pip install -r requirements.txt` before running the tests: parts of
-the suite need `scipy` and `rdkit`, and a missing one looks like a test failure
-rather than a setup gap.
-
-## Hazards
-
+### Hazards
 Four ways this work fails silently. The first is an analysis trap; the other
 three are pipeline bugs, now blocked in code. All are recorded because the next
 person to touch this will not know.
@@ -1752,8 +1666,7 @@ several long ones blows the margin. Batch 16 leaves ~17 GB spare and is the
 default. (An earlier median of 266 came from an unrepresentative file; the
 figures above are over 1,050 records, with zero duplicate genes at any length.)
 
-## Limitations, stated up front
-
+### Limitations, stated up front
 Things a reviewer would find; better to have named them first.
 
 **The control cells are the deepest-sequenced fraction of the pool.** The prompt
@@ -1785,8 +1698,7 @@ the ones most likely to appear in the training corpora.
 small molecules came from cancer lines; applying it to a TCGA tumour signature is
 extrapolation however it is dressed up.
 
-## Pipeline validation
-
+### Pipeline validation
 ![Selectivity separates a real hit from a cell-killer](docs/selectivity_validation.svg)
 
 ```
@@ -1820,8 +1732,7 @@ Part 1 against Tahoe ground truth. The value of this check is that it runs
 anywhere, in seconds, with no GPU and no data, so a failure in the scoring layer
 can never be mistaken for a finding about the model.
 
-## Part 3 — does predicting a response beat looking it up?
-
+### Part 3 — does predicting a response beat looking it up?
 ![What the measured catalogue can and cannot answer](docs/method_comparison.svg)
 
 Signature reversal against measured profiles is twenty years old. If CellGemma's
@@ -1849,7 +1760,7 @@ python scripts/12_compare_methods.py --library data/library_hub.parquet \
 GCTX's byte offset, works out where each wanted signature lives, and pulls those
 rows with HTTP range requests — 9,294 signatures in about twelve seconds.
 
-### The baseline works, and that is checked on real data
+#### The baseline works, and that is checked on real data
 
 A synthetic test proves arithmetic; it cannot prove the pulled matrix is
 oriented correctly or that the gene symbols line up. So the baseline's positive
@@ -1865,7 +1776,7 @@ Recovering the seed itself shows the cache is wired up. Recovering its
 *mechanism class* from independent molecules — ricolinostat, resminostat,
 abexinostat, droxinostat — shows the measured profiles carry real pharmacology.
 
-### Choosing the baseline's configuration without cheating
+#### Choosing the baseline's configuration without cheating
 
 The classical arm has knobs — how many genes make the signature, which quality
 gates a measured profile must pass, how a compound's several profiles are
@@ -1911,7 +1822,7 @@ PRAD, THCA, each paired primary-only from the same Xena source as the LUAD
 signature). The CellGemma arm inherits every one of these identically. The one
 choice that cannot be shared is dose, and it is stated wherever results appear.
 
-### The baseline's own hit list, and an honest negative
+#### The baseline's own hit list, and an honest negative
 
 Scored against the paired TCGA-LUAD signature (58 patients, each contributing
 their own adjacent normal), over the 3,078 compounds with a QC-passing A549
@@ -1960,7 +1871,7 @@ plainly is more useful than tuning the baseline until it looks respectable: the
 comparison is only meaningful if the classical arm is run the way the field
 actually runs it, and then reported as it came out.
 
-### How much does the signature choice matter?
+#### How much does the signature choice matter?
 
 The paired and unpaired signatures correlate at Spearman 0.967 over all 20,530
 genes — but their top-20 hit lists share only 16 compounds, and their top-100
@@ -1971,7 +1882,7 @@ statistic and still move a quarter of the hits at the top of the list, which is
 the only part anybody reads. Both signatures are kept and both arms are scored
 against each, so the writeup can state hit stability rather than assume it.
 
-### 0. What has the model already seen?
+#### 0. What has the model already seen?
 
 Both datasets available as ground truth are datasets CellGemma was fine-tuned
 on. That is not a detail to put in limitations; it decides what any accuracy
@@ -2028,7 +1939,7 @@ So **category C means "not found in the two sources that could be checked"** and
 is an upper bound on what is genuinely unseen. Saying 33% unseen without that
 sentence would be overclaiming.
 
-### The retrieval control: a real experiment does no better
+#### The retrieval control: a real experiment does no better
 
 ![A real experiment does no better than the model](docs/retrieval_control.svg)
 
@@ -2085,7 +1996,7 @@ enough drug-specific signal to rank on. That is the honest explanation for the
 38th-percentile baseline, and it does not depend on anything about how the
 signature was built.
 
-### Why the signature cannot be rescued either
+#### Why the signature cannot be rescued either
 
 The natural fix — rebuild the signature from genes drugs actually move — was
 tried on the cluster and made things worse: Spearman −0.023 from +0.189, top-10
@@ -2095,7 +2006,7 @@ so restricting to them concentrates exactly the drug-agnostic component. The
 section below should be read with that in mind: it diagnoses the problem, it
 does not prescribe intersecting before taking the top k.
 
-### Why both arms are near-random: the signature and the drugs barely overlap
+#### Why both arms are near-random: the signature and the drugs barely overlap
 
 The classical baseline lands at the 38th percentile on known drugs. The
 compound-level CellGemma score does not predict the measured response either
@@ -2144,7 +2055,7 @@ reason a twenty-year-old method keeps producing hit lists dominated by
 cytotoxics, and it predicts that any repurposing screen built this way will do
 the same.
 
-### Checking the Tahoe benchmark for the two obvious attacks
+#### Checking the Tahoe benchmark for the two obvious attacks
 
 The Tahoe arm reports direction agreement 0.887 against a shuffled baseline of
 0.517, beating it on 94% of compounds, and a median margin of +0.251 over
@@ -2175,7 +2086,7 @@ writeup. The proportion barely moved from the half sample (22 of 189, 12%) or
 the first slice (11 of 96), so the tail is a stable property of the benchmark
 rather than a small-sample artefact.
 
-### The two measured platforms do not agree with each other
+#### The two measured platforms do not agree with each other
 
 This is the most consequential number in the comparison, and it is now
 measured. Over the **158 compounds measured in A549 on both platforms**, on the
@@ -2232,7 +2143,7 @@ to survive it.
    catalogues disagree this much, "look it up in the catalogue" is a weaker
    alternative than it appears, quite apart from covering only half the library.
 
-### The number this replaces: how well do two *measurements* agree?
+#### The number this replaces: how well do two *measurements* agree?
 
 CellGemma reproduces Tahoe at a median Spearman of 0.51 — on data it was trained
 on. Whether 0.51 is good cannot be answered until the same question is asked of
@@ -2245,7 +2156,7 @@ was expected. There is no meaningful cross-platform ceiling to hit, because the
 platforms do not agree. Quoting 0.51 without that context invites the question
 in review instead of answering it.
 
-### 1. Agreement — run on the discovery arm
+#### 1. Agreement — run on the discovery arm
 
 **The arm matters and the first run used the wrong one.** The earlier numbers in
 this section (n = 46, Spearman +0.154) came from `benchmark_hits.csv`, which is
@@ -2300,7 +2211,7 @@ another platform under other conditions. Both strata are far too small to
 separate, and the A row sitting above the B row at n = 8 is not evidence of
 anything yet.
 
-### 1b. Gene-level agreement — run for the first time
+#### 1b. Gene-level agreement — run for the first time
 
 This is the comparison that was blocked on the raw run cache, and the cache has
 landed: 123 compounds of per-draw JSONL, 30 draws each. **32 of them have a
@@ -2331,7 +2242,7 @@ The consensus pools draws on within-draw *percentile*, not position: rank 200
 means different things in a 400-gene draw and a 3,000-gene one, and a gene a
 draw never mentions counts as that draw's middle rather than as absent.
 
-### 2. Hit overlap — chance, where it is measurable at all
+#### 2. Hit overlap — chance, where it is measurable at all
 
 | top k | in both | expected by chance | Jaccard |
 |---:|---:|---:|---:|
@@ -2347,7 +2258,7 @@ hidden because a reader scanning for the biggest number would otherwise find it
 and believe it. **A top-k comparison needs roughly 10k shared compounds**, so
 k = 10 needs about 100 and k = 25 about 250. Neither is available yet.
 
-### A name join can break in both directions, and it did
+#### A name join can break in both directions, and it did
 
 Worth recording as a method note, because the two failures look identical from
 the outside and point opposite ways.
@@ -2387,7 +2298,7 @@ to one well per molecule:
 Nothing moves by more than 0.009. The numbers stand; the check is recorded
 because "it did not matter" is only worth something if someone looked.
 
-### What each comparison needs before it is quotable
+#### What each comparison needs before it is quotable
 
 | comparison | needs | have | status |
 |---|---|---|---|
@@ -2400,7 +2311,7 @@ Nothing here needs the *full* library to mean something. The library order was
 shuffled with a recorded seed, so any prefix is an unbiased random sample, and
 every number above is reported with its n.
 
-### Superseded: the benchmark-arm run of this comparison
+#### Superseded: the benchmark-arm run of this comparison
 
 Kept because the substitution should be checkable. Over 46 compounds of
 `benchmark_hits.csv`: Spearman **+0.154**, bootstrap 95% CI −0.129 to +0.416,
@@ -2408,7 +2319,7 @@ Kendall +0.100; top-k overlap 1/5, 1/10, 6/15, 15/25 against 0.5, 2.2, 4.9, 13.6
 expected. Every compound was category A. Same conclusion, wrong arm, and run
 without the `scorable` filter — which on that arm would have removed 41%.
 
-### 3. Coverage — measured, and it is the real argument
+#### 3. Coverage — measured, and it is the real argument
 
 Of **2,427 launched drugs** with a structure in the Broad Drug Repurposing Hub:
 
@@ -2427,7 +2338,7 @@ LUAD prior. The widest row is a bound the baseline cannot actually reach — a
 profile in MCF7 is not an answer about lung adenocarcinoma — and is reported so
 the claim cannot be accused of resting on a narrow slice of the catalogue.
 
-### The ceiling, which makes every agreement number readable
+#### The ceiling, which makes every agreement number readable
 
 An agreement number is meaningless without knowing how well the measurement
 agrees with *itself*. Over 45,120 replicate pairs in A549:
@@ -2451,7 +2362,7 @@ means the "ground truth" this project benchmarks against is itself noisy, so
 *any* claim resting on a single measured profile — the baseline's hits
 included — is weaker than it looks.
 
-### What this does not yet show
+#### What this does not yet show
 
 Comparisons 1 and 2 are **not run**. Everything they need is written, tested and
 waiting on two inputs: the CellGemma screen cache from the cluster, and a TCGA
@@ -2460,8 +2371,95 @@ coverage argument is established and the accuracy argument is not. If the
 agreement numbers come back poor against the 0.70 ceiling, that belongs in the
 README in the same plain terms as this paragraph.
 
-## Next steps
+## 4. Running it
+```bash
+bash scripts/freeze.sh --dry-run    # check the inputs, change nothing
+bash scripts/freeze.sh              # rescore, reselect, redraw, rewrite
+```
 
+CPU only -- no GPU, no model call, no network. It reads the cache the screen
+wrote, so it finishes in under a minute and can be rerun as often as you like;
+run it again whenever more shards finish. Paths are overridable:
+`RUN_DIR`, `BENCH_DIR`, `SIGNATURE`, `LIBRARY`, `RESULTS`, `N_CANDIDATES`.
+
+It does, in order: score the cached rankings (`04_score.py`), build the
+diversified candidate set (`22_select_candidates.py`), derive the benchmark
+summary from its own result tables (`25_summarise.py`), redraw the figures that
+take numbers and those that do not, and rewrite `RESULTS.md` from the cache.
+
+Two deliberate properties:
+
+- **It checks every input before writing anything.** A freeze that dies halfway
+  leaves a half-regenerated `results/`, which at a deadline is worse than one
+  that refuses to start. The preflight names each missing path and what writes
+  it. It also checks `tests/test_pipeline.py`, because the selectivity figure is
+  generated from the test's own numbers and a late failure there would come
+  after the result tables had already been rewritten.
+- **Nobody types a number.** The figure scripts take their values as arguments
+  so a figure cannot drift from the run; `25_summarise.py` computes those values
+  from the result tables and emits them as shell variables for `freeze.sh` to
+  source. The numbers still come from the run -- there is just no step where a
+  wrong one can be pasted in.
+
+The one step `freeze.sh` does **not** run is the shortlist evidence pass, which
+needs an API key and costs money. It prints the command at the end:
+
+```bash
+python3 scripts/05_evidence.py --candidates results/candidates.csv --arm graph \
+    --out results/evidence.json --dossier results/dossier.md
+```
+
+That runs on a machine with the key (`api.anthropic.com` is blocked from the
+cluster), takes roughly 40 minutes for 24 candidates, and writes the evidence
+dossier that is the shortlist's actual deliverable.
+
+### Before you run anything
+**1. Verify the preamble.** `assets/preamble.txt` now holds the preamble text,
+but it is marked **UNVERIFIED** -- it came from a cached copy of the model card
+rather than the card itself. Check it word for word against the
+[model card](https://huggingface.co/google/cellgemma-e4b), then delete the
+comment block at the top of the file.
+
+Until you do, `--limit` calibration runs work but a full-library run is refused.
+That gate is deliberate: a wrong preamble does not error at run time, it
+silently degrades every generation in the screen, and you would not find out
+until the controls came back flat after a night of GPU time.
+
+**2. Run the gate check.** `python scripts/00_check_tahoe_lines.py`. If no NSCLC
+line is in Tahoe's panel, the design needs revisiting before any GPU time.
+
+**3. Stage assets from a login node.** `SCRATCH=/path bash slurm/stage_assets.sh`.
+Compute nodes usually have no outbound internet.
+
+**4. Calibrate, then size the array.** `sbatch slurm/calibrate.sbatch` measures
+real throughput on 10 compounds. The plan's estimate (~0.5 s/generation, ~62
+GPU-hours for 15,000 compounds) could be off 3× in either direction.
+
+**5. Queue it.** `sbatch slurm/screen.sbatch`. Resumable — re-running picks up
+where it stopped.
+
+The GPU is needed **once**. Scoring and controls run on the cached rankings.
+
+### Working in this tree
+Several sessions write to this checkout at once. Two consequences:
+
+- **Stage explicit paths, not `git add -A`.** A blanket add sweeps another
+  session's in-flight files into your commit, so the message no longer
+  describes the change. Some of the early commits here did that; the files are
+  correct, the attribution is not.
+- **Regenerated SVGs always look modified.** Files written here get a C2PA
+  provenance manifest appended, and it differs on every write. So
+  `make_concept_figures.py` produces byte-different output from identical
+  source. Compare the markup, not the file hash, and do not commit a figure
+  whose only change is that trailing `<metadata>` blob.
+- **Re-read a file before editing it.** It may have changed since you last
+  looked.
+
+`python -m pip install -r requirements.txt` before running the tests: parts of
+the suite need `scipy` and `rdkit`, and a missing one looks like a test failure
+rather than a setup gap.
+
+## Next steps
 Ordered by what would most change the conclusion, not by effort.
 
 1. **Run comparisons 1 and 2.** They are one command each once the screen cache
@@ -2494,3 +2492,4 @@ Ordered by what would most change the conclusion, not by effort.
 8. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
    the comparison in a G12C line would show whether agreement is a property of
    the model or of one well-profiled line.
+
