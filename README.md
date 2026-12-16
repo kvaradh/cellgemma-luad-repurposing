@@ -356,65 +356,78 @@ different prompt shapes. Neither is dropped, because "this model refuses
 sometimes, depending on the prompt" is the honest summary and a reader who finds
 only one of the two numbers would be misled.
 
-**The verdict label moves between runs, and the variance is in the stopping
-rule rather than in the judge.** A rehearsal on 16 December re-ran one candidate
-the evaluation had already assessed -- **loratadine, which came back PLAUSIBLE
-where it had been STRONG**, on the *identical* three verified citations. That
-single observation confounds three things, because the loop writes its own
-queries each run: which papers were retrieved, how the model read them, and when
-the critic chose to stop. So the middle one was isolated and measured.
+**The verdict label moves between runs, and both the stopping rule and the
+judge contribute.** A rehearsal on 16 December re-ran one candidate the
+evaluation had already assessed -- **loratadine, which came back PLAUSIBLE where
+it had been STRONG**, on the *identical* three verified citations. That single
+observation confounds three things, because the loop writes its own queries each
+run: which papers were retrieved, how the model read them, and when the critic
+chose to stop. So the middle one was isolated and measured.
 
-**On fixed evidence the label largely is reproducible.** Ten drugs from the
-panel by a seeded stratified sample, evidence gathered once each with the
-graph's own deterministic round-1 query, then the **identical prompt string**
-sent three times -- retrieval held fixed byte for byte, not approximately
-([`docs/judge_variance.md`](docs/judge_variance.md),
-`scripts/28_judge_variance.py`, `results/judge_variance.json`):
+**On fixed evidence the label is reproducible where the evidence is good, and
+shaky exactly where a careful reader would also hesitate.** All 54 panel drugs,
+evidence gathered once each with the graph's own deterministic round-1 query,
+then the **identical prompt string sent three times** -- retrieval held fixed
+byte for byte, not approximately ([`docs/judge_variance.md`](docs/judge_variance.md),
+`scripts/28_judge_variance.py`,
+[`results/judge_variance_full.jsonl`](results/judge_variance_full.jsonl)):
 
 | | |
 |---|---|
-| reached the model | 8 of 10 |
-| never reached it (zero verified citations, deterministic branch, no model call) | 2 -- lenalidomide, enzalutamide |
-| **identical verdict on all three runs** | **7 of 8** |
-| moved by one notch | 1 -- sertraline, a decoy |
-| moved by more than one notch | 0 |
+| reached the model | 36 of 54 |
+| no verified citation, so no model call at all | 12 |
+| lost to Europe PMC outages | 6 |
+| **same verdict on all three runs** | **31 of 36 -- 86%** |
+| moved by one notch | 5 |
+| moved by more than one notch | **0** |
 
-All four approved lung drugs were identical every time; by stratum
-`luad_approved` 4/4 stable, `other_cancer` 2/2, `non_oncology` 1/2.
+By stratum, `luad_approved` **21 of 21**, `other_cancer` 5 of 7, `non_oncology`
+5 of 8. Three facts point the same way about *which* drugs move:
 
-**An earlier version of this section said the label "is not reproducible". That
-was too strong and is corrected here.** It does not weaken the finding, it
-sharpens it: loratadine's own trace shows both runs assessing *identically* at
-every round they shared, and the divergence was the critic deciding whether to
-stop. With the judge's contribution bounded as small, the instability is
-isolated to the stopping rule and the self-written queries rather than
-confounded with the reading.
+| modal verdict | moved |
+|---|---|
+| STRONG | **0 of 18** |
+| PLAUSIBLE | 4 of 11 |
+| WEAK | 0 of 3 |
+| INSUFFICIENT_EVIDENCE | 1 of 4 |
 
-Three limits belong with that, since eight drugs is not many. One mover in eight
-is a wide interval, so this **bounds the judge's contribution as small rather
-than pinning a number**. The single mover is a decoy, so this cannot say whether
-movers are preferentially the borderline cases -- that needs more drugs, not
-more repeats. And three repeats would most likely read a label that wobbles one
-run in ten as stable.
+**Nothing the model called STRONG ever moved**, **every one of the five movers
+is a decoy** -- bortezomib, ruxolitinib, loratadine, sertraline and montelukast,
+no approved lung drug among them -- and movers rest on less
+evidence, a median of 2 verified citations against 3 for the stable drugs. So
+the instability sits where thin evidence meets a mid-scale label on a compound
+with no real lung indication, which is where a human reader would hesitate too.
+That is measured now rather than asserted.
 
-**A full-panel version of this is in progress and its rate is deliberately not
-quoted here.** The first attempt reached 43 of 54 drugs, and the 11 it did not
-reach are all non-oncology, so the decoy strata are under-sampled and any rate
-computed now would be carried by approved lung drugs that sit at STRONG with
-plenty of citations -- it can only move down as the decoys arrive. What the
-partial data does already support, and what is the more defensible claim
-anyway, is **where** the movement lives: nothing moved among the drugs called
-STRONG and nothing moved anywhere in `luad_approved`, while both movers sit at
-the low-confidence end with few verified citations. **Instability concentrates
-where the evidence is thin and the label sits near a boundary**, which is a
-different and more useful statement than "the label is noisy". The numbers go in
-once the recovery run finishes.
+**An earlier version of this section said the label "is not reproducible", and a
+ten-drug pilot put the stable fraction at 7 of 8. Both are superseded by the
+table above**: the pilot's figure was carried by approved lung drugs, and the
+decoys pulled it down to 86% as expected. The correction does not weaken the
+stopping-rule finding, it bounds the judge's share of the variance.
+
+Four limits belong with the number. Three repeats detect only fairly common
+variation, so a label that moves one run in ten would read as stable here
+whatever the panel size. Six drugs are missing to Europe PMC outages rather than
+to anything about them, and five of those six are in the strata that were most
+stable, so their absence does not flatter the result. The twelve that never
+reached the model are excluded rather than counted as stable -- their
+reproducibility is the verifier's doing, not the judge's, and folding them in
+would inflate the figure to 90% misleadingly. And the 86% is a rate over drugs
+that reached the model, not over the panel.
+
+**Loratadine is in that mover list, which revises the trace's conclusion
+slightly.** It is unstable at *both* levels: its verdict moves from the stopping
+rule and from the judge's reading. The trace is still right about what separated
+those two particular runs -- the critic -- but loratadine is not a pure
+stopping-rule case and the judge is not ruled out for it. It is a thin-evidence
+borderline compound that is unstable in more than one way, which is most likely
+why it was the one that surfaced in the first place.
+[`docs/loratadine_trace.md`](docs/loratadine_trace.md) walks the two runs node by
+node and carries that caveat.
 
 What follows for how the result is reported is unchanged: **the dossier is the
 deliverable and the label is an annotation**, and a one-notch difference between
 two compounds or two runs is not a finding.
-[`docs/loratadine_trace.md`](docs/loratadine_trace.md) walks the two runs node
-by node.
 
 **An observation from that run, not a result.** Two decoys were not rejected:
 ruxolitinib returned PLAUSIBLE on all three runs and sertraline on two of three.
@@ -879,7 +892,7 @@ one everything else depends on.
 | that the selector cannot become a top-N | `python3 tests/test_selection.py` |
 | the agent's evaluation panel and its labels | [`assets/evidence_panel.csv`](assets/evidence_panel.csv) |
 | how much the drug-name rule discards | `python3 scripts/27_target_verification.py --offline`, and [`results/target_verification.json`](results/target_verification.json) |
-| that the label is stable on fixed evidence | [`results/judge_variance.json`](results/judge_variance.json) and [the write-up](docs/judge_variance.md) |
+| where the label is stable on fixed evidence, and where it is not | [`results/judge_variance_full.jsonl`](results/judge_variance_full.jsonl) and [the write-up](docs/judge_variance.md) |
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
@@ -1913,6 +1926,13 @@ actually happened:
   as shell variables. There is no step where a wrong number can be pasted in.
 
 ### Notes for anyone working on this tree
+
+**A shell that waits on `pgrep -f "05_evidence.py"` waits on itself.** The
+pattern matches the waiting command's own command line, so `until ! pgrep -f
+...` never goes false. This cost about fifty minutes in one evening, with four
+waiters sitting on themselves while the laptop was idle and one status report
+wrong for the same reason. Wait on the recorded PID, or match a pattern the
+waiter cannot satisfy.
 
 **One defect pattern, found twice, so it is worth naming: a failed row counted
 as a finished row.** The shortlist resume built its done-set from every
