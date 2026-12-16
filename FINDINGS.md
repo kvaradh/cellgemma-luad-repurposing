@@ -1,4 +1,4 @@
-# CellGemma LUAD repurposing screen — findings so far
+# CellGemma LUAD repurposing screen: findings so far
 
 > Filed as `FINDINGS.md`, not `RESULTS.md`, because that name is taken by a
 > generated file. `scripts/08_manifest.py --write` reads the run cache and
@@ -54,7 +54,7 @@ whose sign is arbitrary, so accuracy on it measures nothing.
 
 ---
 
-## 2. How many samples a compound needs — none of the ones we used
+## 2. How many samples a compound needs: none of the ones we used
 
 `results/draw_sensitivity.csv`, subsampling the 30 draws each compound has.
 
@@ -79,18 +79,18 @@ Both produce values that *rank*, so neither looks like a failure.
 **Near-empty intersections score as measured neutrals.** A draw names a few
 hundred to a few thousand genes out of ~17,800 the model ever names, so expected
 overlap with a 300-gene signature is about six genes for a short draw. At zero
-overlap the enrichment statistic returns 0.0 — and 0.0 ranks mid-table as though
+overlap the enrichment statistic returns 0.0, and 0.0 ranks mid-table as though
 it had been measured. Adagrasib and bortezomib both came out at exactly +0.000
 this way. The dangerous direction is the other one: **vilanterol scored +1.618,
 the strongest signal in the set, off a median of three overlapping genes.**
 `results/signature_coverage.csv`: **83 of 204 compounds (41%)** fall under five
 signature genes per draw. `04_score.py` now writes a `coverage` column and a
-`scorable` flag and ranks among scorable rows only — 123 of 206.
+`scorable` flag and ranks among scorable rows only, 123 of 206.
 
 **The exclusion is not neutral**, which belongs in the write-up. Compounds that
 pass move a median 1,721 genes in the measured data against 1,348 for those
 dropped. The filter keeps compounds about a fifth more active. The safe
-direction, but the dropped 40% cannot be called "no effect found" — only "not
+direction, but the dropped 40% cannot be called "no effect found", only "not
 measurable with this signature".
 
 ### A fix I nearly shipped, which was wrong
@@ -119,7 +119,7 @@ this benchmark. Corrected in the code.
 
 Tahoe lists several drugs in two salt forms. They differ in SMILES, so they ran
 as separate compounds, on separate shards, with independently drawn control
-cells — but they are the same molecule in solution.
+cells, but they are the same molecule in solution.
 
 | pair | gap |
 |---|---|
@@ -140,10 +140,10 @@ construction and scoring end to end, across separate GPUs and jobs.
 ## 5. The main negative result: compound ranking does not work
 
 `results/connectivity_vs_measured_allgenes.csv`. The same statistic computed
-twice — once from the model's ranking, once from the measured fold changes.
+twice, once from the model's ranking, once from the measured fold changes.
 
 - Scorable compounds: Spearman **+0.161** (p = 0.063, n = 134)
-- Unscorable: **−0.122**, sign agreement 0.22 — which independently validates
+- Unscorable: **−0.122**, sign agreement 0.22, which independently validates
   the coverage filter, since it separates scores that correlate positively from
   ones that anti-correlate
 - The model's top 20 recovers **2 of 20** of what a perfect predictor would
@@ -153,7 +153,7 @@ Four causes were each ruled out by its own measurement.
 
 **Not the model.** Accuracy on moved signature genes is 0.833 against 0.893
 overall, a per-compound median difference of **+0.002**, worse in 49% of
-compounds — a coin flip. *The first version of this test said the opposite*
+compounds, a coin flip. *The first version of this test said the opposite*
 (0.611 against 0.703, worse in 80%) because it scored genes the drug never
 moved. That wrong answer was convincing and the control is the only reason it is
 not in this document as a finding.
@@ -162,13 +162,13 @@ not in this document as a finding.
 tested on held-out compounds, went to **−0.023 from +0.189** and top-10 recall to
 0/10 from 2/10. Worse than doing nothing. `results/responsive_signature.csv`.
 
-**Not the statistic.** A plain correlation over 14,394 shared genes — no
-thresholds, nothing discarded — gives **+0.127**, the same as the weighted-KS
+**Not the statistic.** A plain correlation over 14,394 shared genes, no
+thresholds, nothing discarded, gives **+0.127**, the same as the weighted-KS
 +0.161.
 
 **Not the sampling.** `results/noise_or_information.csv`: retrieval at 1, 2, 4,
 8, 15, 30 draws gives 0.600, 0.595, 0.599, 0.595, 0.591, 0.593. **Dead flat.**
-This forecloses the standard objection to a negative result — that it was
+This forecloses the standard objection to a negative result, that it was
 under-sampled.
 
 ### Why the statistic cannot work here
@@ -178,17 +178,16 @@ Weighted-KS does not weight genes equally; it leans hardest on the signature's
 move in a cell line. **SFTPC, the most tumour-depleted gene in lung
 adenocarcinoma, was moved by none of 375 compounds.** ITLN2 none, FABP4 none,
 MMP11 one, CLDN18 three; 60 of 279 never moved by anything. What *does* move is
-TOP2A (247 compounds) and CYP24A1 (212) — generic proliferation and xenobiotic
+TOP2A (247 compounds) and CYP24A1 (212), generic proliferation and xenobiotic
 genes sitting incidentally in the signature. The heaviest weights land on noise
 and what remains is the same for every drug. This also explains the
 cytotoxic-heavy hit lists this method has always produced, and it indicts
-connectivity scoring of a bulk tumour signature against a cell-line response
-rather than any one platform.
+connectivity scoring of a bulk tumour signature against a cell-line response, not any one platform.
 
 **Canonical denominators**, settled across both threads: 300 at k=150, 279 in
 Tahoe's A549 gene space (21 absent), median 237 measured per compound (207–258,
 the cell-count filter drops different genes per contrast), median **15**
-significantly moved, 60 of 279 never moved — 81 of 300 counting the absent ones.
+significantly moved, 60 of 279 never moved, 81 of 300 counting the absent ones.
 *I earlier reported "3 of 300", which was signature ∩ model-emitted ∩
 significant, a triple intersection described as if it were the simple one. It
 will not reproduce as stated.*
@@ -209,7 +208,7 @@ choice, so none of the caveats above apply to it.**
 | real L1000 experiment vs Tahoe, A549 | 0.610 |
 | real L1000 experiment vs Tahoe, HT-29 | 0.540 |
 
-**0.585 and 0.611 are the same number** — with 20 compounds the score moves in
+**0.585 and 0.611 are the same number**, with 20 compounds the score moves in
 steps of 1/19 = 0.053. Two independent routes to the ceiling agree.
 
 Sharper: two real replicates correlate at a median **+0.032** across genes, while
@@ -217,8 +216,8 @@ the model's predictions correlate with the measurement at **+0.145**. *The model
 matches the measurement more closely than two repeats of the experiment match
 each other.*
 
-Compounds it identifies best — panobinostat, belinostat, digitoxin,
-harringtonine, clobetasol — are HDAC inhibitors, a cardiac glycoside, a
+Compounds it identifies best, panobinostat, belinostat, digitoxin,
+harringtonine, clobetasol, are HDAC inhibitors, a cardiac glycoside, a
 protein-synthesis inhibitor and a steroid. It tells apart drug *classes* with
 large distinctive responses rather than individual drugs.
 
@@ -229,12 +228,12 @@ information." **Retracted.** 0.585 only reads as failure if 1.0 were attainable.
 
 And a ceiling that looks right and is not: cross-cell-line retrieval within
 Tahoe (A549 against HT-29) comes out at **0.992–0.996**, which would put the
-model 0.41 below a near-perfect bar. **Inflated — do not use it.** Tahoe pools
+model 0.41 below a near-perfect bar. **Inflated, do not use it.** Tahoe pools
 many cell lines into shared wells, so a drug's A549 and HT-29 measurements can
 come from the same well and share dose, batch and handling: technical siblings,
 not independent experiments. Different *plates* is the valid comparison.
 `scripts/21_retrieval_ceiling.py` computes the inflated one and says so in its
-header rather than having been deleted.
+header instead of having been deleted.
 
 ---
 
@@ -250,7 +249,7 @@ Measured data only, before any prediction. `scripts/12c_allele_specificity.py`.
 
 Both G12C lines beat the G12S line on both statistics, so **the allele effect is
 real**. But the *heterozygous* line shows a larger normalised response than the
-homozygous one — **zygosity does not order the magnitude**, and an earlier
+homozygous one, **zygosity does not order the magnitude**, and an earlier
 version of my script asserted that it did.
 
 Which statistic to report matters. The trametinib normalisation only works when
@@ -270,7 +269,7 @@ cleanly from G12S. Lead with that, carry the ratio beside it with the caveat.
   `scripts/11b_index_pseudobulk.py` rebuilds it in ~7 minutes with 12 threads.
 - Cell lines sit in **contiguous but not lexicographic** blocks, so binary
   search over the table is invalid. A line with few contrasts occupies only
-  *part* of a file, so checking each file's first row group misses it — that is
+  *part* of a file, so checking each file's first row group misses it, that is
   what produced "MCF-7 is not the first cell line of any file", which reads
   exactly like absence and is a different claim.
 - **MCF-7 (CVCL_0031) has no contrasts** in the pseudobulk table despite being
@@ -294,7 +293,7 @@ cleanly from G12S. Lead with that, carry the ratio beside it with the caveat.
    confirmed two independent ways.
 3. Its predictions track the measurement **more closely than two replicates
    track each other**.
-4. Compound-level connectivity ranking is nonetheless **at chance** — for the
+4. Compound-level connectivity ranking is nonetheless **at chance**, for the
    real L1000 experiment too.
 5. Not the model, not the gene set, not the statistic, not the sampling. Each
    ruled out by its own measurement.

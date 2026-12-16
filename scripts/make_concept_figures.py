@@ -202,7 +202,7 @@ def pipeline_overview() -> None:
          "reported, not used", False, False),
         ("Diversified set",
          "round-robin over mechanism classes, one compound per scaffold, "
-         "hit score capped at 0.15", False, False),
+         "connectivity weight capped at 0.25", False, False),
         ("Evidence agent",
          "LangGraph retrieval loop over Europe PMC; every citation "
          "re-fetched and checked", True, False),
@@ -305,9 +305,9 @@ def pipeline_overview() -> None:
             p.append(f'<text x="{x + 18}" y="{y + 62 + j * 17}" font-size="11.5" '
                      f'fill="{MUTED}">{line}</text>')
 
-    foot = ("Counts are computed by the repository, not quoted: "
-            "scripts/08_manifest.py regenerates RESULTS.md from the cache, so "
-            "every commit states what has actually been run.")
+    foot = ("Counts are computed by the repository, not quoted: the committed "
+            "tables in results/ carry every headline number, and "
+            "scripts/08_manifest.py reports what the run cache holds.")
     flines = _wrap(foot, 108)
     p += [*[f'<text x="{X0}" y="{H - 38 + k * 17}" font-size="11.5" '
             f'fill="{MUTED}">{ln}</text>' for k, ln in enumerate(flines)], '</svg>']

@@ -11,6 +11,12 @@ data/
 runs/
 logs/
 
+*.parquet
+*.jsonl
+*.h5ad
+*.tsv.gz
+*.csv.gz
+
 # results/ holds large, regenerable run outputs (hits.csv, candidates.csv,
 # rejected.csv) AND the small evidence tables every headline number is read
 # from. The tables are committed so the claims can be checked from a clone
@@ -30,12 +36,9 @@ results/*
 !results/judge_variance.json
 !results/judge_variance_full.jsonl
 !results/target_verification.json
-*.parquet
-*.jsonl
-*.h5ad
-*.tsv.gz
-*.csv.gz
-
+!results/FINAL_candidates.csv
+!results/FINAL_dossier.md
+!results/FINAL_evidence.json
 # Keep the committed validation figure (docs/ is tracked)
 !docs/*.svg
 
