@@ -16,7 +16,7 @@ Section headings below are unchanged from the README they came out of, so any
 link that pointed at them still finds them here.
 
 ### Benchmark results, complete arm
-![CellGemma against measured Tahoe responses in A549](docs/benchmark_results.svg)
+![CellGemma against measured Tahoe responses in A549](benchmark_results.svg)
 
 The benchmark arm is **finished: 376 of 376 compounds run, 372 scored**. The
 four dropped -- erdafitinib, pemigatinib, SBI-0640756 and encorafenib -- have no
@@ -124,7 +124,7 @@ review if it is not stated first.
 
 #### How many draws a generative perturbation model actually needs
 
-![Depth buys ranking stability, not accuracy](docs/draw_sensitivity.svg)
+![Depth buys ranking stability, not accuracy](draw_sensitivity.svg)
 
 This is a result in its own right rather than a methods note, and it is the kind
 of thing every user of a generative perturbation model needs and almost nobody
@@ -295,7 +295,7 @@ The second is the step a repurposing screen rests on. The model works; the
 *method built on top of it* does not, at least for this disease and this
 signature. What follows from that is a change to how the shortlist is built, not
 the end of the screen -- see [how candidates are picked
-instead](../README.md#so-how-are-candidates-picked-instead).
+instead](method.md#so-how-are-candidates-picked-instead).
 
 #### Why: the statistic's weights land where the signature is uninformative
 
@@ -484,7 +484,7 @@ filter, so a pipeline tuned to look tidy has quietly turned the filter off.
 Configuration is chosen on stability alone for this reason.
 
 ### Part 3 — does predicting a response beat looking it up?
-![What the measured catalogue can and cannot answer](docs/method_comparison.svg)
+![What the measured catalogue can and cannot answer](method_comparison.svg)
 
 Signature reversal against measured profiles is twenty years old. If CellGemma's
 rankings merely reproduce it where both exist, and are unverifiable where they
@@ -692,7 +692,7 @@ sentence would be overclaiming.
 
 #### The retrieval control: a real experiment does no better
 
-![A real experiment does no better than the model](docs/retrieval_control.svg)
+![A real experiment does no better than the model](retrieval_control.svg)
 
 The sharpest test of whether a model knows anything drug-*specific* needs no
 signature and no scoring choice at all. Correlate one predicted response against
@@ -1170,7 +1170,7 @@ Two further properties of the set, both printed rather than inferred:
 Both positive controls, **erlotinib and alectinib, are in the frozen set and
 both are unscorable on selectivity**, so the panel-based sanity check is
 available and its answer is that it cannot be performed — see
-[the README](../README.md#selectivity-is-missing-for-most-of-the-screen). The
+[docs/method.md](method.md#selectivity-is-missing-for-most-of-the-screen). The
 candidate selection does not read that column, so the 36 are unaffected.
 
 ### The verdicts
