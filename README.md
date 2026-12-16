@@ -356,26 +356,58 @@ different prompt shapes. Neither is dropped, because "this model refuses
 sometimes, depending on the prompt" is the honest summary and a reader who finds
 only one of the two numbers would be misled.
 
-**The verdict label is not stable across runs, and that is a measured
-property rather than a caveat.** A rehearsal on 16 December re-ran one
-candidate the evaluation had already assessed -- **loratadine, which came back
-PLAUSIBLE where it had been STRONG**. The two runs finished on the *identical*
-three verified citations, so nothing about the evidence behind the verdict
-changed; the degree the model assigned to it did. (Only one drug in that
-rehearsal was assessed twice: the other two are not a comparison, because one
-of them errored on the first run. And the citation sets matched at the end, not
-at every round along the way.) Two consequences, and the second is the one that
-matters:
+**The verdict label moves between runs, and the variance is in the stopping
+rule rather than in the judge.** A rehearsal on 16 December re-ran one candidate
+the evaluation had already assessed -- **loratadine, which came back PLAUSIBLE
+where it had been STRONG**, on the *identical* three verified citations. That
+single observation confounds three things, because the loop writes its own
+queries each run: which papers were retrieved, how the model read them, and when
+the critic chose to stop. So the middle one was isolated and measured.
 
-- Do not read a one-notch difference between two compounds, or between two
-  runs, as a finding. The label has run-to-run variance of about that size.
-- **This is why the dossier is the deliverable and the label is an
-  annotation.** That was already the design, chosen because the evaluation
-  showed the loop's weakness is confidence rather than search. It is now also
-  an observation: a reader who grades a candidate on its label would get a
-  different answer on a rerun, and a reader who reads the citations would not.
-  [`docs/loratadine_trace.md`](docs/loratadine_trace.md) walks the two runs node
-  by node.
+**On fixed evidence the label largely is reproducible.** Ten drugs from the
+panel by a seeded stratified sample, evidence gathered once each with the
+graph's own deterministic round-1 query, then the **identical prompt string**
+sent three times -- retrieval held fixed byte for byte, not approximately
+([`docs/judge_variance.md`](docs/judge_variance.md),
+`scripts/28_judge_variance.py`, `results/judge_variance.json`):
+
+| | |
+|---|---|
+| reached the model | 8 of 10 |
+| never reached it (zero verified citations, deterministic branch, no model call) | 2 -- lenalidomide, enzalutamide |
+| **identical verdict on all three runs** | **7 of 8** |
+| moved by one notch | 1 -- sertraline, a decoy |
+| moved by more than one notch | 0 |
+
+All four approved lung drugs were identical every time; by stratum
+`luad_approved` 4/4 stable, `other_cancer` 2/2, `non_oncology` 1/2.
+
+**An earlier version of this section said the label "is not reproducible". That
+was too strong and is corrected here.** It does not weaken the finding, it
+sharpens it: loratadine's own trace shows both runs assessing *identically* at
+every round they shared, and the divergence was the critic deciding whether to
+stop. With the judge's contribution bounded as small, the instability is
+isolated to the stopping rule and the self-written queries rather than
+confounded with the reading.
+
+Three limits belong with that, since eight drugs is not many. One mover in eight
+is a wide interval, so this **bounds the judge's contribution as small rather
+than pinning a number**. The single mover is a decoy, so this cannot say whether
+movers are preferentially the borderline cases -- that needs more drugs, not
+more repeats. And three repeats would most likely read a label that wobbles one
+run in ten as stable.
+
+What follows for how the result is reported is unchanged: **the dossier is the
+deliverable and the label is an annotation**, and a one-notch difference between
+two compounds or two runs is not a finding.
+[`docs/loratadine_trace.md`](docs/loratadine_trace.md) walks the two runs node
+by node.
+
+**An observation from that run, not a result.** Two decoys were not rejected:
+ruxolitinib returned PLAUSIBLE on all three runs and sertraline on two of three.
+Both are label-0 compounds. That is about the agent's separation rather than its
+consistency, and it is what an AUROC near 0.9 rather than 1.0 looks like from
+the inside.
 
 ##### When the loop stops, and what it actually did
 
@@ -499,6 +531,32 @@ would buy more target-level searches whose results cannot pass verification.
 [`docs/cap-sweep-design.md`](docs/cap-sweep-design.md) sets out what to fix
 first and how to test it for nothing.
 
+##### What a cheaper stopping rule would have done (a simulation, not an arm)
+
+Because every round's retrieval and verification is in the logged traces, the
+obvious alternative rule can be replayed without spending anything. **Stop once
+a round adds no verified citation**, and `26_rounds_summary.py` reports what
+that would have decided across all 54 drugs:
+
+* **132 rounds become 88** -- a third fewer, about 132 model calls and 141
+  retrieved records not paid for.
+* **48 of 54 verdicts are identical.** Six differ: venetoclax
+  PLAUSIBLE -> WEAK, montelukast PLAUSIBLE -> WEAK, ruxolitinib
+  PLAUSIBLE -> WEAK, cetirizine WEAK -> INSUFFICIENT_EVIDENCE, loratadine
+  STRONG -> PLAUSIBLE, docetaxel INSUFFICIENT_EVIDENCE -> WEAK.
+* **Loratadine is the clean case**: under this rule round 3 never happens,
+  because round 2 added nothing the verifier kept. The label it stops on is
+  PLAUSIBLE, which the trace argues is the better-supported reading.
+
+Two honest caveats, and the second is why this is not being adopted on the
+strength of the simulation. The simulated verdict is that round's own `assess`
+output, produced in the real run without knowing it was final and without the
+chair step after it, so a simulated label is indicative rather than what the
+system would have printed. And **all six changes happen to move in the direction
+the panel's labels reward** -- five decoys down a notch, one positive up -- which
+is exactly the pattern to be suspicious of in a counterfactual scored after the
+fact. Confirming it needs a real arm, not a replay.
+
 **The drugs that ran longest are also the unstable ones.** All three
 disagreements between the graph arm and the single pass sit at two rounds or
 more: loratadine PLAUSIBLE -> STRONG (3 rounds), docetaxel WEAK ->
@@ -607,6 +665,8 @@ docs/loratadine_trace.md  one candidate's two runs node by node: why the same
                      evidence produced two different labels
 docs/cap-sweep-design.md  whether more rounds would help, and the free
                      experiment to run before paying to find out
+docs/judge_variance.md    how much of the label movement is the judge: ten
+                     drugs assessed three times on byte-identical evidence
 docs/publishing-checklist.md  the repository practices used here, with sources
 FINDINGS.md          the lab notebook, in the order things were measured, with
                      the wrong earlier versions kept and marked
@@ -699,7 +759,12 @@ scripts/   -- measure whether any of it means anything
                                the comparison arm
   25_summarise.py              result tables -> shell variables, so no number is typed
   26_rounds_summary.py         what the agent's stopping rule did: rounds per
-                               drug, cap hits, citations bought per round
+                               drug, cap hits, citations bought per round, and
+                               a simulation of the cheaper rule
+  27_target_verification.py    replays the logged queries and re-verifies with
+                               the drug's target supplied -- free, no model
+  28_judge_variance.py         the assessment step three times on fixed
+                               evidence, as run
   dump_prompt.py               print the assembled prompt bytes, for diffing
 scripts/   -- figures, all generated, none drawn
   make_concept_figures.py      reversal_concept, agent_architecture, pipeline_overview
@@ -755,6 +820,7 @@ one everything else depends on.
 | why the ranking step fails | [`results/failure_mode.csv`](results/failure_mode.csv) and [the central negative result](docs/results.md#the-central-negative-result-the-ranking-step-does-not-work) |
 | that the selector cannot become a top-N | `python3 tests/test_selection.py` |
 | the agent's evaluation panel and its labels | [`assets/evidence_panel.csv`](assets/evidence_panel.csv) |
+| that the label is stable on fixed evidence | [`results/judge_variance.json`](results/judge_variance.json) and [the write-up](docs/judge_variance.md) |
 | when the agent loop stops, and what that cost | `python3 scripts/26_rounds_summary.py`, and [one trace node by node](docs/loratadine_trace.md) |
 | what the loop searches differently in round 2 and 3 | the query table in [the stopping-rule section](#what-the-agent-actually-does-differently-in-round-2-and-round-3), same script |
 | CellGemma against the classical method | [`results/comparison_discovery.md`](results/comparison_discovery.md) |
@@ -1807,6 +1873,49 @@ Ordered by what would most change the conclusion, not by effort.
 8. **Second cell line.** Everything here is A549, which is KRAS G12S. Repeating
    the comparison in a G12C line would show whether agreement is a property of
    the model or of one well-profiled line.
+
+### External validation against real-world outcomes
+
+Everything in this repository is mechanism-based and in silico. A predicted
+transcriptional response in a cell line is a hypothesis about what a drug does
+to a pathway; it is not an effect in a person, and no amount of agreement with
+Tahoe's measured profiles turns it into one. The literature pass does not close
+that gap either -- it checks whether a mechanism has been described, which is
+coherence, not evidence of benefit.
+
+Outcome-based repurposing sits at the other end of the same problem. Electronic
+health records and claims data hold the drug exposures and the cancer outcomes
+of large populations, so the evidence is already in humans, at real doses, over
+real follow-up. That is why metformin became a cancer-repurposing candidate:
+somebody noticed a difference in the outcomes of diabetic patients who were
+taking it, rather than predicting it from a mechanism. The weakness of that
+design is the mirror image of this one. Relevance is not in question;
+confounding is everything -- people who take a drug differ from people who do
+not, in their comorbidities, their access to care and their reasons for being
+prescribed it, and the whole difficulty of the design is separating a drug
+effect from the reason it was prescribed.
+
+The two approaches are sequential rather than competing. Mechanism-based
+screening is cheap enough to run across every approved drug, including the ones
+nobody has taken in a pattern that would ever show up in an outcomes database
+-- a drug given briefly, or to a population that does not overlap with lung
+adenocarcinoma, produces no signal to notice. Outcome-based evidence cannot
+generate those hypotheses but can confirm or kill them before anyone funds a
+trial. So the concrete next step, for any shortlist candidate that is widely
+prescribed for something else, is to ask whether people taking it have
+different lung adenocarcinoma incidence or survival, as a new-user active
+comparator design with the usual immortal-time and indication controls.
+
+It is not attempted here, and the reasons are not scheduling. It needs
+credentialed access to a clinical data warehouse with linked prescribing and
+oncology outcomes, which this project does not have. The design is a serious
+epidemiological undertaking -- cohort definition, exposure windows, comparator
+choice, sensitivity analyses for unmeasured confounding -- rather than a script
+to be added to `scripts/`. And a careless version is worse than none, because
+an uncontrolled association would read as external validation while being an
+artefact of who gets prescribed what. It belongs in this list as the thing that
+would most change what the shortlist means, and as something that would take a
+collaborator with that data and that training.
 
 
 ## Citations and licences
