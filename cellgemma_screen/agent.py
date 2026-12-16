@@ -45,6 +45,16 @@ VERDICTS = ("STRONG", "PLAUSIBLE", "WEAK", "INSUFFICIENT_EVIDENCE")
 
 
 class AgentState(TypedDict, total=False):
+    """Everything the graph carries between nodes.
+
+    Kept explicit rather than hidden in closures so that a run can be replayed
+    and audited: `trace` records what each node did, `queries` what was
+    searched, and `n_dropped` how many retrieved citations the verifier threw
+    out. The evaluation in scripts/05_evidence.py reads those fields directly,
+    which is why the agent's cost and its citation drop rate are measurable at
+    all rather than asserted.
+    """
+
     drug: str
     targets: list[str]
     round: int
@@ -60,6 +70,12 @@ class AgentState(TypedDict, total=False):
 
 
 def _parse_verdict(text: str) -> str:
+    """Pull the verdict label out of the model's reply.
+
+    Returns "UNPARSEABLE" rather than guessing when the label is missing or is
+    not one of VERDICTS. A silent default would be scored as a real verdict by
+    the evaluation and would quietly shift the AUROC.
+    """
     m = re.search(r"VERDICT:\s*([A-Z_]+)", text)
     v = m.group(1) if m else "UNPARSEABLE"
     return v if v in VERDICTS else "UNPARSEABLE"
@@ -69,6 +85,16 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
     """Compile the evidence graph. `llm` takes a prompt and returns text."""
 
     def plan_query(state: AgentState) -> AgentState:
+        """Decide what to search next. The first round is fixed, later ones ask
+        the model.
+
+        Round 1 is a deterministic drug-plus-disease query so that every drug
+        enters on identical terms and the single-pass baseline is a fair
+        comparison. Only when that round came back thin does the model get to
+        propose a query, and it is told to try the target or pathway rather
+        than the drug name -- which is the adaptive step that makes this a
+        graph rather than a loop.
+        """
         rnd = state.get("round", 0)
         drug = state["drug"]
         if rnd == 0:
@@ -95,6 +121,12 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         }
 
     def retrieve(state: AgentState) -> AgentState:
+        """Run the query against Europe PMC and keep only records not seen before.
+
+        Deduplicated on PMID/PMCID across rounds, so a second round that
+        returns the same papers adds nothing and shows up as "0 new records" in
+        the trace instead of inflating the evidence count.
+        """
         found = search_epmc(state["queries"][-1], page_size=8)
         seen = {c.pmid or c.pmcid for c in state.get("citations", [])}
         new = [c for c in found if (c.pmid or c.pmcid) not in seen]
@@ -104,6 +136,14 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         }
 
     def verify(state: AgentState) -> AgentState:
+        """Re-fetch every citation and check it exists and is on topic.
+
+        This runs BEFORE the model sees anything, which is the point: the model
+        can only cite sources that were returned by a search that actually ran
+        and that mention the drug or its target. Dropped citations are counted,
+        not discarded silently -- the drop rate is reported separately from the
+        hallucination rate because they mean different things.
+        """
         drug = state["drug"]
         targets = state.get("targets") or []
         checked = [
@@ -119,6 +159,14 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         }
 
     def assess(state: AgentState) -> AgentState:
+        """Ask the model for a verdict on the verified citations.
+
+        With no verified citation the verdict is INSUFFICIENT_EVIDENCE without
+        a model call at all. That branch is deterministic and it decides a
+        third of the decoys in the evaluation, which is why the headline AUROC
+        has to be reported beside the AUROC over the drugs the model actually
+        judged -- otherwise the model is credited with the verifier's work.
+        """
         from .evidence import Evidence
         ev = Evidence(
             drug=state["drug"],
@@ -173,9 +221,17 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
         }
 
     def chair(state: AgentState) -> AgentState:
+        """Terminal node. Records the final verdict in the trace and changes
+        nothing, so that "the graph finished" is distinguishable from "the
+        graph is still deciding" when a run is read back."""
         return {"trace": state.get("trace", []) + [f"chair: {state.get('verdict')}"]}
 
     def route(state: AgentState) -> str:
+        """The only conditional edge: search again, or stop.
+
+        `needs_more` is set by critique and is already bounded by max_rounds,
+        so this cannot loop forever even if the critic never says SUPPORTED.
+        """
         return "retry" if state.get("needs_more") else "done"
 
     g = StateGraph(AgentState)
@@ -196,6 +252,13 @@ def build_graph(llm: LLM, max_rounds: int = MAX_ROUNDS):
 
 def run_agent(llm: LLM, drug: str, targets: list[str] | None = None,
               max_rounds: int = MAX_ROUNDS) -> AgentState:
+    """Run the full graph for one drug and return its final state.
+
+    `llm` is any callable from prompt to text, which is what lets the tests run
+    the whole graph with the model and the network stubbed out, and what lets
+    the evaluation hold the prompt and the retrieved literature identical
+    across both arms.
+    """
     graph = build_graph(llm, max_rounds)
     return graph.invoke(
         {"drug": drug, "targets": targets or [], "round": 0,

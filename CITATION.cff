@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "CellGemma LUAD repurposing screen"
+abstract: >-
+  A drug repurposing screen over approved small molecules for KRAS-driven lung
+  adenocarcinoma, built on the CellGemma perturbation model, together with the
+  benchmark that measures whether the model supports the screen's ranking step
+  and a LangGraph literature-evidence agent evaluated against a fixed decoy
+  panel.
+authors:
+  - family-names: Varadharajulu
+    given-names: Kavin
+repository-code: "https://github.com/kvaradh/cellgemma-luad-repurposing"
+license: MIT
+date-released: 2026-12-16
+keywords:
+  - drug repurposing
+  - lung adenocarcinoma
+  - perturbation modelling
+  - CellGemma
