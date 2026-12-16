@@ -392,6 +392,8 @@ scripts/
   13_repurposing_hub_library.py  approved-drug library with curated mechanisms
   14_measurement_ceiling.py how well L1000 agrees with itself
   22_select_candidates.py   builds the shortlist the agent evaluates
+  25_summarise.py           benchmark tables -> shell variables for freeze.sh
+  freeze.sh                 regenerate every number and figure from the cache
   23_genotype_figure.py     renders docs/genotype_control.svg
   make_comparison_figure.py regenerates docs/method_comparison.svg
 tests/
@@ -683,6 +685,49 @@ let the project do better, so the honest move is to name the confound.
 
 Dose: **0.5 µM** throughout. Tahoe profiled only 0.05, 0.5 and 5 µM, so any
 other value is off-distribution and breaks the ground-truth comparison.
+
+## Reproducing every number in one command
+
+```bash
+bash scripts/freeze.sh --dry-run    # check the inputs, change nothing
+bash scripts/freeze.sh              # rescore, reselect, redraw, rewrite
+```
+
+CPU only -- no GPU, no model call, no network. It reads the cache the screen
+wrote, so it finishes in under a minute and can be rerun as often as you like;
+run it again whenever more shards finish. Paths are overridable:
+`RUN_DIR`, `BENCH_DIR`, `SIGNATURE`, `LIBRARY`, `RESULTS`, `N_CANDIDATES`.
+
+It does, in order: score the cached rankings (`04_score.py`), build the
+diversified candidate set (`22_select_candidates.py`), derive the benchmark
+summary from its own result tables (`25_summarise.py`), redraw the figures that
+take numbers and those that do not, and rewrite `RESULTS.md` from the cache.
+
+Two deliberate properties:
+
+- **It checks every input before writing anything.** A freeze that dies halfway
+  leaves a half-regenerated `results/`, which at a deadline is worse than one
+  that refuses to start. The preflight names each missing path and what writes
+  it. It also checks `tests/test_pipeline.py`, because the selectivity figure is
+  generated from the test's own numbers and a late failure there would come
+  after the result tables had already been rewritten.
+- **Nobody types a number.** The figure scripts take their values as arguments
+  so a figure cannot drift from the run; `25_summarise.py` computes those values
+  from the result tables and emits them as shell variables for `freeze.sh` to
+  source. The numbers still come from the run -- there is just no step where a
+  wrong one can be pasted in.
+
+The one step `freeze.sh` does **not** run is the shortlist evidence pass, which
+needs an API key and costs money. It prints the command at the end:
+
+```bash
+python3 scripts/05_evidence.py --candidates results/candidates.csv --arm graph \
+    --out results/evidence.json --dossier results/dossier.md
+```
+
+That runs on a machine with the key (`api.anthropic.com` is blocked from the
+cluster), takes roughly 40 minutes for 24 candidates, and writes the evidence
+dossier that is the shortlist's actual deliverable.
 
 ## Before you run anything
 
@@ -1339,12 +1384,17 @@ That overlap is a reported number, not an input.
 
 #### The candidate set is drawn from a partial screen, and says so
 
-The cluster is contending hard -- down to 2 running tasks from 7, 18 jobs ahead
-in the queue, one free GPU on the partition and nothing freeing for over a day
--- so the final figure is **350 to 600 compounds screened**, of which about 40%
-are scorable, giving **a usable pool in the low hundreds**. The shortlist is
-therefore built from a small prefix of the library, and the rest of this section
-is written for that case rather than for a finished screen.
+**Every number describing the screen's extent lives in generated files, not in
+this prose.** `RESULTS.md` is rewritten from the cache on each freeze and states
+what was actually computed; every row of `results/candidates.csv` carries
+`n_screened`, `n_library`, `selectable_pool` and the funnel sentence. This
+section describes a **snapshot**, and the same text stays correct when the
+completed run is pushed -- only the generated files change.
+
+At the submission snapshot the screen is a **prefix of the library in the low
+hundreds of compounds**, of which about 40% are scorable, so the usable pool is
+smaller again. The array stays live after the cutoff and completes all 2,201,
+so a later push is a bigger snapshot described by the same sentences.
 
 That prefix is **an unbiased random sample**, because the library order is
 shuffled with a recorded seed and read in strides -- a point that is load-bearing
@@ -1399,15 +1449,22 @@ algorithm needs a floor.
 What changes with n is not the spread but **what the shortlist means**, and
 that is reported rather than left implicit:
 
+Simulated over the Hub's mechanism distribution at the measured 42% scorable
+rate, three seeds per row, to show how the reported figures move with the
+snapshot size. **These are projections for orientation; the real values come
+from the candidate table.**
+
 | Compounds screened | Selectable pool | Share | Picks the scoring chose |
 |---:|---:|---:|---:|
-| 350 | ~90 | **27%** | **12 of 24** |
-| 450 | ~115 | 21% | 13 of 24 |
-| 600 | ~156 | 15% | 12 of 24 |
+| 360 | 92-104 | **23-26%** | **11-16 of 24** |
+| 500 | 130-143 | 17-18% | 12-15 of 24 |
+| 700 | 185-194 | 12-13% | 12-15 of 24 |
 | 2,201 | ~600 | 4% | 17 of 24 |
 
-Pool is the measured 42% scorable rate applied to the screened count, then the
-generic-response filter; the last column is explained below.
+Pool is the scorable count after the generic-response filter; the last column is
+explained below. Note the spread *within* a row: which compounds finish first
+moves "picks the scoring chose" by five, which is why it is read off the run and
+not off this table.
 
 #### What stops being meaningful at this scale -- say it before you are asked
 
@@ -1423,15 +1480,17 @@ misleading at *every* size:
 - **About half the shortlist is not chosen by the scoring at all.** The
   statistic that does move is how many picks came from a class with more than
   one candidate, where the coherence, genotype and stability weighting actually
-  decided something. At 350 compounds screened that is **12 of 24**; at the full
-  library **17 of 24**. The other picks were the only candidate in their class,
+  decided something. At a snapshot of a few hundred compounds that is **11 to 16
+  of 24** depending on which compounds finished; at the full library **17 of
+  24**. The other picks were the only candidate in their class,
   so the diversity constraint placed them and the scoring had no say. This is
   now printed beside the funnel and written into the candidate table as
   `picks_chosen_within_class`.
 
-So the honest sentence at this scale is: **the panel's breadth is real, and
-roughly half of its composition is the diversity constraint rather than the
-model's scoring.** The thin-class list names which rows those are. That is not
+So the sentence to lead with, rather than wait to be asked: **the panel's
+breadth is real, and at this snapshot size roughly half of its composition is
+the diversity constraint rather than the model's scoring.** The exact count is
+`picks_chosen_within_class` in the candidate table, so it is never a guess. The thin-class list names which rows those are. That is not
 a failure of the selector -- it is what selecting 24 compounds from a pool of
 ninety looks like, and it stops being true as the screen fills in.
 
