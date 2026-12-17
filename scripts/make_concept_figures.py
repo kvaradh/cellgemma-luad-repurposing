@@ -86,7 +86,7 @@ def reversal_concept() -> None:
 
     p += [f'<text x="40" y="{ly + 30}" font-size="12.5" fill="{MUTED}">'
           'The better the mirror, the higher the connectivity score. No mechanism is '
-          'assumed — this is pattern matching.</text>',
+          'assumed; this is pattern matching.</text>',
           f'<text x="40" y="{ly + 49}" font-size="11.5" fill="{MUTED}">'
           'Illustrative pattern, not measured data.</text>', '</svg>']
     (DOCS / "reversal_concept.svg").write_text("\n".join(p))
@@ -97,7 +97,7 @@ def agent_architecture() -> None:
     W, H = 900, 470
     NODES = [
         ("plan_query", "choose the next\nsearch query", True, 0),
-        ("retrieve", "Europe PMC\nPubMed fallback", False, 1),
+        ("retrieve", "PubMed or\nEurope PMC\n(--index)", False, 1),
         ("verify", "re-fetch, check\ndrug + disease", False, 2),
         ("assess", "verdict from\nverified sources", True, 3),
         ("critique", "are claims backed\nby their citations?", True, 4),
@@ -115,8 +115,8 @@ def agent_architecture() -> None:
          f'<defs><marker id="ar" markerWidth="8" markerHeight="6" refX="7" refY="3" '
          f'orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="{LINE}"/></marker></defs>']
 
-    for i, (lab, col) in enumerate([("LLM — judgment", S2),
-                                    ("Deterministic — tools and checks", S1)]):
+    for i, (lab, col) in enumerate([("LLM: judgment", S2),
+                                    ("Deterministic: tools and checks", S1)]):
         lx = 24 + i * 180
         p += [f'<rect x="{lx}" y="72" width="11" height="11" rx="2.5" fill="{col}"/>',
               f'<text x="{lx + 17}" y="82" font-size="12.5" fill="{MUTED}">{lab}</text>']

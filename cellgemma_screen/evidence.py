@@ -329,9 +329,14 @@ def search_pubmed(query: str, page_size: int = 10, retries: int = 3) -> list[Cit
     return cites
 
 
-# Tried in order. Europe PMC first because every committed number in this
-# repository was produced from it.
-BACKENDS: tuple[str, ...] = ("europepmc", "pubmed")
+# Tried in order. PubMed first, measured rather than assumed: on identical
+# queries the two indexes return almost disjoint top-eight sets (15.5% of
+# identifiers shared), and 88.5% of PubMed's records survive verify_citation
+# against 29.9% of Europe PMC's, because Europe PMC searches full text while
+# the verifier reads the title and abstract. See scripts/30_index_comparison.py
+# and the README. EVERY COMMITTED EVALUATION NUMBER WAS PRODUCED ON EUROPE PMC:
+# pass --index europepmc to reproduce them.
+BACKENDS: tuple[str, ...] = ("pubmed", "europepmc")
 
 # Which indexes the current run may use. Separate from BACKENDS because the
 # choice has to be made by whoever starts the run and not by EBI's uptime:

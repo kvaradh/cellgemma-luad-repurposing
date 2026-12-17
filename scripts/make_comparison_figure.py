@@ -84,7 +84,7 @@ def main() -> None:
     total = cov["total"]
     bar_l, bar_w = 232, 520
     p.append(f'<text x="24" y="98" font-size="13.5" font-weight="600" '
-             f'fill="{INK}">Coverage of the library</text>')
+             f'fill="{INK}">Coverage of the 2,427-compound Repurposing Hub library</text>')
     for i, (label, have) in enumerate((
         (f"{args.cell} only", cov["cell"]),
         ("any L1000 cell line", cov["any"]),
@@ -111,7 +111,7 @@ def main() -> None:
         'has a measured profile</text>',
         f'<rect x="438" y="212" width="11" height="11" rx="2.5" fill="{S2}"/>',
         f'<text x="455" y="222" font-size="12" fill="{MUTED}">'
-        'no measured profile &#8212; only a model can score it</text>',
+        'no measured profile: only a model can score it</text>',
         f'<text x="24" y="90" font-size="11.5" fill="{MUTED}"></text>',
     ]
 

@@ -1035,7 +1035,7 @@ agreement for adagrasib is **0.509 in A549 -- chance** -- against **0.73 and
 0.78** in the two G12C lines. In the line where the drug genuinely does almost
 nothing, the model's prediction is accordingly uninformative rather than
 confidently wrong, which is the more reassuring of the two failure modes.
-Trametinib sits at **0.89 in all three lines**, as it should, since it works
+Trametinib sits at **0.89, 0.89 and 0.86 across the three lines**, as it should, since it works
 everywhere.
 
 Two caveats that travel with it. Both compounds and all three lines are **in

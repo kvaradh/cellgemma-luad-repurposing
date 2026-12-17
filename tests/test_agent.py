@@ -419,6 +419,10 @@ def check_retrieval_fallback() -> bool:
             return [EV.Citation(pmid="1", pmcid=None, title="t", year="2024",
                                 journal="J", abstract="a", source="pubmed")]
 
+        # Order is pinned here, not inherited: the default order is a
+        # measured choice that can change, and these assertions are about the
+        # fallthrough rule, not about which index happens to be first.
+        EV.set_backends(["europepmc", "pubmed"])
         EV.search_epmc, EV.search_pubmed = down, answers
         got = EV.search_literature("q")
         if len(got) != 1 or got[0].source != "pubmed":

@@ -56,7 +56,11 @@ scaffold, with the predicted response as one input among four. **Only five of
 the thirty-six would have survived a top-of-the-ranking cut**, which is how far
 the two approaches disagree. Of those thirty-six, **3 have strong published
 support, 7 have some, and 26 have essentially none**, with zero fabricated
-citations. Erlotinib is one of the three and is the sanity check, not a
+citations. That last number carries a caveat measured after the run: the
+delivered pass was served by Europe PMC, and on identical queries Europe PMC
+records survive this project's verification rule far less often than PubMed's,
+29.9% against 88.5%, so "essentially none" is partly a statement about the
+retrieval path and not only about the drugs. Erlotinib is one of the three and is the sanity check, not a
 discovery, since A549 is EGFR wild type, and binimetinib's support is BRAF V600E
 work covering 2 to 3% of cases. The one substantial lead is **selinexor**, an
 XPO1 inhibitor approved in myeloma and tested against KRAS G12C lung cancer
@@ -92,7 +96,7 @@ carries its own caveat, because none of them should be quoted without one.
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
 | The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring |
-| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, recorded per row in `results/FINAL_evidence.json` for these 36 and reported from the run log for the 108 panel assessments, whose committed table predates the column | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical |
+| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, recorded per row in `results/FINAL_evidence.json` for these 36 and reported from the run log for the 108 panel assessments, whose committed table predates the column | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical. **The 26 depends on the retrieval path**: see [the two indexes do not return the same records](#the-two-indexes-do-not-return-the-same-records) |
 
 The full argument for each row, with its controls, is in
 **[`docs/results.md`](docs/results.md)**. The lab notebook, in the order things
@@ -318,6 +322,44 @@ is confidence, not search, and the same evidence put to it repeatedly
 returns the same label about 86% of the time, moving by one notch on exactly the
 borderline cases where a careful reader would hesitate too. The citations are
 the deliverable; the label is a summary of them.
+
+### The two indexes do not return the same records
+
+This was measured on the evening of the deadline, after Europe PMC spent hours
+returning 503 and a second backend was added so the pass could run at all, and
+it is the most uncomfortable result in this repository.
+
+Run the *identical* query against both indexes and they return almost disjoint
+sets. Over the 33 drug-named round-one queries from the delivered run, 264
+Europe PMC records against 253 PubMed records, and only **15.5% of the Europe
+PMC identifiers appear in PubMed's list at all**. Of what comes back, **29.9%
+of Europe PMC records survive this project's verification rule against 88.5% of
+PubMed's**, with empty abstracts ruled out as the cause (21 against 12, with
+similar median lengths). `scripts/30_index_comparison.py` reruns the whole
+comparison and writes `results/index_comparison.json`; it makes no model calls.
+
+The leading explanation is not that one index holds more papers. Europe PMC's
+default search covers **full text**, while `verify_citation` reads the title
+and the abstract, so a paper that mentions the drug once in its reference list
+or methods is retrieved and then correctly rejected. PubMed's `esearch` maps
+terms onto MeSH headings instead, so what it returns in the top eight is more
+often a paper *about* the drug. Same literature, different eight records, and a
+verification rule that agrees with one search scope and not the other. Running
+the comparison with `--epmc-title-abs` restricts Europe PMC to titles and
+abstracts and is the direct test; it needs Europe PMC to be up, which it was
+not before the deadline.
+
+Two consequences, both stated rather than smoothed over. **The "26 of 36 have
+essentially no published evidence" headline is partly a property of the
+retrieval path**, and a PubMed-served rerun of the same 36 moves verdicts
+substantially. And a verdict that depends on which eight records an engine
+returns first is weaker evidence than it looks, which is the same conclusion
+the judge-variance measurement reached from the other end: the citations are
+the deliverable and the label is an annotation on them.
+
+The index is selectable with `--index`, every citation records which index
+served it, and **every committed evaluation number in this repository was
+produced on Europe PMC**, so `--index europepmc` is what reproduces them.
 
 ### How the agent was tested, and why the loop was kept
 
