@@ -4,7 +4,7 @@ Both rehearsal runs, 16 December 2026. Same candidate, same cache, same model.
 
 ## It was not the evidence
 
-Both runs finished with the **identical three verified citations** — no paper in
+Both runs finished with the **identical three verified citations**, with no paper in
 one and not the other:
 
     PMID 42125848, PMID 42977840, PMID 39886963
@@ -17,7 +17,7 @@ Both runs assessed the same way for as long as they ran in parallel:
 |---|---|---|
 | 1 | assess **PLAUSIBLE** → critique NEEDS_EVIDENCE | assess **PLAUSIBLE** → critique NEEDS_EVIDENCE |
 | 2 | assess **STRONG** → critique **SUPPORTED** → stop | assess **STRONG** → critique **NEEDS_EVIDENCE** → continue |
-| 3 | — | assess **PLAUSIBLE** → critique SUPPORTED → stop |
+| 3 | n/a | assess **PLAUSIBLE** → critique SUPPORTED → stop |
 
 ## It was the stopping rule
 
@@ -40,7 +40,7 @@ PLAUSIBLE across rounds while the evidence stood still.
 
 Both caveats describe a purely preclinical case. Run 2's is the sharper reading:
 it notices that the only clinical citation uses loratadine **as supportive care
-for EGFR-inhibitor urticaria, not as an antitumour agent** — a distinction run 1
+for EGFR-inhibitor urticaria, not as an antitumour agent**, a distinction run 1
 did not draw. For a drug whose LUAD effect is explicitly off-target and may need
 doses unreachable at antihistamine dosing, STRONG overstates it.
 
@@ -68,8 +68,8 @@ One honest caveat: run 2 stopped at exactly round 3, where the critic agreed
 The practical consequence is that extra rounds are not free and not reliably
 useful. Here round 3 cost a retrieval and an LLM call, added zero evidence, and
 changed the reported label. That is the same conclusion the arm comparison
-reached from the other direction — the loop costs 2.44x the retrieval of a
-single pass and scores 0.903 against 0.933 — but this trace shows the mechanism
+reached from the other direction, since the loop costs 2.44x the retrieval of a
+single pass and scores 0.903 against 0.933, but this trace shows the mechanism
 rather than just the totals.
 
 **For the write-up:** report the citations as the finding and the verdict as an

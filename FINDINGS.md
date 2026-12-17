@@ -73,7 +73,7 @@ whose sign is arbitrary, so accuracy on it measures nothing.
 | 8 | 0.823 | 0.90 |
 | 30 | 0.825 | 1.00 |
 
-**A single draw lands within 0.010 of the thirty-draw answer.** Four draws
+**A single draw lands 0.0101 from the thirty-draw answer.** Four draws
 recover 90% of the top-20 ranking. The depth debate was about something that was
 never the lever; the queued run stays at full depth because it fits the deadline
 and matched depth is simpler to explain, not because accuracy requires it.
@@ -159,7 +159,7 @@ twice, once from the model's ranking, once from the measured fold changes.
 
 Four causes were each ruled out by its own measurement.
 
-**Not the model.** Accuracy on moved signature genes is 0.833 against 0.893
+**Not the model.** Accuracy on moved signature genes is 0.833 against 0.887
 overall, a per-compound median difference of **+0.002**, worse in 49% of
 compounds, a coin flip. *The first version of this test said the opposite*
 (0.611 against 0.703, worse in 80%) because it scored genes the drug never

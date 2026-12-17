@@ -28,7 +28,7 @@ usable ground truth, and they are named rather than counted out silently.
 | AUROC, up vs down | **0.891** | 0.894 | 0.500 |
 | Spearman, gene ranking | **0.533** | 0.533 | 0.000 |
 | Top-100 gene agreement | **0.910** | 0.915 | - |
-| Beat the shuffled baseline | **94%** | - | - |
+| Beat the shuffled baseline | **93.5%** (348 of 372) | - | - |
 | Beat always-guess-the-majority | **87%**, median margin **+0.251** | 88%, +0.246 | - |
 | **Below** the majority baseline | **50 of 372 (13%)**, worst **-0.546** | 22 of 189 (12%) | - |
 
@@ -104,9 +104,10 @@ correlation between a compound's score and how many genes it moved is
 against +0.228 and +0.319 at n=189 and +0.16 and +0.29 on the 96-slice. Both figures were computed
 independently in two threads from the same per-compound table and agree exactly.
 
-The honest reading: the weakest quarter of the library -- compounds moving 108
-to 843 genes -- is predicted materially worse than the rest. It does not
-collapse there, and it still clears its own baseline on 38 of 47 compounds, but
+The honest reading: the weakest quarter of the library -- 93 compounds moving
+108 to 828 genes -- is predicted materially worse than the rest. It does not
+collapse there, and it still clears its own shuffled baseline on 84 of those 93,
+but
 a library made of quiet compounds would be scored at the 0.80 end of this range,
 not the 0.94 end.
 
@@ -148,7 +149,7 @@ from **0.80 to 1.00**. Every number below is read from
 | 30 | 0.825 | - | +0.000 | 1.00 | 1.00 |
 
 **So depth buys ranking stability, not accuracy.** The accuracy difference
-between 1 draw and 30 is 0.010, roughly a fifth of the spread at one draw,
+between 1 draw and 30 is 0.0101, roughly a fifth of the spread at one draw,
 while the recall gap runs from 0.80 to 1.00. Sampling reduces the spread as
 expected, 0.045 down to
 0.009 -- without moving the central estimate, because the draw-to-draw variance
@@ -162,7 +163,7 @@ without adding information about *which drug* produced them.
 **This contradicts the premise of an argument made earlier in this project.**
 The case for matched depth over a shallow-then-deep screen rested on a shallow
 selection pass losing true hits. For accuracy that is close to false, since one
-draw is within 0.010 of thirty, and for ranking it is only partly true:
+draw is 0.0101 from thirty, and for ranking it is only partly true:
 a 4-draw pass recovers 98% of the top 100, though top-20 recall does keep
 improving all the way to 30 draws. The run is deliberately **not** being
 rebuilt -- 29 wall-hours fits the deadline -- but the justification in this
@@ -371,7 +372,7 @@ that samples the model exactly where it is weakest. That is a tidy,
 publishable-sounding story.
 
 Restricted to genes the experiment actually moved, **the gap disappears**:
-0.833 against 0.893, a per-compound difference of **+0.002**. The entire
+0.833 against 0.887, a per-compound difference of **+0.002**. The entire
 apparent deficit came from scoring genes the drug never touched, where the
 measured direction is arbitrary noise. The model was not weak on signature
 genes; the comparison was scoring coin flips.
@@ -700,7 +701,7 @@ signature and no scoring choice at all. Correlate one predicted response against
 every measured response, and ask where the matching compound's own measurement
 ranks. 0.5 means no drug-specific information; 1.0 is perfect retrieval.
 CellGemma scores a mean of 0.595 over 371 compounds and ranks the correct
-compound first 3.0% of the time.
+compound first 2.7% of the time.
 
 That looks damning until the same test is run with a **real experiment** in
 place of the prediction, an L1000 measurement of the same compound in the same
@@ -709,7 +710,7 @@ have (`scripts/19_retrieval_control.py`):
 
 | retrieving its own Tahoe measurement | mean | median | ranked 1st | top 10% |
 |---|---:|---:|---:|---:|
-| CellGemma prediction, A549 (n=371) | 0.595 | 0.643 | 3.0% | 21.6% |
+| CellGemma prediction, A549 (n=371) | 0.595 | 0.643 | 2.7% | 21.6% |
 | **real L1000 experiment, A549** (n=157) | **0.610** | **0.657** | **3.2%** | 12.7% |
 | **real L1000 experiment, HT-29** (n=188) | **0.540** | **0.529** | **1.6%** | 11.2% |
 | **Tahoe technical replicate, A549** | **0.611** | **0.658** | | |
@@ -717,6 +718,15 @@ have (`scripts/19_retrieval_control.py`):
 A real experiment scores 0.611. The model scores 0.595. **There is almost
 nothing between them** -- 0.016 on a scale whose floor is 0.5, significant when
 paired (p = 4.3e-06) and negligible in size.
+
+Read the rows of that table down a column and not across one. The CellGemma row
+is scored against its own training atlas, at matched platform and dose, over 371
+compounds; the L1000 rows are a different platform at a different dose over 157
+and 188. The comparison that carries the weight is CellGemma against the Tahoe
+technical replicate, which is the same platform and the honest ceiling. The
+`top 10%` column in particular depends on pool size and should not be compared
+between rows of different n at all. The training confound is set out at greater
+length below.
 
 This cuts in two directions and the writeup should give both:
 
@@ -810,7 +820,7 @@ the same.
 #### Checking the Tahoe benchmark for the two obvious attacks
 
 The Tahoe arm reports direction agreement 0.887 against a shuffled baseline of
-0.517, beating it on 94% of compounds, and a median margin of +0.251 over
+0.517, beating it on 93.5% of compounds, and a median margin of +0.251 over
 always guessing the dominant direction. Two
 confounds would make that number mean less than it looks, and both are checked
 against the per-compound table rather than argued away
@@ -1124,8 +1134,9 @@ end of it, on the run that was submitted.
 ### Provenance
 
 The screen was frozen at **1,000 of the discovery library's 2,201 compounds, 
-45%**, on committed code (`d8ff518`), and every number below recomputes from
-the committed tables. The library is `data/library_discovery.csv`, shuffled with
+45%**, and every number below recomputes from the committed tables. The run is
+named by its inputs rather than by a commit hash, which breaks on any later
+rebase: the library is `data/library_discovery.csv`, shuffled with
 seed `20261215`; `library_hub.parquet` (2,427 rows) supplies annotation only and
 the screen never reads it, so the screened fraction is against 2,201. The funnel
 for that run:
@@ -1196,6 +1207,23 @@ against the delivered run. The result changes how the 26 should be read.
 |---|---:|---:|---:|---:|---|
 | Europe PMC, delivered | 508 | 26 | **5.1%** | 2 | 3 / 4 / 3 / 26 |
 | PubMed, robustness arm | 495 | 102 | **20.6%** | 0 | 4 / 11 / 2 / 19 |
+
+Both arms are committed, `results/FINAL_evidence.json` and
+`results/FINAL_evidence_pubmed.json`, with the dossiers beside them and a
+per-candidate table in `results/pubmed_arm_table.md`. Every figure in this
+section, the eleven upward moves included, comes back out of those two files with
+`python3 scripts/31_pubmed_arm.py`, which is standard library only and runs from
+a clone. Retrieved is kept plus rejected, because the verifier is shown every
+record that comes back.
+
+These are whole-pass rates and they are far below the round-one rates quoted
+earlier in the index comparison, 29.9% and 88.5%. The difference is not a
+contradiction. Round one always names the drug, while 60 of the delivered run's
+67 later-round queries drop the drug name to search the mechanism, and with
+`--use-targets` off the verifier could only ask whether the compound itself was
+named, so nearly every record those rounds returned failed by construction. See
+[cap-sweep-design.md](cap-sweep-design.md) for the same effect measured on the
+panel.
 
 The delivered arm says 26 of 36 have essentially no published evidence. The
 PubMed arm says 19. The two retrieved almost exactly the same number of records,
@@ -1353,7 +1381,7 @@ galantamine +1 each. Given that the targets-on arm searched through the worse
 service, those are a floor, not an estimate.
 
 **The honest headline: nothing moved from nothing-known to genuinely
-supported.** The 22 candidates with no citation in the drug-only arm have, with
+supported.** The 23 candidates with no citation in the drug-only arm have, with
 one exception, no citation that names them in the targets-on arm either.
 Sulfinpyrazone is the exception that proves the labelling earns its keep, four
 new sources, every one of them about the target, verdict still
