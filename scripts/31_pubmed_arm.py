@@ -46,26 +46,32 @@ def summarise(rows: list[dict], name: str) -> dict:
     return counts
 
 
-def main() -> int:
-    epmc_path = os.path.join(HERE, "results", "FINAL_evidence.json")
-    pm_path = os.path.join(HERE, "results", "FINAL_evidence_pubmed.json")
-    for p in (epmc_path, pm_path):
-        if not os.path.exists(p):
-            raise SystemExit(f"missing {p}: run this from a clone of the repo")
+def basis_split(rows: list[dict]) -> dict:
+    """Citations by what verified them: the drug's name, or its target's.
 
-    epmc, pm = load(epmc_path), load(pm_path)
-    summarise(epmc, "Europe PMC, delivered")
-    summarise(pm, "PubMed, robustness")
+    Only a run with --use-targets has target-level citations. A paper about the
+    target is not evidence about the compound, which is why the two are counted
+    apart here and labelled apart in the dossier.
+    """
+    out = {"drug": 0, "target": 0}
+    for r in rows:
+        for b in r.get("citation_basis") or []:
+            out[b.split(":")[0]] = out.get(b.split(":")[0], 0) + 1
+    return out
 
-    by = {r["drug"].lower(): r for r in epmc}
-    missing = [r["drug"] for r in pm if r["drug"].lower() not in by]
+
+def compare(a_rows: list[dict], b_rows: list[dict], a_name: str, b_name: str
+            ) -> None:
+    """Verdict movement between two arms over the same candidates."""
+    by = {r["drug"].lower(): r for r in a_rows}
+    missing = [r["drug"] for r in b_rows if r["drug"].lower() not in by]
     if missing:
-        raise SystemExit("not a paired comparison, only in the PubMed arm: "
+        raise SystemExit(f"not a paired comparison, only in {b_name}: "
                          + ", ".join(sorted(missing)))
 
     up = down = same = 0
-    moved_without_more_citations = []
-    for r in pm:
+    flat = []
+    for r in b_rows:
         other = by[r["drug"].lower()]
         a, b = SCALE.index(other["verdict"]), SCALE.index(r["verdict"])
         if b > a:
@@ -76,14 +82,39 @@ def main() -> int:
             same += 1
             continue
         if int(r["n_citations"]) <= int(other["n_citations"]):
-            moved_without_more_citations.append(r["drug"])
+            flat.append(r["drug"])
 
-    print(f"\nverdicts: {up} moved up, {down} moved down, {same} unchanged")
-    if moved_without_more_citations:
-        print("moved without a rise in its own citation count: "
-              + ", ".join(sorted(moved_without_more_citations)))
+    print(f"\n{a_name} against {b_name}: "
+          f"{up} moved up, {down} moved down, {same} unchanged")
+    if flat:
+        print("  moved with no rise in its own citation count, so this is the "
+              "judge and not the evidence: " + ", ".join(sorted(flat)))
     else:
-        print("every move tracked a rise in that candidate's citation count")
+        print("  every move tracked a rise in that candidate's citation count")
+
+
+def main() -> int:
+    paths = {
+        "Europe PMC, delivered": "FINAL_evidence.json",
+        "PubMed, robustness": "FINAL_evidence_pubmed.json",
+        "PubMed with --use-targets": "FINAL_evidence_pubmed_targets.json",
+    }
+    rows = {}
+    for name, leaf in paths.items():
+        p = os.path.join(HERE, "results", leaf)
+        if not os.path.exists(p):
+            raise SystemExit(f"missing {p}: run this from a clone of the repo")
+        rows[name] = load(p)
+        summarise(rows[name], name)
+        split = basis_split(rows[name])
+        if split["target"]:
+            print(f"{'':>26}  citations by basis: {split['drug']} name the "
+                  f"compound, {split['target']} name only its curated target")
+
+    compare(rows["Europe PMC, delivered"], rows["PubMed, robustness"],
+            "Europe PMC", "PubMed")
+    compare(rows["PubMed, robustness"], rows["PubMed with --use-targets"],
+            "PubMed drug-only", "PubMed with targets")
     return 0
 
 

@@ -42,6 +42,8 @@ results/*
 !results/FINAL_evidence_pubmed.json
 !results/FINAL_dossier_pubmed.md
 !results/pubmed_arm_table.md
+!results/FINAL_evidence_pubmed_targets.json
+!results/FINAL_dossier_pubmed_targets.md
 !results/index_comparison.json
 # Keep the committed validation figure (docs/ is tracked)
 !docs/*.svg
