@@ -1220,6 +1220,26 @@ verification and never reach the judge. Monotone movement across eleven
 candidates, each with more verified sources behind it, is what added evidence
 looks like and not what noise looks like.
 
+The group pattern holds; individual moves do not all survive inspection, and the
+reason generalises past this project. **A drug that doubles as a laboratory
+reagent is systematically overcounted by a keyword verification rule.**
+Dipyridamole, one of the eleven movers, is a standard nucleoside-transport
+inhibitor used as a tool compound. Any paper that uses it as a reagent in a lung
+cell line names the drug and a lung term in one abstract, and `verify_citation`
+asks only whether both appear. Resolving its citation titles turned up one about
+chlorogenic acid in A549 cells, which almost certainly mentions dipyridamole in
+passing, so that particular upward move is probably an artifact. Bazedoxifene,
+the other mover whose titles were resolved, holds up: the drug is named in the
+title of two of its five citations, in the right disease, one of them an
+osimertinib combination.
+
+The cheap mitigation is stated rather than implemented on the final evening:
+**prefer citations that name the drug in the title**, which would have caught
+dipyridamole without touching anything else. Whether reagent mentions also
+contribute to the fourfold pass-rate gap, on the reasoning that fuller abstracts
+give a reagent mention more chances to land, is a **hypothesis and not a measured
+cause**.
+
 Why the pass rate differs fourfold is **not established, and is left open rather
 than guessed at**. The leading suspect is the order of results rather than the
 membership of the two corpora: `search_pubmed` calls `esearch` with no `sort`
