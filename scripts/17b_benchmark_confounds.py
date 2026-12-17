@@ -17,16 +17,35 @@ are cheap to check against the per-compound table rather than argued away.
 """
 from __future__ import annotations
 
-from cellgemma_screen.selection import drug_key  # noqa: E402
-
 import argparse
 import sys
 from pathlib import Path
+
+# Run from the repository root, Python puts scripts/ on the path and not the
+# root, so the package needs saying explicitly. Without this the script dies on
+# its first import rather than on a missing input.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from cellgemma_screen.selection import drug_key  # noqa: E402
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cellgemma_screen.compare import _spearman  # noqa: E402
+
+
+def _markdown_table(frame) -> str:
+    """A markdown table without pandas' to_markdown, which needs `tabulate`.
+
+    One optional dependency for one table in one report is not worth an
+    ImportError in a fresh clone, so the four lines are written out here.
+    """
+    head = [str(frame.index.name or "")] + [str(c) for c in frame.columns]
+    rows = [[str(i)] + [f"{v}" for v in frame.loc[i]] for i in frame.index]
+    lines = ["| " + " | ".join(head) + " |",
+             "|" + "|".join(["---"] + ["---:"] * len(frame.columns)) + "|"]
+    lines += ["| " + " | ".join(r) + " |" for r in rows]
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
@@ -74,7 +93,8 @@ def main() -> None:
     cols = [c for c in ("n_sig_genes", "direction_agreement", "spearman",
                         "margin") if c in df]
     out.append("\nBy quartile of how many genes the compound actually moved:\n\n")
-    out.append(df.groupby(q, observed=True)[cols].median().round(3).to_markdown())
+    out.append(_markdown_table(
+        df.groupby(q, observed=True)[cols].median().round(3)))
     out.append("\n")
 
     if "margin" in df:
