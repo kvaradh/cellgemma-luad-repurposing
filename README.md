@@ -306,6 +306,30 @@ the scoring. The coherence gene sets are not merely unpassed: there is no GMT
 file anywhere in this repository, so that 40% has never been computed in this
 project.
 
+**The missing file was hiding a second defect, and that is the part worth
+keeping.** Reactome release 98 was loaded afterwards, 2,874 gene sets, every
+drug given thousands of expected genes, and all 36 still scored exactly 0.0000.
+`signed_ranking` returns bare gene names with the direction carried by position,
+while `coherence` read direction from a `-` prefix that was never there, so
+every gene read as up-regulated against a pathway passed in as expected-down and
+a match was impossible. Supplying the file would not have fixed it: the
+selection would have been rerun, every score would still have been zero, and the
+defect would have survived into the portfolio version of this repository. **A
+quietly zero score is harder to notice than a crash**, and the lesson generalises
+past this project: a weight that contributes nothing looks exactly like a weight
+whose inputs happen to be uninformative. The fix is in
+`scoring.signed_tokens` and in `coherence` now refusing a position-coded list
+rather than scoring it, with a regression test that reproduces the composition.
+
+Read correctly, the measure does behave sensibly: erlotinib, the accidental
+positive control, ranks first, then selinexor and binimetinib, which are the
+three real oncology drugs in the set. That is a check on the measure and not
+validation of the candidates, and the scores are not strictly comparable between
+drugs, for reasons set out in
+[docs/method.md](docs/method.md#so-how-are-candidates-picked-instead). The 36 were not
+reselected, and whether these scores would have changed the shortlist cannot be
+known without rerunning selection.
+
 **And the guard against the reversal score taking over was bypassed rather than
 breached.** `CONNECTIVITY_WEIGHT_CAP = 0.25` still holds in the sense that
 matters for the code: the declared weight stayed at 0.15, and `select()` raises
@@ -889,6 +913,23 @@ actually happened:
 
 A handful of things that would cost someone else an evening, kept because they
 generalise beyond this repository.
+
+**A score that is quietly zero is worse than one that crashes.** The coherence
+input carried 40% of the selection weight and returned 0.0000 for every
+compound, first because no gene sets were ever supplied and then, once they were,
+because the ranking's direction was carried by position while the reader looked
+for a `-` prefix. Neither failure raised anything. The habit that catches this is
+to check that each input to a score actually *varies* across the rows before
+trusting the weighting, which costs one line and would have caught both.
+
+**Pathway gene sets, if you add them.** The sets used here are Reactome release
+98, `ReactomePathways.gmt`, 2,874 sets keyed on HGNC symbols, taken from
+`reactome.org/download/current/` on 17 December 2026 and openly licensed, so the
+file can be committed. That URL serves a **ZIP, not a GMT**: the download begins
+with `PK` and has to be unzipped, which is an easy way to commit 300 KB of binary
+and then wonder why no pathway ever loads. KEGG through Enrichr is reachable and
+was rejected rather than used, because its licence makes redistribution inside a
+public repository a problem.
 
 **Say what differed between the two sides before quoting a comparison.** This
 caught three near-misses in one day, all the same shape: a hits table sorted by

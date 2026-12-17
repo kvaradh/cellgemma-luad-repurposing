@@ -1359,6 +1359,47 @@ set** instead (`cellgemma_screen/selection.py`,
   that makes the reversal score the sort key raises an error that names this
   result. The cap is the finding expressed as a guard, not as a comment,
   because the comment is what gets ignored.
+- **The missing gene sets were hiding a second defect, and that is the part
+  worth keeping.** Reactome release 98 was loaded afterwards, 2,874 sets, every
+  drug given between 2,197 and 9,419 expected genes, and all 36 still scored
+  exactly 0.0000. The cause is a composition fault: `signed_ranking` returns
+  bare gene names with the direction carried by position, while `coherence`
+  read the direction from a `-` prefix that was never there, so every gene read
+  as up-regulated while the caller passed the whole pathway in as expected-down.
+  A match was impossible. **Supplying the missing file would not have fixed it**;
+  the selection would have been rerun, every score would still have been zero,
+  and the defect would have shipped. A quietly zero score is harder to notice
+  than a crash. Fixed here by `scoring.signed_tokens`, which keeps the direction
+  in each token, and by `coherence` raising on a position-coded list instead of
+  scoring it; `tests/test_selection.py` pins both.
+- **With the direction read correctly the measure behaves sensibly, which is a
+  check on the measure and not validation of the candidates.** Erlotinib, the
+  accidental positive control, ranks first at 0.1841, then selinexor at 0.1580
+  and binimetinib at 0.1048, which are the three real oncology drugs in the set.
+  28 of 36 are nonzero, median nonzero 0.0493. The 8 with no curated Hub target
+  score zero by construction, which is a **structural bias** worth naming: an
+  input carrying 40% of the priority silently penalises every compound the Hub
+  has not annotated.
+- **The scores are not strictly comparable between drugs.** `expected_genes()`
+  unions every set whose name mentions the target or whose members contain it,
+  so the result is dominated by set size, and a broad and a tight variant
+  disagree badly: propiverine is first on broad and tenth on tight. Even the
+  tight variant, the five smallest sets containing the target, is not uniformly
+  tight, because CHRM1 and HRH1 sit inside large GPCR sets, so propiverine and
+  fexofenadine carry 543 expected genes against eliglustat's 2,197. Read the
+  erlotinib ordering as the measure behaving sensibly on drugs with clean,
+  specific targets, not as a league table.
+- **Bazedoxifene's 0.0582, twelfth of the 28, is not a verdict on it.** The Hub
+  annotates its target as ESR1 and ESR2 only, so this measure compares the
+  prediction against oestrogen receptor pathways, while the gp130 mechanism the
+  compound's case actually rests on is not in its target annotation at all. The
+  hand check that found IL6ST down in 24 of 30 draws and this score are looking
+  at different mechanisms, and only the hand check is looking at the relevant
+  one.
+- **The 36 were not reselected.** `results/FINAL_candidates.csv` is untouched,
+  and whether these scores would have changed the shortlist cannot be known
+  without rerunning selection, which belongs on a post-submission branch rather
+  than being asserted either way tonight.
 - **In the delivered run two of those four weights decided nothing.** Coherence
   needs pathway gene sets passed with `--pathways` and the genotype term needs
   `--genotype`; `scripts/freeze.sh` passes neither, so `coherence` is 0.0 and

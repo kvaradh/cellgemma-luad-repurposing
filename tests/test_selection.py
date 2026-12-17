@@ -324,6 +324,44 @@ def test_the_funnel_reports_compounds_excluded_before_ranking():
           "pre-ranking exclusion is never printed as zero")
 
 
+def test_coherence_reads_the_direction_the_pipeline_actually_writes():
+    """The whole-pipeline version of test_coherence, and the reason for it.
+
+    `signed_ranking` carries direction by position and returns bare gene
+    names. `coherence` reads direction from a `-` prefix. Composed, every gene
+    read as up-regulated while the caller passed the pathway in as
+    expected-down, so the score was 0.0 for every compound in the delivered
+    run and nothing crashed. Passing the gene sets in would not have fixed it.
+    """
+    from cellgemma_screen.scoring import signed_ranking, signed_tokens
+
+    emitted = [("AAA", +1), ("TARGETDOWN", -1), ("BBB", +1), ("CCC", -1)]
+
+    # The layout the connectivity statistic needs: bare names, direction by
+    # position. coherence must refuse it rather than score it as zero.
+    bare = signed_ranking(emitted)
+    assert "TARGETDOWN" in bare and "-TARGETDOWN" not in bare
+    try:
+        coherence(bare, {"TARGETDOWN"})
+    except ValueError as exc:
+        assert "signed_ranking" in str(exc)
+    else:
+        raise AssertionError(
+            "coherence accepted bare names and silently scored them: this is "
+            "the defect that made the 0.40 coherence weight decide nothing"
+        )
+
+    # The layout coherence needs, from the same emitted draw.
+    signed = signed_tokens(emitted)
+    assert coherence(signed, {"TARGETDOWN"}) == 1.0
+    assert coherence(signed, {"AAA"}) == 0.0          # up, expected down
+    assert coherence(signed, set(), {"AAA"}) == 1.0   # up, expected up
+    # (gene, sign) pairs are accepted too, for callers holding the raw draw.
+    assert coherence(emitted, {"TARGETDOWN"}) == 1.0
+    print("  ok: coherence refuses a position-coded ranking instead of "
+          "scoring every compound at zero")
+
+
 if __name__ == "__main__":
     test_coherence()
     test_generic_fraction()
@@ -341,4 +379,5 @@ if __name__ == "__main__":
     test_entropy_is_degenerate_and_chosen_within_class_is_not()
     test_drug_names_join_across_casing_conventions()
     test_the_funnel_reports_compounds_excluded_before_ranking()
+    test_coherence_reads_the_direction_the_pipeline_actually_writes()
     print("All selection assertions passed.")
