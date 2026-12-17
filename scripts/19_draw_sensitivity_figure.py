@@ -106,7 +106,16 @@ def main() -> None:
     p += [f'<polyline points="{pts}" fill="none" stroke="{MUTED}" '
           f'stroke-width="2" stroke-dasharray="5 4"/>',
           f'<text x="{PX + PW + 14}" y="{PY + PH - series["spread"][-1] * PH + 4}" '
-          f'font-size="12.5" fill="{MUTED}">Spread of the score</text>']
+          f'font-size="12.5" fill="{MUTED}">Spread of the score</text>',
+          # On a 0-to-1 axis this series is a flat line just above zero, which
+          # is the point being made, but it hides the fall the text leads with.
+          # The two end values are printed so the reader can see it.
+          f'<text x="{xs[0]:.1f}" y="{PY + PH - series["spread"][0] * PH - 10:.1f}" '
+          f'font-size="12" text-anchor="middle" fill="{MUTED}">'
+          f'{series["spread"][0]:.3f}</text>',
+          f'<text x="{xs[-2]:.1f}" y="{PY + PH - series["spread"][-2] * PH - 10:.1f}" '
+          f'font-size="12" text-anchor="middle" fill="{MUTED}">'
+          f'{series["spread"][-2]:.3f}</text>']
 
     for i, d in enumerate(draws):
         p.append(f'<text x="{xs[i]:.1f}" y="{PY + PH + 24}" font-size="12.5" '

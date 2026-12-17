@@ -181,17 +181,20 @@ model did run:
 
 | Stratum | STRONG | PLAUSIBLE | WEAK | INSUFFICIENT |
 |---|---:|---:|---:|---:|
-| luad_approved | **18** | 2 | 2 | 0 |
-| other_cancer | 0 | 6 | 1 | 2 |
-| non_oncology | 0 | 3 | 3 | 2 |
+| luad_approved | **20** | 2 | 2 | 0 |
+| other_cancer | 1 | 6 | 1 | 2 |
+| non_oncology | 0 | 4 | 3 | 3 |
 
-Not one decoy drew a STRONG verdict from the model, and not one positive was
-called INSUFFICIENT. Mean verdict score is **2.73** for positives against
-**0.81** for decoys.
+Counts are the single-pass arm over the 44 drugs the model actually judged, and
+they recompute from `results/evidence_panel_both.json`. One decoy drew a STRONG
+verdict, palbociclib, which is discussed below; no positive was called
+INSUFFICIENT. Mean verdict score is **2.75** for positives against **0.90** for
+decoys.
 
-**Zero hallucinated citations out of 54.** The citation drop rate is **77.7%**,
+**Zero hallucinated citations out of 54.** The citation drop rate is **77.3%**
+for the single pass and 81.1% for the loop,
 and that number is reported *separately and with its meaning spelled out*: it
-counts on-topic search hits the verifier rejected, which is the verifier working, not the model inventing. Reporting a 77.7% drop rate as a hallucination
+counts on-topic search hits the verifier rejected, which is the verifier working, not the model inventing. Reporting that drop rate as a hallucination
 rate would be the single most misleading thing this project could print, which
 is why the two metrics were split.
 
@@ -399,9 +402,10 @@ synonyms (`desloratadine`, `SU11248`, `ABT-199`). That is a recognisable search
 strategy, not rephrasing, and it is more than was asked of it.
 
 **And it almost never pays.** Of the 78 extra rounds across the panel, **12
-added even one verified citation**, and seven of those twelve are approved NSCLC
-drugs -- osimertinib, capmatinib, sotorasib, crizotinib, pemetrexed -- which are
-the compounds that needed the extra search least. Round 3 returned no new
+added even one verified citation**, and eight of those twelve are approved NSCLC
+drugs: osimertinib, capmatinib, sotorasib, crizotinib, pemetrexed, paclitaxel,
+ceritinib and vinorelbine, which are the compounds that needed the extra search
+least. `scripts/26_rounds_summary.py` prints the list. Round 3 returned no new
 records at all in 19 of 34 attempts.
 
 **The reason is structural, and it is the single most useful thing measured
@@ -627,6 +631,8 @@ file needs to run, because that is the question a reader actually has.
 
 ```
 README.md            the landing page: gap, approach, method, how to run it
+docs/method.md       this file: the method in full, linked from README section 3
+docs/background.md   the clinical and economic background to section 1
 docs/results.md      the evidence for every result the README states in one line
 docs/loratadine_trace.md  one candidate's two runs node by node: why the same
                      evidence produced two different labels
@@ -755,6 +761,7 @@ tests/     -- all CPU, no network, no API key, about a second each
   test_l1000.py           baseline and comparison metrics
   test_benchmark_tahoe.py the Tahoe benchmark metrics
   test_pseudobulk.py      the recomputed contrast, including its two old bugs
+  test_score.py           the scorer over a fixture, run as step 0 of freeze.sh
 
 slurm/
   stage_assets.sh   run on a LOGIN node: compute nodes have no internet
@@ -786,7 +793,7 @@ one everything else depends on.
 | **the benchmark numbers, from a clone** | `python3 scripts/25_summarise.py --benchmark results/benchmark_vs_tahoe.csv --majority results/majority_baseline.csv` |
 | the per-compound tail, not just the median | the `direction_agreement` and `majority` columns of those two tables, 50 of 372 below baseline |
 | that the model is at the replicate ceiling | [`results/drug_identity.csv`](../results/drug_identity.csv), and [the ceiling](results.md#the-ceiling-which-has-to-be-quoted-beside-it) |
-| that depth is not the lever | [`results/draw_sensitivity.csv`](../results/draw_sensitivity.csv): 1 draw and 30 draws agree to three decimals |
+| that depth is not the lever | [`results/draw_sensitivity.csv`](../results/draw_sensitivity.csv): 1 draw scores 0.815 against 0.825 at 30, while top-20 recall runs 0.80 to 1.00 |
 | the allele-specificity control | [`results/genotype_scored.csv`](../results/genotype_scored.csv) -- adagrasib against trametinib in three KRAS backgrounds |
 | why the ranking step fails | [`results/failure_mode.csv`](../results/failure_mode.csv) and [the central negative result](results.md#the-central-negative-result-the-ranking-step-does-not-work) |
 | that the selector cannot become a top-N | `python3 tests/test_selection.py` |

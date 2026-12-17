@@ -28,14 +28,15 @@ trial status as evidence.
 Ground truth came from **Tahoe-100M**, real drug experiments in the same cell
 line, never used to test this model before. Predictions agree with
 measured responses gene by gene at **0.887** against 0.517 for chance, and they
-reproduce a six-fold difference in response that tracks the exact KRAS allele a
-cell carries. Ranking compounds by how well they reverse the disease signature,
+reproduce an allele-tracking difference in response, six-fold predicted against
+four-fold measured, that follows the exact KRAS mutation a cell carries. Ranking compounds by how well they reverse the disease signature,
 though, comes out **close to random**, as does the same ranking computed from
 real laboratory measurements, which indicts the ranking step and not the model.
 The shortlist was built instead by spreading across mechanisms and chemical
 families: of 1,000 compounds screened, 418 could be ranked at all and **36**
-went forward, across 36 mechanisms and 36 scaffolds. With **zero fabricated citations**, here and across the 108 assessments of the
-evaluation panel, the agent found **3 of the 36 with strong
+went forward, across 36 mechanisms and 36 scaffolds. With **zero fabricated
+citations**, here and across the 108 assessments of the evaluation panel, the
+agent found **3 of the 36 with strong
 published support, 7 with some and 26 with essentially none**, which is an
 absence of evidence and not evidence against. The one substantial lead is **selinexor**, an XPO1 inhibitor approved in
 myeloma and tested against KRAS G12C lung cancer cells and xenografts, all of it
@@ -46,9 +47,10 @@ happens, and that is what these 36 are for.
 
 <sub>Clinical figures from [*Targeting RAS in Lung Cancer: Where KRAS G12C Stands
 in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-cancer-where-kras-g12c-stands-in-2026/)
-(CodeBreaK 100/200 and KRYSTAL-1/12). Every result figure in this repository is
-read out of a committed table by a script; the explainer diagrams carry the
-pipeline's budget as literals and say so.</sub>
+(CodeBreaK 100/200 and KRYSTAL-1/12). The benchmark and validation figures are
+read out of committed tables by a script; the explainer diagrams carry the
+pipeline's budget as literals and say so, and two figures take values from
+tables that live on the cluster.</sub>
 
 ### Results at a glance
 
@@ -70,7 +72,7 @@ carries its own caveat, because none of them should be quoted without one.
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
 | The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring |
-| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, on these 36 and across the 108 assessments of the evaluation panel | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical |
+| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, recorded per row in `results/FINAL_evidence.json` for these 36 and reported from the run log for the 108 panel assessments, whose committed table predates the column | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical |
 
 The full argument for each row, with its controls, is in
 **[`docs/results.md`](docs/results.md)**. The lab notebook, in the order things
@@ -324,8 +326,9 @@ was fabricated; what looks at first like a hallucination rate is a citation drop
 rate, on-topic search results that failed verification, and the two are reported
 separately for that reason. And asked the same question three times on
 byte-identical evidence, the verdict is identical for 86% of the 36 drugs that
-reached the model, with every one of the movers resting on thin evidence at a
-mid-scale verdict. Reproducible where the evidence is good, shaky exactly where
+reached the model. Four of the five movers rest on thin evidence at a mid-scale
+verdict and the fifth, bortezomib, at the bottom of the scale; none of them is
+an approved lung drug. Reproducible where the evidence is good, shaky exactly where
 a careful reader would also hesitate.
 
 ### What is in the repository
@@ -395,7 +398,8 @@ python3 scripts/17_benchmark_figure.py \
     --fail-count "$FAIL_COUNT" --worst "$WORST" \
     --magnitude-quartiles "$MAG_QUARTILES" --magnitude-margins "$MAG_MARGINS" \
     --magnitude-r-direction "$MAG_R_DIRECTION" --magnitude-r-gene "$MAG_R_GENE" \
-    --magnitude-n "$N" --as-of "$(date -u +'%d %b %Y')"
+    --magnitude-n "$N" --as-of '16 Dec 2026'   # the date of the measurement,
+#                                              not of the rerun
 #   -> wrote docs/benchmark_results.svg
 #   --n-available is how many compounds have USABLE ground truth, which is 372,
 #   not the 376 the arm ran. The four without it are erdafitinib, pemigatinib,
@@ -450,8 +454,11 @@ speed-up.
 ```bash
 python3 scripts/29_pmc_health.py                                   # check first, costs nothing
 python3 scripts/05_evidence.py --panel assets/evidence_panel.csv   # the evaluation
+# results/candidates.csv is written by 22_select_candidates.py (Tier 3) and is
+# not committed. From a clone, point this at the frozen snapshot instead:
+#   --candidates results/FINAL_candidates.csv
 python3 scripts/05_evidence.py --candidates results/candidates.csv \
-    --arm graph --use-targets \
+    --arm graph --use-targets --index europepmc \
     --out results/evidence.json --dossier results/dossier.md
 ```
 
@@ -618,9 +625,12 @@ actually happened:
   that refuses to start. The preflight also checks `tests/test_pipeline.py`,
   because the selectivity figure is generated from that test's numbers and a
   late failure there would come after the result tables had been rewritten.
-- **Nobody types a number.** Figure scripts take their values as arguments;
-  `25_summarise.py` computes those values from the result tables and emits them
-  as shell variables. There is no step where a wrong number can be pasted in.
+- **Nobody types a number, where the table is committed.** Figure scripts take
+  their values as arguments, and `25_summarise.py` computes the benchmark ones
+  from the result tables and emits them as shell variables, so the figure cannot
+  drift from the run. Two figures, the genotype and reproducibility panels, take
+  values from analyses whose tables stayed on the cluster, so there the argument
+  is typed and the script's docstring records where it came from.
 
 ### Notes for anyone working on this tree
 

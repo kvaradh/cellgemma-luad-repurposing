@@ -133,9 +133,10 @@ cost**: every benchmark compound already has 30 draws, so subsampling them
 answers the question (`scripts/13_draw_sensitivity.py`, 20 resamples per point,
 186 compounds).
 
-On the **complete arm**, one draw and thirty draws give the same accuracy to
-three decimals -- **0.815 and 0.815** -- while top-20 recall climbs from **0.85
-to 1.00**. The curve measured mid-run, over 186 compounds, fills in between:
+Over the 186 compounds in the committed table, one draw scores **0.815** and
+thirty score **0.825**, a difference of a hundredth, while top-20 recall climbs
+from **0.80 to 1.00**. Every number below is read from
+[`results/draw_sensitivity.csv`](../results/draw_sensitivity.csv):
 
 | Draws | Mean score | Spread | Bias vs 30 | Top-20 recall | Top-100 recall |
 |---:|---:|---:|---:|---:|---:|
@@ -146,10 +147,10 @@ to 1.00**. The curve measured mid-run, over 186 compounds, fills in between:
 | 15 | 0.825 | 0.009 | -0.000 | 0.95 | 0.99 |
 | 30 | 0.825 | - | +0.000 | 1.00 | 1.00 |
 
-**So depth buys ranking stability, not accuracy.** That is the one-line version,
-and it is sharper on the complete arm than it was mid-run: the accuracy
-difference between 1 draw and 30 has gone to zero at three decimals, while the
-recall gap has not. Sampling reduces the spread as expected -- 0.045 down to
+**So depth buys ranking stability, not accuracy.** The accuracy difference
+between 1 draw and 30 is 0.010, roughly a fifth of the spread at one draw,
+while the recall gap runs from 0.80 to 1.00. Sampling reduces the spread as
+expected, 0.045 down to
 0.009 -- without moving the central estimate, because the draw-to-draw variance
 is in *which genes get named*, not in whether the aggregate direction is right.
 
@@ -160,8 +161,8 @@ without adding information about *which drug* produced them.
 
 **This contradicts the premise of an argument made earlier in this project.**
 The case for matched depth over a shallow-then-deep screen rested on a shallow
-selection pass losing true hits. For accuracy that is now flatly false -- one
-draw equals thirty to three decimals -- and for ranking it is only partly true:
+selection pass losing true hits. For accuracy that is close to false, since one
+draw is within 0.010 of thirty, and for ranking it is only partly true:
 a 4-draw pass recovers 98% of the top 100, though top-20 recall does keep
 improving all the way to 30 draws. The run is deliberately **not** being
 rebuilt -- 29 wall-hours fits the deadline -- but the justification in this
@@ -417,7 +418,7 @@ them.
 
 Three consequences, and the first two are unwelcome.
 
-**1. CellGemma's 0.51 against Tahoe is far above cross-platform agreement, not
+**1. CellGemma's 0.53 against Tahoe is far above cross-platform agreement, not
 near it.** The hoped-for reading -- "the benchmark has hit the resolution of the
 assays" -- is simply wrong. The model reproduces Tahoe *much better than another
 real experiment does*. On its own fine-tuning data, that reads as recall, and
@@ -521,7 +522,7 @@ best reverses it. The answer must be that compound.
 | Seed | Its own rank | Of the next 20 hits | Library base rate |
 |---|---|---|---|
 | vorinostat (HDAC inhibitor) | **1 / 3,078** | 5 of 6 annotated are HDAC inhibitors | 0.7% |
-| bortezomib (proteasome inhibitor) | **1 / 3,078** |, | 0.6% |
+| bortezomib (proteasome inhibitor) | **1 / 3,078** | | 0.6% |
 
 Recovering the seed itself shows the cache is wired up. Recovering its
 *mechanism class* from independent molecules, ricolinostat, resminostat,
@@ -849,7 +850,7 @@ measured. Over the **158 compounds measured in A549 on both platforms**, on the
 | …restricted to compounds active on both | 66 | +0.024 | 0.508 |
 | Tahoe vs L1000 in **HT-29** (colon) | 188 | **+0.000** | 0.499 |
 | …restricted to compounds active on both | 67 | +0.035 | 0.510 |
-| within L1000, two replicates, matched conditions |, | +0.70 |, |
+| within L1000, two replicates, matched conditions | | +0.70 | |
 | CellGemma vs Tahoe (its own training data) | 372 | +0.53 | 0.887 |
 
 Direction agreement of 0.503 is a coin flip. **Two real measurements of the same
@@ -879,7 +880,7 @@ to survive it.
 
 **Three things follow.**
 
-1. CellGemma's 0.51 against Tahoe is far *above* cross-platform agreement, not
+1. CellGemma's 0.53 against Tahoe is far *above* cross-platform agreement, not
    near it. The model does not merely reach the resolution of the
    measurements, it reproduces Tahoe much better than another real experiment
    does. On its own training data, that is evidence of recall, not of biology.
@@ -896,15 +897,15 @@ to survive it.
 
 #### The number this replaces: how well do two *measurements* agree?
 
-CellGemma reproduces Tahoe at a median Spearman of 0.51, on data it was trained
-on. Whether 0.51 is good cannot be answered until the same question is asked of
+CellGemma reproduces Tahoe at a median Spearman of 0.53, on data it was trained
+on. Whether 0.53 is good cannot be answered until the same question is asked of
 two real experiments. Within L1000, two replicate profiles of the same compound
 agree at 0.70 under matched conditions. Across platforms it is 0.01, as above.
 
-The question this was asked to settle, is 0.51 near the ceiling of what any
+The question this was asked to settle, is 0.53 near the ceiling of what any
 method could score, or far from it, has an answer, and it is not the one that
 was expected. There is no meaningful cross-platform ceiling to hit, because the
-platforms do not agree. Quoting 0.51 without that context invites the question
+platforms do not agree. Quoting 0.53 without that context invites the question
 in review instead of answering it.
 
 #### 1. Agreement: run on the discovery arm
@@ -954,7 +955,7 @@ honest version of the earlier estimate.
 |---|---:|---:|
 | A, in Tahoe (recall) | 8 | +0.238 |
 | B, L1000 only (the interesting one) | 16 | +0.050 |
-| C, neither | 0 |, |
+| C, neither | 0 | |
 
 Category B is now two-thirds of the overlap, where in the benchmark arm it was
 empty. B is the nearest measurable thing to generalisation: seen, but seen on
@@ -1053,7 +1054,7 @@ because "it did not matter" is only worth something if someone looked.
 
 | comparison | needs | have | status |
 |---|---|---|---|
-| 3, coverage | library + L1000 only |, | **done**, no screen needed |
+| 3, coverage | library + L1000 only | | **done**, no screen needed |
 | 1, rank agreement | ≈328 scorable ⇒ ≈800 screened | 24 scorable of 320 | underpowered, interval spans zero |
 | 1b, gene-level | the raw run cache | 123 compounds, 32 matched | **run**; at the cross-platform floor |
 | 2, hit overlap | ≈10× the top-k cut | 24 | chance where not degenerate |
@@ -1113,15 +1114,6 @@ means the "ground truth" this project benchmarks against is itself noisy, so
 *any* claim resting on a single measured profile, the baseline's hits
 included, is weaker than it looks.
 
-#### What this does not yet show
-
-Comparisons 1 and 2 are **not run**. Everything they need is written, tested and
-waiting on two inputs: the CellGemma screen cache from the cluster, and a TCGA
-LUAD disease signature. Until those land the honest summary is that the
-coverage argument is established and the accuracy argument is not. If the
-agreement numbers come back poor against the 0.70 ceiling, that belongs in the
-README in the same plain terms as this paragraph.
-
 ---
 
 ## The frozen run, and what the shortlist found
@@ -1144,8 +1136,8 @@ for that run:
 | rankable | 418 | **582 excluded (58%)**, too few signature genes named to be scored at all |
 | selected | 36 | across **36 mechanism classes and 36 scaffolds** |
 
-**The 58% exclusion is a finding about the method's reach, not a pipeline
-wrinkle**, and it is worse than the benchmark arm's 41% because the discovery
+The 58% exclusion is a finding about the method's reach, not a pipeline
+wrinkle, and it is worse than the benchmark arm's 41% because the discovery
 library is mostly non-oncology drugs that barely move these genes. An excluded
 compound is never scored as a zero, `connectivity()` returns `NaN`, the row is
 dropped before ranking, and `select()` cannot see it.
@@ -1184,7 +1176,7 @@ resume exist for: the second run paid only for the four.
 | STRONG | 3 | erlotinib (2), binimetinib (5), selinexor (3) |
 | PLAUSIBLE | 4 | alpelisib (2), fexofenadine (3), saquinavir (1), bazedoxifene (2) |
 | WEAK | 3 | dipyridamole (1), norepinephrine (1), vorinostat (1) |
-| INSUFFICIENT_EVIDENCE | 26 |, |
+| INSUFFICIENT_EVIDENCE | 26 | |
 
 **Of 36 mechanistically distinct candidates drawn from 1,000 screened
 compounds, 3 have strong published support, 7 have some, and 26 have
@@ -1236,8 +1228,8 @@ repurposing shortlist is supposed to produce; a clinical claim is not.
 
 ### Two limits on the verdict scale
 
-**The verdict tracks verified citation count, and the drop rate varies
-enormously.** Binimetinib kept 5 citations and lost 3; erlotinib kept 2 and lost
+The verdict tracks verified citation count, and the drop rate varies
+enormously. Binimetinib kept 5 citations and lost 3; erlotinib kept 2 and lost
 14; saquinavir kept 1 and lost 20. A low verdict is therefore partly a statement
 about what the verifier rejected, not only about what the literature holds.
 
@@ -1272,7 +1264,7 @@ one searching through a worse service.
 | Candidates with at least one citation | 13 | 14 |
 | Failed retrieval rounds | 2, over 2 candidates | 28, over 17 candidates |
 
-**Read the second row before the first.** The gain is not 26 → 52 in evidence
+Read the second row before the first. The gain is not 26 → 52 in evidence
 about these drugs; compound-level sources went slightly *down*, 26 → 23, which
 is what a degraded service does. Every bit of the increase is target-level
 material, and a paper about XPO1 or PIK3CA is evidence that the target matters
@@ -1292,7 +1284,7 @@ norepinephrine WEAK → PLAUSIBLE), and one notch is inside the judge's own
 measured run-to-run variance. So the flag should not be reported as changing
 conclusions at all.
 
-**What is clean is citation recovery**, and only for the handful of candidates
+What is clean is citation recovery, and only for the handful of candidates
 whose target is both annotated and well studied: erlotinib +10 net citations,
 alpelisib +5, sulfinpyrazone +4 (from zero), and dipyridamole, fexofenadine and
 galantamine +1 each. Given that the targets-on arm searched through the worse
@@ -1305,7 +1297,7 @@ Sulfinpyrazone is the exception that proves the labelling earns its keep, four
 new sources, every one of them about the target, verdict still
 INSUFFICIENT_EVIDENCE, which is the right answer.
 
-**One genuine quality gain, in the caveat rather than the verdict.** The
+One genuine quality gain, in the caveat rather than the verdict. The
 targets-on entry for selinexor notes that the XPO1 mechanism papers it recovered
 are about *small cell* lung cancer, not adenocarcinoma. The drug-only arm
 did not have those papers to qualify, so it could not make that distinction, 
