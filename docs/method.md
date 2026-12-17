@@ -647,8 +647,9 @@ The two filters that carry the most weight are arithmetic, not judgment:
 - **Dose feasibility** (`scoring.dose_is_feasible`), a hit at 10 µM for a drug
   whose human Cmax is 50 nM is not a hit.
 
-See `../plan/architecture-review.md` for why these were moved out of the agent
-layer, and what baselines any agent component has to beat.
+These were moved out of the agent layer deliberately: a filter that can be
+computed from the screen's own output does not need a model, and anything a
+model cannot be held to is not a baseline.
 
 ### Layout
 
