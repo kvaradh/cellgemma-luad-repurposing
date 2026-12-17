@@ -22,6 +22,7 @@ and no cluster can check the claims rather than take them on trust.
 | `FINAL_candidates.csv` | 36 | **the deliverable**: the 36 shortlisted candidates, one row each, with the score terms that chose them and the funnel and provenance strings that say what they were chosen from | `scripts/22_select_candidates.py` |
 | `FINAL_dossier.md` | 36 | **the other half of the deliverable**: the evidence dossier, one section per candidate, with its citations, verdict and caveat | `scripts/05_evidence.py --candidates` |
 | `FINAL_evidence.json` | 36 | the same assessments as machine-readable rows: verdict, verified and dropped citation counts, rounds, retrieval failures | `scripts/05_evidence.py --candidates` |
+| `index_comparison.json` | 33 queries | the two literature indexes on identical queries: shared identifiers, order, abstract presence, and how many records survive verification on each side | `scripts/30_index_comparison.py` |
 | `evidence_panel_both.json` | 108 | the agent evaluation: every drug in both arms with its verdict, citations, rounds and full node trace. The stopping-rule numbers and the AUROCs are read from here | `scripts/05_evidence.py` |
 
 `comparison_disagreements.csv` is the hit-overlap file from the

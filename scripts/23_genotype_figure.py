@@ -14,13 +14,11 @@ Each is normalised to its own A549 value and the figure plots the ratios, which
 is the only comparison that means anything. The raw counts are printed on the
 bars so nothing is hidden by the normalisation.
 
-Numbers are arguments, not hardcoded, so the figure cannot drift from the run.
+Every number is read from the committed scored table, so the figure cannot
+drift from the run. The individual series can still be passed in for values
+that are not in a table.
 
-    python scripts/23_genotype_figure.py \\
-        --lines "A549 (G12S),NCI-H1792 (G12C het),NCI-H2030 (G12C hom)" \\
-        --adagrasib-pred 436,2314,2612 --adagrasib-meas 76,308,285 \\
-        --trametinib-pred 2896,2718,2856 \\
-        --agreement 0.509,0.73,0.78 --agreement-trametinib 0.89,0.89,0.89
+    python scripts/23_genotype_figure.py --from-table results/genotype_scored.csv
 """
 from __future__ import annotations
 
@@ -37,17 +35,64 @@ def nums(text: str) -> list[float]:
     return [float(v) for v in text.split(",")]
 
 
+def from_table(path: str) -> dict[str, str]:
+    """Read every series straight out of the committed scored table.
+
+    The figure used to take all six series as typed arguments, which is fine
+    until the table is regenerated and the figure is not. `results/
+    genotype_scored.csv` holds one row per (line, drug) with the predicted and
+    measured counts and the per-gene agreement, so the figure can be derived
+    from it and the arguments become a fallback for values that live elsewhere.
+    Lines are ordered A549 first, because every series is normalised to it.
+    """
+    import csv
+    rows = list(csv.DictReader(open(path)))
+    order = sorted({r["line"] for r in rows},
+                   key=lambda L: (not L.startswith("A549"), L))
+    geno = {r["line"]: r["genotype"] for r in rows}
+
+    def series(drug: str, col: str) -> str:
+        by = {r["line"]: r for r in rows if r["drug"].lower() == drug}
+        return ",".join(str(int(float(by[L][col]))) for L in order)
+
+    def agree(drug: str) -> str:
+        by = {r["line"]: r for r in rows if r["drug"].lower() == drug}
+        return ",".join(f'{float(by[L]["agreement"]):.3f}' for L in order)
+
+    return {
+        "lines": ",".join(f"{L} ({geno[L]})" for L in order),
+        "adagrasib_pred": series("adagrasib", "pred_genes"),
+        "adagrasib_meas": series("adagrasib", "measured_big"),
+        "trametinib_pred": series("trametinib", "pred_genes"),
+        "agreement": agree("adagrasib"),
+        "agreement_trametinib": agree("trametinib"),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lines", required=True, help="cell line labels")
-    ap.add_argument("--adagrasib-pred", required=True)
-    ap.add_argument("--adagrasib-meas", required=True)
-    ap.add_argument("--trametinib-pred", required=True)
-    ap.add_argument("--agreement", required=True,
+    ap.add_argument("--from-table",
+                    help="derive every series from results/genotype_scored.csv "
+                         "instead of passing them in")
+    ap.add_argument("--lines", help="cell line labels")
+    ap.add_argument("--adagrasib-pred")
+    ap.add_argument("--adagrasib-meas")
+    ap.add_argument("--trametinib-pred")
+    ap.add_argument("--agreement",
                     help="per-gene direction agreement, adagrasib")
-    ap.add_argument("--agreement-trametinib", required=True)
+    ap.add_argument("--agreement-trametinib")
     ap.add_argument("--out", default="docs/genotype_control.svg")
     a = ap.parse_args()
+
+    if a.from_table:
+        for k, v in from_table(a.from_table).items():
+            setattr(a, k, v)
+    missing = [k for k in ("lines", "adagrasib_pred", "adagrasib_meas",
+                           "trametinib_pred", "agreement",
+                           "agreement_trametinib") if not getattr(a, k)]
+    if missing:
+        raise SystemExit("give --from-table, or every series: "
+                         + ", ".join("--" + m.replace("_", "-") for m in missing))
 
     labels = [s.strip() for s in a.lines.split(",")]
     ap_, am = nums(a.adagrasib_pred), nums(a.adagrasib_meas)
@@ -151,8 +196,9 @@ def main() -> None:
               f'trametinib {agt[gi]:.2f}</text>']
 
     p.append(f'<text x="34" y="{H - 16}" font-size="11.5" fill="{MUTED}">'
-             f'Regenerate with scripts/23_genotype_figure.py; no number here is '
-             f'typed into the figure.</text>')
+             f'Regenerate with scripts/23_genotype_figure.py --from-table '
+             f'results/genotype_scored.csv; every value here is read from that '
+             f'committed table.</text>')
     p.append("</svg>")
     out = ROOT / a.out
     out.parent.mkdir(parents=True, exist_ok=True)
