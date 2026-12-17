@@ -1186,6 +1186,48 @@ either way, which is exactly the state in which the next step is dosing cells.
 A shortlist that came back mostly well-supported would mean the selector had
 rediscovered the textbook, and would be the worse outcome.
 
+### The same 36 candidates, run again on PubMed
+
+Europe PMC spent hours of the final evening returning 503, so a second retrieval
+backend was built and the whole pass was rerun on it, all 36 candidates, paired
+against the delivered run. The result changes how the 26 should be read.
+
+| Arm | records retrieved | kept by the verifier | pass rate | failed rounds | STRONG / PLAUSIBLE / WEAK / INSUFFICIENT |
+|---|---:|---:|---:|---:|---|
+| Europe PMC, delivered | 508 | 26 | **5.1%** | 2 | 3 / 4 / 3 / 26 |
+| PubMed, robustness arm | 495 | 102 | **20.6%** | 0 | 4 / 11 / 2 / 19 |
+
+The delivered arm says 26 of 36 have essentially no published evidence. The
+PubMed arm says 19. The two retrieved almost exactly the same number of records,
+495 against 508, a difference of under 3%, so this is not one index covering more
+of the literature than the other. It is the fraction of retrieved records that
+clears the same verification rule, and that fraction differs fourfold with
+identical verification code running on both sides.
+
+The delivered 3 / 7 / 26 remains the project's result. It is the arm with a
+complete dossier, a journal recording every assessment, and a named index behind
+every citation, and the PubMed arm sits beside it as a robustness check rather
+than a replacement. Read together, the pair measures this project's own
+instrument rather than reporting a better hit rate.
+
+**Eleven of the 36 verdicts moved and every one of them moved upward**, each
+tracking a rise in its own verified citation count. That is worth separating
+from judge variance, measured on the full 54-drug panel in
+[docs/judge_variance.md](judge_variance.md): labels there move in both
+directions and concentrate at PLAUSIBLE, the middle of the scale. Citation
+counts come out of deterministic retrieval followed by deterministic
+verification and never reach the judge. Monotone movement across eleven
+candidates, each with more verified sources behind it, is what added evidence
+looks like and not what noise looks like.
+
+Why the pass rate differs fourfold is **not established, and is left open rather
+than guessed at**. The leading suspect is the order of results rather than the
+membership of the two corpora: `search_pubmed` calls `esearch` with no `sort`
+parameter, so PubMed returns its own default ordering, while Europe PMC returns
+results ranked by relevance. If that is the cause, the two arms differ in which
+records reach the verifier at all, and they were never a clean comparison of two
+indexes. Testing it needs one flag and a working Europe PMC.
+
 ### STRONG means strong *literature*, not a good bet
 
 The three STRONG verdicts need reading individually, and in two of the three the
