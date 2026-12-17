@@ -341,6 +341,14 @@ def run_arms(arms: dict, panel, llm, key: str,
                 "targets_supplied": tgts,
                 "rationale": res.get("rationale", ""),
                 "citations": [c.url for c in cites],
+                # Which index served each record. NOT recoverable from the URL:
+                # Europe PMC returns pubmed.ncbi.nlm.nih.gov links for anything
+                # with a PMID, so a PubMed-served arm cannot be told from a
+                # Europe PMC one after the fact. Written per citation so a claim
+                # about provenance rests on a recorded field and not on the
+                # other index having been down at the time.
+                "citation_source": [getattr(c, "source", "") or "unknown"
+                                    for c in cites],
                 "trace": res.get("trace", []),
             })
             if journal:
@@ -419,6 +427,17 @@ def write_dossier(records: list[dict], path: Path) -> None:
                     "this drug does:", ""]
                 lines += [f"- {u} (kept for `{sym}`)" for u, sym in tgt_level]
                 lines.append("")
+            srcs = {str(x) for x in (rec.get("citation_source") or [])
+                    if x and x != "unknown"}
+            if len(srcs) > 1:
+                lines += [f"**Sources for this candidate came from more than "
+                          f"one literature index ({', '.join(sorted(srcs))}), "
+                          f"so its evidence is not comparable with a "
+                          f"single-index run.**", ""]
+            elif srcs and srcs != {"europepmc"}:
+                lines += [f"Retrieved from {sorted(srcs)[0]}, which is a "
+                          f"different corpus from the Europe PMC run the rest "
+                          f"of this project reports.", ""]
             if not drug_level and tgt_level:
                 lines += ["**Every source here is target-level.** Nothing "
                           "retrieved mentions this compound by name, so the "
