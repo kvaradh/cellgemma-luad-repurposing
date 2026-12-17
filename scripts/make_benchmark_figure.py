@@ -12,7 +12,7 @@ baseline is the important one: a fold-change direction is not a coin flip, and
 "always guess the dominant direction" is the first attack on any direction
 agreement number.
 
-    python scripts/17_benchmark_figure.py --n 96 --direction 0.873 \\
+    python scripts/make_benchmark_figure.py --n 96 --direction 0.873 \\
         --direction-chance 0.519 --direction-majority 0.601 --auroc 0.890 \\
         --spearman 0.510 --top100 0.912 --beat-shuffled 0.96 \\
         --beat-majority 0.89 --as-of "15 Dec 2026"
@@ -241,7 +241,7 @@ def main() -> None:
             f"assays, not the limit of the model.")
     if a.as_of:
         lines.append(f"Measured {a.as_of}. Regenerate with "
-                     f"scripts/17_benchmark_figure.py; no number here is typed "
+                     f"scripts/make_benchmark_figure.py; no number here is typed "
                      f"into the figure.")
     # SVG does not wrap text, so a caption longer than the canvas runs off the
     # right edge and the figure still renders, looking fine in a diff. Wrap

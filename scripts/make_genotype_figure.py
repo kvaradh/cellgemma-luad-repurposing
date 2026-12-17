@@ -18,7 +18,7 @@ Every number is read from the committed scored table, so the figure cannot
 drift from the run. The individual series can still be passed in for values
 that are not in a table.
 
-    python scripts/23_genotype_figure.py --from-table results/genotype_scored.csv
+    python scripts/make_genotype_figure.py --from-table results/genotype_scored.csv
 """
 from __future__ import annotations
 
@@ -196,7 +196,7 @@ def main() -> None:
               f'trametinib {agt[gi]:.2f}</text>']
 
     p.append(f'<text x="34" y="{H - 16}" font-size="11.5" fill="{MUTED}">'
-             f'Regenerate with scripts/23_genotype_figure.py --from-table '
+             f'Regenerate with scripts/make_genotype_figure.py --from-table '
              f'results/genotype_scored.csv; every value here is read from that '
              f'committed table.</text>')
     p.append("</svg>")

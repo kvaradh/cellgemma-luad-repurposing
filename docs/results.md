@@ -360,7 +360,7 @@ genes are the only part of the signature that anything moves.
 > tumour signature against a cell-line response is failing.** That is the
 > sentence to defend, and it is supported by both arms independently.
 
-Measured by `scripts/18_signature_responsiveness.py`.
+Measured by `scripts/18b_signature_responsiveness.py`.
 
 #### The wrong diagnosis, recorded because it was convincing
 
@@ -502,9 +502,9 @@ the arms is where the expression estimate comes from.
 
 ```
 python scripts/10_fetch_l1000.py --cell A549          # ~30 s, no GPU
-python scripts/13_repurposing_hub_library.py          # approved-drug library
+python scripts/02b_repurposing_hub_library.py          # approved-drug library
 python scripts/11_baseline_l1000.py --self-test vorinostat --library data/library_hub_all.parquet
-python scripts/14_measurement_ceiling.py --library data/library_hub.parquet
+python scripts/14b_measurement_ceiling.py --library data/library_hub.parquet
 python scripts/12_compare_methods.py --library data/library_hub.parquet \
     --siginfo data/lincs/siginfo_beta.txt
 ```
@@ -774,7 +774,7 @@ The classical baseline lands at the 38th percentile on known drugs. The
 compound-level CellGemma score does not predict the measured response either
 (Spearman +0.161, p = 0.063, top-20 recovering 2 of 20 against a chance
 expectation of 3). Two methods failing the same way is usually the method's
-fault, and `scripts/18_signature_responsiveness.py` shows it is.
+fault, and `scripts/18b_signature_responsiveness.py` shows it is.
 
 At the set level nothing looks wrong: the signature's 300 genes move about as
 often as any gene, 7.4% of signature gene-compound pairs are significant
@@ -824,7 +824,7 @@ The Tahoe arm reports direction agreement 0.887 against a shuffled baseline of
 always guessing the dominant direction. Two
 confounds would make that number mean less than it looks, and both are checked
 against the per-compound table rather than argued away
-(`scripts/17_benchmark_confounds.py` ran these at n = 189;
+(`scripts/17b_benchmark_confounds.py` ran these at n = 189;
 `scripts/25_summarise.py` recomputes them from the committed table at the
 complete n = 372, and the complete-arm values are the ones quoted here):
 
@@ -1045,7 +1045,7 @@ and resolves it by a stated policy (`--salt-policy base|drop|mean`, default
 at all; the exposure is on the Tahoe side.
 
 **The already-published numbers were audited for this.** Tahoe rows were always
-grouped on the raw name in `16_platform_agreement.py` and `19_retrieval_control.py`,
+grouped on the raw name in `16b_platform_agreement.py` and `19_retrieval_control.py`,
 so no measurements were ever merged, but two wells of one molecule can share one
 L1000 consensus profile, which is mild pseudo-replication in the n. Restricting
 to one well per molecule:

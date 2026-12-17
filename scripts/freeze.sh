@@ -140,7 +140,7 @@ eval "$(python3 scripts/25_summarise.py \
 echo "  n=$N direction=$DIRECTION margin=$MEDIAN_MARGIN fails=$FAIL_COUNT"
 
 say "4/6  regenerate the figures that take numbers"
-python3 scripts/17_benchmark_figure.py \
+python3 scripts/make_benchmark_figure.py \
   --n "$N" --n-available "$N" --direction "$DIRECTION" \
   --direction-chance "$CHANCE" --direction-majority "$MAJORITY" \
   --majority-n "$N" --median-margin "$MEDIAN_MARGIN" \

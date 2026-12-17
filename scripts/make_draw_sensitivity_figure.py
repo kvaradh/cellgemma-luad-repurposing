@@ -14,7 +14,7 @@ with recall rather than with spread.
 
 Numbers are arguments, not hardcoded, so the figure cannot drift from the run.
 
-    python scripts/19_draw_sensitivity_figure.py \\
+    python scripts/make_draw_sensitivity_figure.py \\
         --draws 1,2,4,8,15,30 --spread 0.045,0.032,0.023,0.014,0.009,0 \\
         --top20 0.80,0.85,0.90,0.90,0.95,1.00 \\
         --top100 0.97,0.96,0.98,0.99,0.99,1.00 --n 186

@@ -11,7 +11,7 @@ floor on how well any predictor can be scored against either one.
 Three numbers, and they have to be read together:
 
 * **Within L1000**, two replicate profiles of the same compound: median Spearman
-  0.70 under matched dose and time, 0.09 pooled (`14_measurement_ceiling.py`).
+  0.70 under matched dose and time, 0.09 pooled (`14b_measurement_ceiling.py`).
 * **Across platforms**, Tahoe against L1000: computed here.
 * **Model against Tahoe**, CellGemma: about 0.51, and on training data.
 
@@ -20,7 +20,7 @@ reproduces Tahoe about as well as another real experiment does, and the
 benchmark has hit its ceiling rather than the model's. If it comes in well
 above, there is headroom and the gap is the model's.
 
-    python scripts/16_platform_agreement.py \\
+    python scripts/16b_platform_agreement.py \\
         --tahoe data/ground_truth_A549.parquet \\
         --l1000 data/l1000_a549 \\
         --out results/platform_agreement.csv

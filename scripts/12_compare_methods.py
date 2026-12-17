@@ -433,7 +433,7 @@ def comparison_1(pred, meas, cg_rankings, cache, report: list[str],
                 "It has to be read against the same measurement's agreement "
                 "with a *real* experiment, not against 1.0. Tahoe's own "
                 "measured A549 responses correlate with L1000's at a median "
-                "+0.006 over all genes (n=158, `16_platform_agreement.py`). So "
+                "+0.006 over all genes (n=158, `16b_platform_agreement.py`). So "
                 "a prediction and a plate somebody ran land in the same place: "
                 "indistinguishable from zero. On this test the bridge between "
                 "the two platforms, not the model, is what fails -- the same "

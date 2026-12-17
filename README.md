@@ -667,7 +667,7 @@ python3 scripts/25_summarise.py \
 eval "$(python3 scripts/25_summarise.py \
           --benchmark results/benchmark_vs_tahoe.csv \
           --majority  results/majority_baseline.csv)"
-python3 scripts/17_benchmark_figure.py \
+python3 scripts/make_benchmark_figure.py \
     --n "$N" --n-available "$N" --direction "$DIRECTION" \
     --direction-chance "$CHANCE" --direction-majority "$MAJORITY" \
     --majority-n "$N" --median-margin "$MEDIAN_MARGIN" --auroc "$AUROC" \
@@ -717,7 +717,7 @@ Rebuilding the library and the signature needs the network but no GPU:
 python3 scripts/02a_fetch_approved.py          # ChEMBL approved small molecules
 python3 scripts/02_build_library.py            # desalt, InChIKey-dedup, tier A/B/C
 python3 scripts/06_build_signature.py          # TCGA-LUAD tumour vs normal
-python3 scripts/13_repurposing_hub_library.py  # curated MoA and target
+python3 scripts/02b_repurposing_hub_library.py  # curated MoA and target
 ```
 
 The evidence agent needs an Anthropic API key in the environment. It is the one
@@ -1159,7 +1159,7 @@ because the first one is easy to break later.
    [`results/README.md`](results/README.md), and the condition travels with it
    to anyone who adapts it further.
 2. **The Repurposing Hub annotations may not be repackaged for commercial
-   purposes.** `13_repurposing_hub_library.py` fetches them at run time and no
+   purposes.** `02b_repurposing_hub_library.py` fetches them at run time and no
    Hub table is committed. The same 36 shortlist rows carry two Hub-derived
    columns, `moa` and `target`, which is attribution under CC BY 4.0 and well
    short of repackaging the catalogue.

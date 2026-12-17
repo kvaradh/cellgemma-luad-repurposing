@@ -8,7 +8,7 @@ to the best achievable if they agree at 0.4. The ceiling is a property of the
 assay, not of the model, so it is measured once, from real replicate signatures,
 and quoted beside every comparison.
 
-    python scripts/14_measurement_ceiling.py --meta-dir data/lincs \\
+    python scripts/14b_measurement_ceiling.py --meta-dir data/lincs \\
         --library data/library_hub.parquet --max-compounds 400
 
 Two ceilings are reported, because the two comparisons need different ones:
