@@ -745,7 +745,7 @@ def main() -> None:
             # NOT "hallucination_rate". This counts citations the verifier
             # rejected -- on-topic search hits that failed re-fetch -- which is
             # a different and much larger number than fabricated references.
-            # Measured: drop rate 77.7%, fabricated citations 0 of 54.
+            # Measured: drop rate 77.3% single pass, 81.1% graph, fabricated citations 0 of 54.
             "auroc": auroc, "citation_drop_rate": float(drop_rate),
             "n_excluded_errors": n_error,
             "mean_verdict_hits": float(pos.mean()), "mean_verdict_decoys": float(neg.mean()),

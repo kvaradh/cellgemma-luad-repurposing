@@ -43,8 +43,10 @@ evidence**: median 2 verified citations against 3 for the stable drugs.
     sertraline    PLAUSIBLE, PLAUSIBLE, WEAK            2
     montelukast   PLAUSIBLE, PLAUSIBLE, WEAK            2
 
-So the instability sits exactly where a careful reader would also hesitate: thin
-evidence, mid-scale label, compound with no real lung indication. Where the
+So the instability sits exactly where a careful reader would also hesitate:
+thin evidence, a label that is mid-scale for four of the five and at the bottom
+of it for bortezomib, and in every case a compound with no real lung
+indication. Where the
 evidence is good the label is perfectly reproducible.
 
 ## What this changes about the loratadine story
