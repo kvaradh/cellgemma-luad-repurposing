@@ -12,7 +12,7 @@ The figure's job is to put the within-pair gaps on the same axis as the
 between-compound spread, because a gap of 0.054 means nothing until you know
 the scale it sits on.
 
-    python scripts/20_reproducibility_figure.py \\
+    python scripts/make_reproducibility_figure.py \\
         --pairs larotrectinib=0.018,neratinib=0.033,belumosudil=0.050,\\
 irinotecan=0.058,fluvoxamine=0.081,crizotinib=0.107 \\
         --between 0.317 --span 1.45

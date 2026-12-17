@@ -11,7 +11,7 @@ write about it.
 
 It is also independent of EBI, which matters when ChEMBL is unreachable.
 
-    python scripts/13_repurposing_hub_library.py --out data/library_hub.parquet
+    python scripts/02b_repurposing_hub_library.py --out data/library_hub.parquet
 
 Tiering follows the same A/B/C convention as 02_build_library.py:
   A  seen during CellGemma fine-tuning   B  unseen chemistry   C  controls

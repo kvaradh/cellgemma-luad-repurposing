@@ -708,7 +708,7 @@ scripts/   -- build the inputs
   02a_fetch_approved.py        fetch the approved set, with fallback sources
   02_build_library.py          canonicalise, dedup, assign evidence class
   06_build_signature.py        TCGA-LUAD signatures, optionally by genotype
-  13_repurposing_hub_library.py  approved drugs with curated mechanisms
+  02b_repurposing_hub_library.py  approved drugs with curated mechanisms
   10_fetch_l1000.py            measured A549 signatures from CMap
 scripts/   -- run and score
   03_run_screen.py             the screen. GPU, shardable, resumable
@@ -719,14 +719,14 @@ scripts/   -- run and score
   08_manifest.py               writes RESULTS.md from what has actually landed
 scripts/   -- measure whether any of it means anything
   16_benchmark_tahoe.py        CellGemma vs Tahoe's own differential expression
-  17_benchmark_confounds.py    is the benchmark score explained by something else?
+  17b_benchmark_confounds.py    is the benchmark score explained by something else?
   18_pseudobulk_contrast.py    recompute a contrast Tahoe did not publish
-  18_signature_responsiveness.py  do drugs move the signature's genes at all?
+  18b_signature_responsiveness.py  do drugs move the signature's genes at all?
   11_baseline_l1000.py         classical reversal over measured profiles
   15_baseline_sweep.py         choose the baseline's configuration without cheating
   12_compare_methods.py        the three CellGemma-vs-L1000 comparisons
-  14_measurement_ceiling.py    how well the measured catalogue agrees with itself
-  16_platform_agreement.py     how well two measured platforms agree
+  14b_measurement_ceiling.py    how well the measured catalogue agrees with itself
+  16b_platform_agreement.py     how well two measured platforms agree
   19_retrieval_control.py      can a real experiment retrieve its own compound?
   07_budget_sweep.py           the cost of truncation and of fewer draws
   09_model_check.py            does the model refuse the assess step?
@@ -744,7 +744,7 @@ scripts/   -- measure whether any of it means anything
                                technical siblings. Never quote it as a ceiling.
                                The honest one is the plate-replicate route,
                                0.611, computed in the cluster checkout's
-                               22_replicate_ceiling.py
+                               22b_replicate_ceiling.py
   13_draw_sensitivity.py       how many control-cell draws a compound needs
   12c_allele_specificity.py    allele specificity across three lung lines,
                                from measured data only -- no model involved
@@ -753,7 +753,7 @@ scripts/   -- measure whether any of it means anything
   11b_index_pseudobulk.py      indexes which pseudobulk files hold which cell
                                lines, because that table's layout resists
                                guessing and three searches were wasted on it
-  22_replicate_ceiling.py      the HONEST retrieval ceiling, 0.611: the same
+  22b_replicate_ceiling.py      the HONEST retrieval ceiling, 0.611: the same
                                drug and line on a different plate, so separate
                                wells and handling. This is the one to quote
   12b_majority_baseline.py     the always-guess-the-dominant-direction baseline,
@@ -780,10 +780,10 @@ scripts/   -- measure whether any of it means anything
                                the two committed evidence files; stdlib only
 scripts/   -- figures, all generated, none drawn
   make_concept_figures.py      reversal_concept, agent_architecture, pipeline_overview
-  17_benchmark_figure.py       benchmark_results
-  19_draw_sensitivity_figure.py  draw_sensitivity
-  20_reproducibility_figure.py   reproducibility
-  23_genotype_figure.py          genotype_control
+  make_benchmark_figure.py       benchmark_results
+  make_draw_sensitivity_figure.py  draw_sensitivity
+  make_reproducibility_figure.py   reproducibility
+  make_genotype_figure.py          genotype_control
   make_retrieval_figure.py       retrieval_control
   make_comparison_figure.py      method_comparison
   make_validation_figure.py      selectivity_validation, from the test's own numbers

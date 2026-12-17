@@ -16,7 +16,7 @@ each drug has two genuine measurements in different cells. Asking whether a
 drug's A549 response retrieves its own HT-29 response gives an experiment-versus-
 experiment ceiling computed exactly the way the model was scored.
 
-RESULT, AND THIS SCRIPT'S CEILING IS THE WRONG ONE -- read 22_replicate_ceiling.py
+RESULT, AND THIS SCRIPT'S CEILING IS THE WRONG ONE -- read 22b_replicate_ceiling.py
 instead. Cross-cell-line retrieval within Tahoe comes out at 0.992 to 0.996,
 which would put the model 0.41 below the ceiling and make the failure look
 severe. That number is INFLATED and must not be reported as a ceiling: Tahoe

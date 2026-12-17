@@ -60,7 +60,7 @@ def main() -> None:
     ap.add_argument("--max-new-tokens", type=int, default=8192,
                     help="generation is sequence-bound, so this is the main "
                          "speed lever. Validate any cap with "
-                         "scripts/07_truncation_sweep.py before using it, and "
+                         "scripts/07_budget_sweep.py before using it, and "
                          "never cap the benchmark arm.")
     ap.add_argument("--limit", type=int, help="calibration runs only")
     ap.add_argument("--only", help="file of compound names, one per line: run "

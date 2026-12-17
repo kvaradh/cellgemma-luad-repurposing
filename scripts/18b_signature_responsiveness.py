@@ -10,7 +10,7 @@ both arms of the comparison are poorly tethered for the same reason.
 This checks the assumption against measured pseudobulk differential expression,
 using the padj the source provides rather than a threshold invented here.
 
-    python scripts/18_signature_responsiveness.py \\
+    python scripts/18b_signature_responsiveness.py \\
         --signature data/signatures/luad_all_paired.csv \\
         --truth data/ground_truth_A549_part*.parquet
 

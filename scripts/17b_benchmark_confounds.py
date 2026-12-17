@@ -11,7 +11,7 @@ are cheap to check against the per-compound table rather than argued away.
    scores well above chance. The margin over that baseline, per compound and at
    the tails, is the honest effect size.
 
-    python scripts/17_benchmark_confounds.py \\
+    python scripts/17b_benchmark_confounds.py \\
         --benchmark results/benchmark_vs_tahoe.csv \\
         --majority results/majority_baseline.csv
 """
