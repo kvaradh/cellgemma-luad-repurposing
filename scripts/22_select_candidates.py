@@ -39,7 +39,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cellgemma_screen.scoring import signed_ranking  # noqa: E402
+from cellgemma_screen.scoring import signed_ranking, signed_tokens  # noqa: E402
 from cellgemma_screen.selection import (  # noqa: E402
     Candidate, chosen_within_class, coherence, drug_key, funnel,
     generic_fraction, screened_note, select, selectivity_note, thin_classes,
@@ -51,8 +51,20 @@ def read_table(path: str) -> pd.DataFrame:
             else pd.read_parquet(path))
 
 
-def load_rankings(run_dir: Path) -> dict[str, list[list[str]]]:
+def load_rankings(run_dir: Path
+                  ) -> tuple[dict[str, list[list[str]]],
+                             dict[str, list[list[str]]]]:
+    """Cached per-draw rankings, in both layouts the callers need.
+
+    The first dict holds `signed_ranking` output, bare names with the direction
+    carried by position, which is what `generic_fraction` and the connectivity
+    statistic read. The second holds `signed_tokens`, the same order with the
+    direction in each token, which is what `coherence` needs: handed the first
+    layout it reads every gene as up-regulated and returns 0.0 for every
+    compound without complaining.
+    """
     out: dict[str, list[list[str]]] = defaultdict(list)
+    signed: dict[str, list[list[str]]] = defaultdict(list)
     files = sorted(run_dir.rglob("*.jsonl"))
     if not files:
         sys.exit(f"no cached rankings under {run_dir} -- run 03_run_screen.py first")
@@ -61,10 +73,13 @@ def load_rankings(run_dir: Path) -> dict[str, list[list[str]]]:
             if not line.strip():
                 continue
             rec = json.loads(line)
-            ranked = signed_ranking([(g, s) for g, s in rec["ranked"]])
+            pairs = [(g, s) for g, s in rec["ranked"]]
+            ranked = signed_ranking(pairs)
             if ranked:
-                out[drug_key(rec["drug"]["name"])].append(ranked)
-    return out
+                key = drug_key(rec["drug"]["name"])
+                out[key].append(ranked)
+                signed[key].append(signed_tokens(pairs))
+    return out, signed
 
 
 def load_pathways(path: str | None) -> dict[str, set[str]]:
@@ -119,7 +134,7 @@ def main() -> None:
     a = ap.parse_args()
 
     scored = read_table(a.scored)
-    rankings = load_rankings(Path(a.run_dir))
+    rankings, signed_rankings = load_rankings(Path(a.run_dir))
     pathways = load_pathways(a.pathways)
 
     ann = {}
@@ -148,8 +163,10 @@ def main() -> None:
             no_draws += 1
         if draws:
             expected = expected_genes(target, pathways)
-            coh = (sum(coherence(d, expected) for d in draws) / len(draws)
-                   if expected else 0.0)
+            signed_draws = signed_rankings.get(key, [])
+            coh = (sum(coherence(d, expected) for d in signed_draws)
+                   / len(signed_draws)
+                   if expected and signed_draws else 0.0)
             gen = sum(generic_fraction(d, a.generic_top) for d in draws) / len(draws)
         else:
             coh, gen = 0.0, 0.0

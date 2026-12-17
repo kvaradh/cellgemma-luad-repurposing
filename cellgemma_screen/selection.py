@@ -293,9 +293,12 @@ def coherence(ranked_genes: list[str], expected_down: set[str],
               expected_up: set[str] = frozenset()) -> float:
     """Does the predicted response look like this drug's own target pathway?
 
-    `ranked_genes` is a signed ranking (`+GENE` / `-GENE` as the model emits
-    it, or plain names with sign carried by position -- pass the output of
-    `scoring.signed_ranking` names and signs). Returns the fraction of the
+    `ranked_genes` must carry a direction per entry: either `+GENE` / `-GENE`
+    tokens from `scoring.signed_tokens`, or `(gene, sign)` pairs. **Do not pass
+    `scoring.signed_ranking`**, whose entries are bare names with the direction
+    carried by position: every entry then reads as up-regulated and the score is
+    silently 0.0 for every compound, which is how this input spent the whole
+    project contributing nothing. Returns the fraction of the
     drug's expected genes that appear with the expected direction, which is 0.0
     when the pathway is not mentioned at all and 1.0 when all of it moves the
     right way. Compounds with no curated target get 0.0 and are selected on the
@@ -307,8 +310,21 @@ def coherence(ranked_genes: list[str], expected_down: set[str],
         return 0.0
     hit = 0
     for entry in ranked_genes:
-        sign = -1 if entry.startswith("-") else +1
-        gene = entry.lstrip("+-")
+        if isinstance(entry, tuple):
+            gene, raw = entry
+            sign = -1 if raw < 0 else +1
+            gene = str(gene)
+        else:
+            entry = str(entry)
+            if entry[:1] not in "+-":
+                raise ValueError(
+                    "coherence needs a direction per entry: got the bare gene "
+                    f"name {entry!r}. Pass scoring.signed_tokens(ranked) or the "
+                    "(gene, sign) pairs, not scoring.signed_ranking, whose "
+                    "direction is carried by position."
+                )
+            sign = -1 if entry.startswith("-") else +1
+            gene = entry[1:]
         if expected.get(gene) == sign:
             hit += 1
     return hit / len(expected)

@@ -89,6 +89,21 @@ def signed_ranking(ranked: list[tuple[str, int]]) -> list[str]:
     return ups + list(reversed(downs))
 
 
+def signed_tokens(ranked: list[tuple[str, int]]) -> list[str]:
+    """The same signed ranking, but with the direction kept in each token.
+
+    `signed_ranking` carries direction by position, which is what the
+    connectivity statistic wants and what any consumer reading a *sign* must
+    not be handed: a bare name has no `-` prefix, so a reader looking for one
+    sees every gene as up-regulated. `selection.coherence` was written against
+    the prefixed form and was silently scoring zero for every compound against
+    the bare one. Hand this to anything that compares directions.
+    """
+    ups = [g for g, s in ranked if s > 0]
+    downs = [g for g, s in ranked if s < 0]
+    return [f"+{g}" for g in ups] + [f"-{g}" for g in reversed(downs)]
+
+
 # A connectivity score computed from a handful of overlapping genes is not a
 # weak measurement, it is not a measurement. Below this many signature genes in
 # the ranking, the score is NaN rather than a number.
