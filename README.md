@@ -5,42 +5,62 @@
 ## Abstract
 
 Lung adenocarcinoma driven by mutations in the KRAS gene is common and badly
-served. About one in eight non-squamous lung cancers carries the G12C mutation, the
-two approved drugs against it work in fewer than half of patients and buy about
-six weeks before the disease progresses, and no targeted treatment exists for
-any other KRAS mutation. An approved drug that turned out to work here would
-beat a new molecule, having already cleared safety in humans. The standard way to look for one is signature
-reversal: find a drug whose effect on the genes a disease disturbs runs the
-opposite way. Doing that for real means treating cells with each drug and sequencing them,
-and over a third of this project's library has never been profiled that way. **CellGemma**,
-a model trained on large single-cell perturbation experiments, predicts how a
-cell line responds to a given drug and so could fill those gaps cheaply.
-Whether it is accurate enough to choose what to put in a dish is the question
-this project asks.
-
-Choosing also means reading the literature, which is awkward when a genuine
-repurposing candidate is by definition one nobody has written about. The
-**LangGraph** agent built here keeps two questions apart, whether the drug
-engages its target and whether that target matters in lung adenocarcinoma, it
-verifies every paper it cites against the retrieved text, and it may not count
-trial status as evidence.
+served. About one in eight non-squamous lung cancers carries the G12C mutation,
+the two approved drugs against it work in fewer than half of patients and buy
+about six weeks before the disease progresses, and no targeted treatment exists
+for any other KRAS mutation. An approved drug that turned out to work here would
+beat a new molecule, having already cleared safety in humans. The standard way
+to look for one is signature reversal: find a drug whose effect on the genes a
+disease disturbs runs the opposite way. Doing that for real means treating cells
+with each drug and sequencing them, and over a third of this project's library
+has never been profiled that way. **CellGemma**, a model trained on large
+single-cell perturbation experiments, predicts that response instead of
+measuring it. Whether it is accurate enough to choose what to put in a dish is
+the question this project asks.
 
 Ground truth came from **Tahoe-100M**, real drug experiments in the same cell
-line, never used to test this model before. Predictions agree with
-measured responses gene by gene at **0.887** against 0.517 for chance, and they
+line, never used to test this model before. Predictions agree with measured
+responses gene by gene at **0.887**, against 0.517 for chance, and they
 reproduce an allele-tracking difference in response, six-fold predicted against
-four-fold measured, that follows the exact KRAS mutation a cell carries. Ranking compounds by how well they reverse the disease signature,
-though, comes out **close to random**, as does the same ranking computed from
-real laboratory measurements, which indicts the ranking step and not the model.
-The shortlist was built instead by spreading across mechanisms and chemical
-families: of 1,000 compounds screened, 418 could be ranked at all and **36**
-went forward, across 36 mechanisms and 36 scaffolds. With **zero fabricated
-citations**, here and across the 108 assessments of the evaluation panel, the
-agent found **3 of the 36 with strong
-published support, 7 with some and 26 with essentially none**, which is an
-absence of evidence and not evidence against. The one substantial lead is **selinexor**, an XPO1 inhibitor approved in
-myeloma and tested against KRAS G12C lung cancer cells and xenografts, all of it
-preclinical and in combination.
+four-fold measured, that follows the exact KRAS mutation a cell carries.
+Ranking compounds by how well they reverse the disease signature, though, comes
+out **close to random**. That is not a verdict on the model: the same ranking
+computed from real laboratory measurements is no better, putting known lung
+drugs at ranks 237, 511, 828 and 1,635 out of 3,078. The reversal trick is
+broken for predictions and measurements alike, while the predictions themselves
+carry real biology, so the model is used for what reversal cannot give: coverage
+where nothing has been measured, a genotype contrast, and pathway coherence.
+
+Choosing candidates also means reading the literature, which is awkward when a
+genuine repurposing candidate is by definition one nobody has written about:
+asking "is there published evidence this drug works in this disease" simply
+rewards drugs already in trials. The agent built for this is a **LangGraph**
+loop with explicit state, in the ReAct shape: it plans a search, retrieves
+papers from Europe PMC, checks that each paper actually names the compound or
+its target before the paper is allowed to count, judges what survived,
+criticises its own judgement, and decides whether to search again, up to three
+rounds. It keeps two questions apart, whether the drug engages its target and
+whether that target matters in lung adenocarcinoma, and it may not count trial
+status as evidence, since that is the signal being validated. It was measured
+against a single-pass baseline, against a panel of 54 drugs whose answers were
+fixed before anything ran, and for whether it says the same thing twice. The loop is the **worse classifier and the better evidence
+gatherer**, which is reported rather than hidden, and the choice to use it for
+the shortlist follows from that: classification is not the job, recall is.
+
+Thirty-six candidates went forward. Thirty-six is a budget, set by what the
+literature pass costs to run, and not a threshold in the data, so which
+thirty-six matters more than how many. Taking the top of the ranking would have
+meant trusting a ranking this project had already measured as near-random, so
+the set is spread instead: one compound per mechanism class, one per chemical
+scaffold, with the predicted response as one input among four. **Only five of
+the thirty-six would have survived a top-of-the-ranking cut**, which is how far
+the two approaches disagree. Of those thirty-six, **3 have strong published
+support, 7 have some, and 26 have essentially none**, with zero fabricated
+citations. Erlotinib is one of the three and is the sanity check, not a
+discovery, since A549 is EGFR wild type, and binimetinib's support is BRAF V600E
+work covering 2 to 3% of cases. The one substantial lead is **selinexor**, an
+XPO1 inhibitor approved in myeloma and tested against KRAS G12C lung cancer
+cells and xenografts, all of it preclinical and in combination.
 
 None of this is validation. Validation means treating cells and measuring what
 happens, and that is what these 36 are for.
@@ -68,7 +88,7 @@ carries its own caveat, because none of them should be quoted without one.
 |---|---|---|
 | Gene-direction agreement against measured Tahoe responses, 372 compounds | **0.887**, against 0.517 shuffled and 0.594 for always guessing the majority direction | 50 of the 372 fall below the majority baseline, worst at 0.546 below, so the tail travels with the median |
 | Drug identity: does a prediction retrieve its own measurement? | **0.595** mean, 0.643 median over 371 compounds, where 0.5 is nothing drug-specific | a second plate of the same real experiment scores 0.611, so this is the ceiling, not a shortfall |
-| The KRAS-allele effect, adagrasib across three lines | predicted 436 / 2,314 / 2,612 genes moved, a six-fold spread tracking the allele; trametinib, which acts downstream, is flat at 6% | all three lines are in the training data, so this is recall of a real effect rather than generalisation |
+| The KRAS-allele effect, adagrasib across three lines | predicted 436 / 2,314 / 2,612 genes moved, a six-fold spread tracking the allele; trametinib, which acts downstream, varies by 6.5% across the same three lines | all three lines are in the training data, so this is recall of a real effect rather than generalisation |
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
 | The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring |
@@ -212,6 +232,44 @@ rather than scored at zero. That happened to 582 of the 1,000 screened, which is
 pipeline fault: much of the library is non-oncology medicine that barely moves
 these genes at all. An unrankable compound is never treated as a compound that
 failed.
+
+### If it cannot rank compounds, what is CellGemma for?
+
+That is the obvious question at this point, and it has three parts.
+
+**The ranking failure is not the model's.** The same scoring run on real
+laboratory measurements instead of predictions fails the same way: against the
+same disease signature, over the 3,078 compounds with a QC-passing A549 profile
+in L1000, known lung cancer drugs land at ranks 237 (bortezomib), 511
+(docetaxel), 828 (pemetrexed) and 1,635 (afatinib), while the top of that list
+is uncharacterised screening compounds and two corticosteroids. A genuine
+experiment put through this test does no better than a prediction, which places
+the fault in the test. Signature reversal asks whether two whole-transcriptome
+vectors point in opposite directions, and that question turns out to be too
+coarse to separate drugs in this setting.
+
+**The predictions themselves carry biology.** Gene by gene they agree with
+Tahoe's measured responses at 0.887 against 0.517 for chance, and 87% of
+compounds beat the stricter always-guess-the-dominant-direction baseline
+individually. The genotype arm is the sharper evidence: adagrasib, which binds
+the G12C cysteine covalently, is predicted to move 436 genes in A549 (G12S)
+against 2,612 in a G12C homozygote, while trametinib, which acts downstream at
+MEK and should not care which KRAS allele is present, is flat across the same
+three lines to within 7%. The model also declines to invent a response where
+the drug does nothing: per-gene direction agreement for adagrasib in A549 is
+0.509, which is chance, against 0.73 and 0.78 in the two G12C lines.
+
+**So the model is used for what reversal cannot give.** Three things, and they
+are the inputs the selector actually reads: a response for a compound nobody
+has profiled in this cell line, which is where the catalogue runs out and the
+whole point of predicting; a genotype contrast, the difference between what a
+compound does in a G12C line and what it does in a G12S line, which no single
+measured profile contains; and pathway coherence, whether the predicted
+response resembles the pathway the drug's curated target sits in, which is a
+weak proxy and is weighted as one. What the model supplies is a response where
+no measurement exists, and useful structure inside it. What is broken is the
+specific trick of collapsing that response into a single reversal score and
+sorting on it, and that trick is broken for real measurements too.
 
 ### From scores to a shortlist
 
