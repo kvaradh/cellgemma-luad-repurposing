@@ -57,10 +57,11 @@ the thirty-six would have survived a top-of-the-ranking cut**, which is how far
 the two approaches disagree. Of those thirty-six, **3 have strong published
 support, 7 have some, and 26 have essentially none**, with zero fabricated
 citations. That last number carries a caveat measured after the run: the
-delivered pass was served by Europe PMC, and on identical queries Europe PMC
-records survive this project's verification rule far less often than PubMed's,
-29.9% against 88.5%, so "essentially none" is partly a statement about the
-retrieval path and not only about the drugs. Erlotinib is one of the three and is the sanity check, not a
+delivered pass was served by Europe PMC, and rerunning all 36 candidates on
+PubMed pulled back the same volume of records, 495 against 508, but kept four
+times as many of them past the same verification rule, which turns 26 into 19.
+So "essentially none" is partly a statement about the retrieval path and not
+only about the drugs. Erlotinib is one of the three and is the sanity check, not a
 discovery, since A549 is EGFR wild type, and binimetinib's support is BRAF V600E
 work covering 2 to 3% of cases. The one substantial lead is **selinexor**, an
 XPO1 inhibitor approved in myeloma and tested against KRAS G12C lung cancer
@@ -96,7 +97,7 @@ carries its own caveat, because none of them should be quoted without one.
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
 | The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring |
-| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, recorded per row in `results/FINAL_evidence.json` for these 36 and reported from the run log for the 108 panel assessments, whose committed table predates the column | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical. **The 26 depends on the retrieval path**: see [the two indexes do not return the same records](#the-two-indexes-do-not-return-the-same-records) |
+| Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, recorded per row in `results/FINAL_evidence.json` for these 36 and reported from the run log for the 108 panel assessments, whose committed table predates the column | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical. **The 26 depends on the retrieval path**: a PubMed-served rerun of the same 36 keeps four times as many records past the same verifier and gives 19, on equal retrieval volume. See [the two indexes do not return the same records](#the-two-indexes-do-not-return-the-same-records) |
 
 The full argument for each row, with its controls, is in
 **[`docs/results.md`](docs/results.md)**. The lab notebook, in the order things
@@ -349,17 +350,54 @@ the comparison with `--epmc-title-abs` restricts Europe PMC to titles and
 abstracts and is the direct test; it needs Europe PMC to be up, which it was
 not before the deadline.
 
-Two consequences, both stated rather than smoothed over. **The "26 of 36 have
-essentially no published evidence" headline is partly a property of the
-retrieval path**, and a PubMed-served rerun of the same 36 moves verdicts
-substantially. And a verdict that depends on which eight records an engine
-returns first is weaker evidence than it looks, which is the same conclusion
-the judge-variance measurement reached from the other end: the citations are
-the deliverable and the label is an annotation on them.
+That first comparison was over single queries. The whole shortlist pass was then
+rerun on PubMed, all 36 candidates, and paired against the delivered run. The
+delivered Europe PMC pass retrieved 508 records, kept 26 of them, a verifier pass
+rate of **5.1%**, and lost two retrieval rounds outright. The PubMed arm
+retrieved 495 records, kept 102, a pass rate of **20.6%**, and lost none. The
+verdicts move with the citations: Europe PMC gave 3 strong, 4 plausible, 3 weak
+and 26 insufficient, and PubMed gave 4, 11, 2 and 19.
+
+So the headline figure, **26 of 36 candidates with essentially no published
+evidence, becomes 19 of 36** on the other retrieval path. The two arms pulled
+back the same volume of records, 495 against 508, within 3%, so the difference is
+not coverage of the literature. It is the fraction of retrieved records that
+clears the same verification rule, and that fraction differs fourfold with
+identical verification code on both sides. The delivered 3 / 7 / 26 stays as the
+frozen result, because it is the arm with a full dossier, a recorded journal and
+a named index behind every citation, and the 19 sits beside it as a robustness
+arm. What the pair measures is this project's own instrument, not a better hit
+rate.
+
+Eleven of the 36 verdicts moved and every one of them moved upward, each tracking
+a rise in its own citation count. That pattern is worth separating from judge
+variance, measured the night before on the full 54-drug panel, where labels move
+in both directions and concentrate at plausible, the middle of the scale.
+Citation counts come out of deterministic retrieval followed by deterministic
+verification and are not subject to the judge at all. Monotone movement across
+eleven candidates, each with more verified sources behind it, is what added
+evidence looks like and not what noise looks like.
+
+One thing is left open rather than guessed at. Why the pass rate differs
+fourfold on equal retrieval volume, with the same verification function running
+on both sides, is **not established**. The leading suspect is result order rather
+than index membership: `search_pubmed` calls `esearch` with no `sort` parameter,
+so PubMed returns its own default ordering, while Europe PMC returns results
+ranked by relevance. If that is the cause then the two arms differ in which eight
+records reach the verifier as well as in which corpus they were drawn from, and
+they were never a clean comparison of two corpora.
+
+The other consequence is stated rather than smoothed over. A verdict that depends
+on which eight records an engine returns first is weaker evidence than it looks,
+which is the same conclusion the judge-variance measurement reached from the
+other end: the citations are the deliverable and the label is an annotation on
+them.
 
 The index is selectable with `--index`, every citation records which index
 served it, and **every committed evaluation number in this repository was
-produced on Europe PMC**, so `--index europepmc` is what reproduces them.
+produced on Europe PMC**, so `--index europepmc` is what reproduces them. The
+full per-arm table is in
+[docs/results.md](docs/results.md#the-same-36-candidates-run-again-on-pubmed).
 
 ### How the agent was tested, and why the loop was kept
 
