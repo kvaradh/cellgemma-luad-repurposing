@@ -110,10 +110,29 @@ The shortlist pass is a different job. It is **recall**: what is there to find
 about this compound, and is the biology plausible? Validating biology is not one
 pass that either works or does not -- thin evidence is not the same as absent
 evidence, and the avenues have to be tried before a compound is set aside. On
-that job the loop is demonstrably better, and **loratadine is the proof**: the
-single pass never surfaced the xenograft work or the T-cell mechanism, and the
-loop did. A candidate list built by the arm that scores better on the benchmark
-would have dropped exactly that.
+that job the loop runs 2.44 rounds against the single pass's 1.00, and rounds two
+and three are spent searching the target and the pathway rather than asking for
+the drug name again.
+
+That choice rests on the reasoning and not on a measurement, and this section
+used to claim otherwise. An earlier version called the loop demonstrably the
+better evidence gatherer and offered loratadine as the proof, on the grounds that
+the single pass never surfaced the xenograft work or the T-cell mechanism. That
+is false against the file it cited. In `results/evidence_panel_both.json` the
+single pass cites five loratadine papers to the loop's four, the loop's four are
+a subset of those five, and the single pass's own rationale text describes both
+the xenograft study and the T-cell mechanism. The only thing that differed
+between the arms was the label, PLAUSIBLE against STRONG.
+
+The same holds across the panel. The loop kept **152 verified citations against
+the single pass's 237**, it had fewer on 31 of the 54 drugs and more on 2, and
+its citation set is a subset of the single pass's on 45 of 54. So the loop is not
+measurably the better gatherer, and the honest basis for running it on the
+shortlist is the argument above rather than a number. Why extra rounds end with
+fewer kept citations is not established. The rounds summary shows the extra
+rounds retrieving very little that clears verification, 2.48 then 0.30 then 0.15
+verified citations gained per round, which accounts for the absence of a gain but
+not for a loss.
 
 **A methods warning worth more than the result.** On a first pass the graph arm
 lost three drugs to Europe PMC failures, and on the partial data it looked
@@ -124,10 +143,12 @@ why both arms are reported as covering all 54 and why a partial arm is not
 quoted at all here -- not as a general principle, but because this project has
 a worked example of it flipping a conclusion.
 
-So, stated plainly and with both numbers: **the loop is the worse classifier,
-the better evidence gatherer, and 2.4x the cost. Generating repurposing
-hypotheses needs the second of those.** Running the cheaper arm on the
-candidates would have been defensible on the benchmark and wrong on the task.
+So, stated plainly and with both numbers: the loop is the worse classifier, it
+costs 2.4x as much, and it does not gather more verified citations. What it does
+is keep searching after a thin first answer, on the different question of what
+else is out there, and that is the question a shortlist asks. Running the cheaper
+arm on the candidates would have been defensible on the benchmark, and it would
+have answered the wrong question.
 
 **And its weakness is confidence, not searching.** The sertraline case showed
 the loop finding the right literature and then over-committing on the label. So
@@ -189,7 +210,12 @@ Counts are the single-pass arm over the 44 drugs the model actually judged, and
 they recompute from `results/evidence_panel_both.json`. One decoy drew a STRONG
 verdict, palbociclib, which is discussed below; no positive was called
 INSUFFICIENT. Mean verdict score is **2.75** for positives against **0.90** for
-decoys.
+decoys, but that pair is computed over all 54 rows while this section's stated
+basis is the 44 the model judged, and the ten zero-citation decoys the section
+excludes from the AUROC are the ones dragging the decoy mean down. On the same
+44, the decoy mean is **1.35** against the positives' 2.75. Quote the second
+pair in a section that excludes the free wins, since the first one shows a wider
+gap for a reason the section itself rules out.
 
 **Zero hallucinated citations out of 54.** The citation drop rate is **77.3%**
 for the single pass and 81.1% for the loop,
@@ -667,7 +693,7 @@ cellgemma_screen/                                              needs
   selection.py   the diversified candidate set, NOT a top-N    -
   chem.py        one canonicalisation path; InChIKey identity  rdkit
   agent.py       LangGraph evidence agent + single-pass baseline  key
-  evidence.py    Europe PMC retrieval and citation verification   network
+  evidence.py    literature retrieval and citation verification   network
   l1000.py       measured L1000 Level 5 access and the classical baseline
   compare.py     agreement, hit-overlap and coverage metrics   -
 
@@ -1324,6 +1350,48 @@ set** instead (`cellgemma_screen/selection.py`,
   that makes the reversal score the sort key raises an error that names this
   result. The cap is the finding expressed as a guard, not as a comment,
   because the comment is what gets ignored.
+- **In the delivered run two of those four weights decided nothing.** Coherence
+  needs pathway gene sets passed with `--pathways` and the genotype term needs
+  `--genotype`; `scripts/freeze.sh` passes neither, so `coherence` is 0.0 and
+  `genotype_delta` is empty in all 36 rows of
+  `results/FINAL_candidates.csv`. `_normalise` maps a flat column to 0.5 for
+  every compound, which is the right behaviour for an input carrying no
+  information in this batch, and the consequence is that 65% of the weight
+  entered as the same constant for every candidate. The ordering came from
+  stability at 0.20, connectivity at 0.15 and the generic-response discount,
+  with `sign_consistency` a constant 1.0 as recorded below, so stability was its
+  IQR half alone. The code computes all four; this run did not supply the inputs
+  for two of them, and the honest description of the delivered shortlist is a
+  two-input score inside hard diversity constraints.
+- **The connectivity cap was bypassed, not breached.** The declared weight
+  stayed at 0.15 and `select()` raises above `CONNECTIVITY_WEIGHT_CAP = 0.25`,
+  so the guard did what it says. But of the 0.35 of weight that varied between
+  compounds, connectivity was 0.15, or **43%**. The cap bounds the declared
+  weight and not the influence, and the thing it was written to prevent, a
+  near-random reversal score driving the selection, happened by a route it does
+  not see. There is also no GMT file anywhere in the tree, so coherence has
+  never been computed in this project rather than merely not passed here.
+- **Two unrelated picks predict nearly the same response, which is the mechanism
+  behind the near-random ranking.** Bazedoxifene, a selective estrogen receptor
+  modulator, and saquinavir, an HIV protease inhibitor, share more than 30 of
+  their top 50 up-regulated genes in all 30 draws of each: essentially the whole
+  ribosomal protein family plus translation machinery, with MT2A, EIF1, TPT1,
+  NAP1L1, TMSB10 and VIM. Connectivity is computed over those ranked heads, so
+  the statistic is being read off the part of the prediction that is shared.
+  `generic_fraction` was meant to discount exactly this and reports a maximum of
+  0.0097 across the 36, because `GENERIC_PROGRAMME` is a hand-written set of 27
+  proliferation and stress genes holding no ribosomal protein gene and none of
+  those six. The guard measures a real thing and misses the dominant one. Two
+  compounds illustrate this effect without sizing it: the measurement that would
+  size it is the overlap across all 36 against a shuffled control, and it has not
+  been run.
+- **The picks mostly do not reverse the signature.** Connectivity enters as
+  `-connectivity`, so a reversing compound scores negative, and only 8 of the 36
+  are negative: bazedoxifene sits at +0.189, saquinavir at +0.126 and selinexor
+  at +0.231. Those were selected despite the reversal term, on class diversity
+  and stability. Consistent with the measured result that reversal ranking is
+  near random, and worth stating so that nobody reads the shortlist as a set of
+  predicted signature reversers.
 - **Coherence** asks whether the predicted response looks like the compound's
   own curated target pathway rather than the generic stress programme. It is a
   weak proxy and is labelled as one -- a drug need not move its target's

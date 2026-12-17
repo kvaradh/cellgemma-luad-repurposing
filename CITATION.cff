@@ -12,6 +12,11 @@ authors:
     given-names: Kavin
 repository-code: "https://github.com/kvaradh/cellgemma-luad-repurposing"
 license: MIT
+license-url: "https://github.com/kvaradh/cellgemma-luad-repurposing/blob/main/LICENSE"
+# The code is MIT. One committed data file is not: results/FINAL_candidates.csv is
+# redistributed under CC BY-SA 3.0, because its skeleton column derives from ChEMBL
+# and its moa and target columns from the Broad Repurposing Hub (CC BY 4.0). See the
+# licence section of README.md and results/README.md.
 date-released: 2026-12-16
 keywords:
   - drug repurposing

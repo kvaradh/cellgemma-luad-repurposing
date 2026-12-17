@@ -1,6 +1,8 @@
 # Evidence dossier for the selected candidates
 
-Produced by the graph loop, not the single pass. The loop is the worse classifier and the better evidence gatherer; a shortlist needs the second. See the README.
+Produced by the graph loop, not the single pass. On the 54-drug panel the loop scored worse as a classifier and kept fewer verified citations (152 against 237); it was used here because a shortlist asks what else is out there rather than asking for a label. See the README.
+
+**STRONG means strong published literature about this drug in lung cancer. It does not mean a good bet in this cell line.** A known lung drug the selector happened to pick will draw STRONG on its own clinical literature and still say nothing about A549, and support that rests on a resistance mechanism or a rare mutation is recorded in the caveat field rather than in the verdict. Read both.
 
 **The verdict label is an annotation, not the finding.** The evaluation showed the loop's weakness is confidence rather than search: it surfaces the right papers and then over-commits on the label. Read the citations and judge the degree yourself.
 

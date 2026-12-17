@@ -1,4 +1,4 @@
-# `results/` — the evidence tables, and what is deliberately missing
+# `results/`: the evidence tables, and what is deliberately missing
 
 Most of what this directory holds at run time is regenerable output and is
 gitignored: `hits.csv`, `candidates.csv`, `rejected.csv`, and whatever
@@ -14,23 +14,28 @@ and no cluster can check the claims rather than take them on trust.
 | `draw_sensitivity.csv` | 186 | agreement at 1, 2, 4, 8, 15 and 30 draws, by subsampling draws each compound already has | `scripts/13_draw_sensitivity.py` |
 | `genotype_scored.csv` | 6 | the allele-specificity arm: predicted and measured genes moved for adagrasib and trametinib in three KRAS backgrounds | `scripts/16_benchmark_tahoe.py` |
 | `failure_mode.csv` | 227 | per-compound accuracy on all genes vs on signature genes, before and after restricting to genes the drug actually moved | `scripts/17_connectivity_vs_measured.py` |
-| `comparison_discovery.md` | — | the CellGemma-vs-classical-L1000 comparison, written as a report with its own caveats | `scripts/12_compare_methods.py` |
-| `comparison_profile_agreement.csv` | — | per-compound agreement between a CellGemma prediction and an L1000 profile | `scripts/12_compare_methods.py` |
+| `comparison_discovery.md` | n/a | the CellGemma-vs-classical-L1000 comparison, written as a report with its own caveats | `scripts/12_compare_methods.py` |
+| `comparison_profile_agreement.csv` | n/a | per-compound agreement between a CellGemma prediction and an L1000 profile | `scripts/12_compare_methods.py` |
 | `target_verification.json` | 81 queries | every logged query replayed and re-verified with and without the drug's curated target, per round | `scripts/27_target_verification.py --offline` |
 | `judge_variance_full.jsonl` | 54 | the assessment step run three times per drug on byte-identical evidence, whole panel: verdicts, spread and modal notch. **This is the one to read** | `scripts/28_judge_variance.py` |
 | `judge_variance.json` | 10 | the ten-drug pilot of the same measurement, kept because its 7-of-8 figure is quoted in the commit history and a reader should be able to see it was superseded, not wrong | `scripts/28_judge_variance.py` |
 | `FINAL_candidates.csv` | 36 | **the deliverable**: the 36 shortlisted candidates, one row each, with the score terms that chose them and the funnel and provenance strings that say what they were chosen from | `scripts/22_select_candidates.py` |
 | `FINAL_dossier.md` | 36 | **the other half of the deliverable**: the evidence dossier, one section per candidate, with its citations, verdict and caveat | `scripts/05_evidence.py --candidates` |
 | `FINAL_evidence.json` | 36 | the same assessments as machine-readable rows: verdict, verified and dropped citation counts, rounds, retrieval failures | `scripts/05_evidence.py --candidates` |
+| `FINAL_evidence_pubmed.json` | 36 | the same 36 candidates rerun with `--index pubmed`, the robustness arm: same fields, so the two files can be compared row by row with `scripts/31_pubmed_arm.py` | `scripts/05_evidence.py --candidates --index pubmed` |
+| `FINAL_dossier_pubmed.md` | 36 | that arm's dossier, beside the delivered one | `scripts/05_evidence.py --candidates --index pubmed` |
+| `pubmed_arm_table.md` | 36 | the two arms side by side per candidate: verdict and citation count on each index, and which verdicts moved | hand-built from the two JSON files |
 | `index_comparison.json` | 33 queries | the two literature indexes on identical queries: shared identifiers, order, abstract presence, and how many records survive verification on each side | `scripts/30_index_comparison.py` |
 | `evidence_panel_both.json` | 108 | the agent evaluation: every drug in both arms with its verdict, citations, rounds and full node trace. The stopping-rule numbers and the AUROCs are read from here | `scripts/05_evidence.py` |
 
 `comparison_disagreements.csv` is the hit-overlap file from the
 CellGemma-versus-L1000 comparison, written by `scripts/12_compare_methods.py`:
 the compounds one method calls a hit and the other does not. **In this
-generation it is empty apart from its header**, because the two hit lists at
-this threshold do not disagree on any compound, and it is committed so that a
-reader can see that rather than wonder. The three drugs the two *agent* arms
+generation it is empty apart from its header**, and the reason is structural
+rather than a result: a top-25 cut applied to 24 candidates admits all of them,
+so the overlap is 24 of 24 by construction and the file cannot be read as the two
+hit lists agreeing. It is committed so that a reader can see that rather than
+wonder. The three drugs the two *agent* arms
 scored differently are loratadine, sertraline and docetaxel; they are derivable
 from `evidence_panel_both.json` and discussed in `docs/results.md`, since those
 disagreements, and not the AUROC gap, are what the evaluation actually found.

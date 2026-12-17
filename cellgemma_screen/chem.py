@@ -32,6 +32,7 @@ central claim. Report it as its own row.
 
 from __future__ import annotations
 
+from pathlib import Path
 from dataclasses import dataclass
 
 from rdkit import Chem, RDLogger
@@ -204,7 +205,7 @@ CHECKED_SETS = ("tahoe", "l1000")
 UNSUBTRACTED_SETS = ("sciplex", "emeraldbay")
 
 
-def decoder_sets(decoder_root: "Path | str") -> tuple[str, ...]:
+def decoder_sets(decoder_root: Path | str) -> tuple[str, ...]:
     """Fine-tuning dataset names, read from the decoders in the model snapshot.
 
     Prefer this to the hardcoded TRAINING_SETS: it is what the weights you are

@@ -43,18 +43,21 @@ rounds. It keeps two questions apart, whether the drug engages its target and
 whether that target matters in lung adenocarcinoma, and it may not count trial
 status as evidence, since that is the signal being validated. It was measured
 against a single-pass baseline, against a panel of 54 drugs whose answers were
-fixed before anything ran, and for whether it says the same thing twice. The loop is the **worse classifier and the better evidence
-gatherer**, which is reported rather than hidden, and the choice to use it for
-the shortlist follows from that: classification is not the job, recall is.
+fixed before anything ran, and for whether it says the same thing twice. The loop came out the **worse classifier**, and it
+does not gather more verified citations either, both of which are reported rather
+than hidden. It was still used for the shortlist, for a reason given in full
+later: classification is not the job, recall is.
 
 Thirty-six candidates went forward. Thirty-six is a budget, set by what the
 literature pass costs to run, and not a threshold in the data, so which
 thirty-six matters more than how many. Taking the top of the ranking would have
 meant trusting a ranking this project had already measured as near-random, so
 the set is spread instead: one compound per mechanism class, one per chemical
-scaffold, with the predicted response as one input among four. **Only five of
-the thirty-six would have survived a top-of-the-ranking cut**, which is how far
-the two approaches disagree. Of those thirty-six, **3 have strong published
+scaffold, with the predicted response as one input among four, of which two
+turned out to contribute nothing to the delivered run and are written up as a
+defect rather than smoothed over. **Only five of the thirty-six would have
+survived a top-of-the-ranking cut**, which is how far the two approaches
+disagree. Of those thirty-six, **3 have strong published
 support, 7 have some, and 26 have essentially none**, with zero fabricated
 citations. That last number carries a caveat measured after the run: the
 delivered pass was served by Europe PMC, and rerunning all 36 candidates on
@@ -286,6 +289,69 @@ four, not the sort order. The weighting is deliberately capped so the
 reversal score cannot grow back into the dominant term and turn the selection
 into the ranking it replaced.
 
+**Two of those four inputs contributed nothing to the delivered run, and that is
+a defect rather than a detail.** Pathway coherence carries the largest weight at
+40% and needs a file of gene sets passed with `--pathways`, which `freeze.sh`
+does not pass, so `coherence` is 0.0 in all 36 rows of
+`results/FINAL_candidates.csv`. The genotype delta, weighted 25%, needs
+`--genotype` and is likewise empty in every row. A flat column is normalised to
+0.5 for every compound, so each of those weights added the same constant to
+every candidate and decided nothing. What actually ordered the delivered
+shortlist was the stability term at 20%, the reversal score at 15% and the
+discount for responses that are mostly the generic stress programme. The
+diversity constraints did the rest, which is consistent with the measurement
+that roughly half the panel's composition comes from the constraints rather than
+the scoring. The coherence gene sets are not merely unpassed: there is no GMT
+file anywhere in this repository, so that 40% has never been computed in this
+project.
+
+**And the guard against the reversal score taking over was bypassed rather than
+breached.** `CONNECTIVITY_WEIGHT_CAP = 0.25` still holds in the sense that
+matters for the code: the declared weight stayed at 0.15, and `select()` raises
+if a caller passes more. But of the weight that actually varied between
+compounds, connectivity held 0.15 of 0.35, which is **43%**. The cap bounds the
+declared weight and not the influence, and once two inputs collapse to a constant
+the two stop being the same thing. The near-random reversal score ended up
+driving a large share of the selection, which is exactly what the cap was written
+to prevent, reached by a route the cap does not see.
+
+**Nor did these candidates come out of the screen because they reverse the
+disease signature.** The selector rewards negative connectivity, since a
+compound reverses the signature when its score is negative, and only **8 of the
+36 have a negative score at all**. Bazedoxifene is at +0.189, saquinavir at
++0.126, and selinexor, the one genuine lead, at +0.231. They were selected
+despite the reversal term rather than because of it, on class diversity and on
+the stability of their predicted response. Given this project's own measurement
+that ranking by reversal is near random, that is consistent rather than
+embarrassing, but no part of this repository should be read as predicting that
+bazedoxifene or selinexor reverses the LUAD signature, because the prediction
+says the opposite.
+
+**Looking at two of the picks side by side explains why the reversal ranking is
+near random in the first place.** Bazedoxifene is a selective estrogen receptor
+modulator and saquinavir is an HIV protease inhibitor, and their top-50
+up-regulated lists are nearly the same list: more than 30 shared genes out of 50,
+in all 30 draws of each, essentially the whole ribosomal protein family plus
+translation machinery, with MT2A, EIF1, TPT1, NAP1L1, TMSB10 and VIM. The head
+of the ranked list is a programme two unrelated drugs have in common, so it
+carries little compound-specific information, and connectivity is computed over
+exactly those ranked heads. This does not add a finding; it gives the mechanism
+for one already measured.
+
+**Two compounds illustrate the effect and do not size it**, and this repository
+has been caught by that distinction before. Sizing it means the overlap across
+all 36 against a shuffled control, which has not been run, so nothing here should
+be read as characterising the whole set.
+
+It also exposes the limit of the guard meant to catch this. `generic_fraction`
+discounts a candidate whose strongest response is the generic programme, and
+across all 36 its maximum is 0.0097, under one percent. The reason is visible in
+the code rather than in the data: `GENERIC_PROGRAMME` in
+`cellgemma_screen/selection.py` is a hand-written set of 27 proliferation and
+stress-response genes, with no ribosomal protein gene in it and none of MT2A,
+EIF1, TPT1, NAP1L1, TMSB10 or VIM. The guard is measuring a real thing and is
+blind to the programme that actually dominates these predictions.
+
 That produced 36 candidates across 36 distinct mechanism classes and 36
 scaffolds. Five of those 36 would also have been chosen by ranking on reversal
 score alone, which is the clearest statement of how much the two approaches
@@ -303,18 +369,28 @@ it is allowed to count, assess the verified evidence, criticise that assessment,
 and either stop or search again, up to three rounds. A paper the verifier
 rejects never reaches the model, and the model may cite only what it was given.
 
-Retrieval goes to Europe PMC first and falls through to PubMed when Europe PMC
-cannot be reached at all, which matters because a 503 there used to turn every
-candidate into a retrieval failure. An index that answers wins even when it
+Retrieval goes to PubMed first and falls through to Europe PMC, an order chosen
+after the two were measured against each other rather than assumed, and either
+can be pinned with `--index`. A fallback exists at all because a 503 at one index
+used to turn every candidate into a retrieval failure. An index that answers wins even when it
 answers with nothing, since an empty result set from a healthy index is a real
 statement about the literature and is never retried elsewhere. The verification
-rule is the same for both, and every citation records which index served it,
+rule is the same for both, and a run records which index served each citation,
 because a PubMed-served run searched a different corpus and is not a repeat of
 the Europe PMC run that produced the delivered dossier. `--index europepmc` or
 `--index pubmed` pins one for a whole pass, which matters because leaving it on
 `auto` during an outage means the pass starts on PubMed and turns mixed the
 moment Europe PMC recovers. The shortlist pass prints its citation counts by
 index at the end and says so in capitals when more than one served it.
+
+One caveat on what is committed rather than on what runs. The `Citation` object
+carries that field, but both delivered artifacts predate it, so in
+`results/FINAL_evidence.json` each citation is a bare URL and
+`results/FINAL_dossier.md` never names an index. The delivered pass being Europe
+PMC served is recorded here and in the run log, not in the files. **Do not read
+the URLs as the answer**: 25 of the 26 delivered citations are
+`pubmed.ncbi.nlm.nih.gov` links because `evidence.py` builds a PubMed URL from
+any PMID whichever index returned the record.
 
 The output is a dossier of citations per candidate, and the STRONG to
 INSUFFICIENT_EVIDENCE verdict beside it is an annotation on that evidence rather
@@ -350,8 +426,19 @@ the comparison with `--epmc-title-abs` restricts Europe PMC to titles and
 abstracts and is the direct test; it needs Europe PMC to be up, which it was
 not before the deadline.
 
-That first comparison was over single queries. The whole shortlist pass was then
-rerun on PubMed, all 36 candidates, and paired against the delivered run. The
+Those are round-one rates, where every query names the drug. A whole-pass rate
+is much lower on either index, and the reason is in the delivered run's own
+record: 60 of its 67 later-round queries drop the drug name and search the
+mechanism instead, and because the delivered pass ran without `--use-targets`
+the verifier could only ever ask whether the compound was named, so almost every
+record those queries returned failed by construction.
+[docs/cap-sweep-design.md](docs/cap-sweep-design.md) measures the same effect on
+the panel. That is why the paragraph below quotes 5.1% and 20.6% where the one
+above quotes 29.9% and 88.5%: round one against the whole pass, not two readings
+of the same quantity.
+
+The whole shortlist pass was then rerun on PubMed, all 36 candidates, and paired
+against the delivered run. The
 delivered Europe PMC pass retrieved 508 records, kept 26 of them, a verifier pass
 rate of **5.1%**, and lost two retrieval rounds outright. The PubMed arm
 retrieved 495 records, kept 102, a pass rate of **20.6%**, and lost none. The
@@ -410,8 +497,13 @@ which is the same conclusion the judge-variance measurement reached from the
 other end: the citations are the deliverable and the label is an annotation on
 them.
 
-The index is selectable with `--index`, every citation records which index
-served it, and **every committed evaluation number in this repository was
+Both arms are committed: `results/FINAL_evidence_pubmed.json` and
+`results/FINAL_dossier_pubmed.md` beside the delivered pair, with a per-candidate
+table in `results/pubmed_arm_table.md`. Every number in this section comes back
+out of them with `python3 scripts/31_pubmed_arm.py`, which needs no network, no
+key and no third-party package.
+
+The index is selectable with `--index`, and **every committed evaluation number in this repository was
 produced on Europe PMC**, so `--index europepmc` is what reproduces them. The
 full per-arm table is in
 [docs/results.md](docs/results.md#the-same-36-candidates-run-again-on-pubmed).
@@ -490,7 +582,7 @@ a careful reader would also hesitate.
 
 The code is a Python package, `cellgemma_screen/`, holding the parts that are
 worth testing on their own: prompt construction, scoring, the candidate
-selection, chemical identity, and the evidence agent with its Europe PMC
+selection, chemical identity, and the evidence agent with its literature
 retrieval. Around it, `scripts/` are the runnable steps, numbered roughly in the
 order they execute, from building the library and the disease signature through
 the screen itself to the measurement scripts that ask whether any of it means
@@ -574,7 +666,7 @@ contradicting a number.
 ### Tier 1: run the tests and the pipeline validation
 
 ```bash
-python3 -m pip install numpy pandas scipy rdkit   # all Tier 1 needs
+python3 -m pip install numpy pandas scipy rdkit langgraph   # all Tier 1 needs
 for t in tests/test_*.py; do python3 "$t"; done
 ```
 
@@ -996,6 +1088,7 @@ it carries the model's Apache 2.0 licence and is not this project's text.
 | TCGA-LUAD | the disease signature (tumour vs normal), via UCSC Xena | open access tier, no use restriction stated | Acknowledgement rather than a citation -- see below |
 | ChEMBL | the 2,201-compound approved-drug library | **CC BY-SA 3.0** | Zdrazil, B., Felix, E., Hunter, F., et al. *The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods.* Nucleic Acids Research 52(D1):D1180-D1192 (2024). doi:10.1093/nar/gkad1004 |
 | Europe PMC | the literature the evidence agent retrieves and verifies | open REST API, no key, **10 requests/second** | Europe PMC Consortium. *Europe PMC: a full-text literature database for the life sciences and platform for innovation.* Nucleic Acids Research 43(D1):D1042-D1048 (2015). doi:10.1093/nar/gku1061 |
+| NCBI E-utilities (PubMed) | the default literature index since the outage, and the one that served 25 of the 26 delivered citations' URLs | public API, no key required below 3 requests/second, identified by a `tool` parameter; NCBI asks that bulk users register a tool name and email, and this project sends only a tool name | Sayers EW et al. *Database resources of the National Center for Biotechnology Information.* Nucleic Acids Research 50(D1):D20-D26 (2022). doi:10.1093/nar/gkab1112 |
 
 TCGA asks for an acknowledgement rather than a citation, in these words:
 
