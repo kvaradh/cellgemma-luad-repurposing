@@ -99,7 +99,8 @@ carries its own caveat, because none of them should be quoted without one.
 | The KRAS-allele effect, adagrasib across three lines | predicted 436 / 2,314 / 2,612 genes moved, a six-fold spread tracking the allele; trametinib, which acts downstream, varies by 6.5% across the same three lines | all three lines are in the training data, so this is recall of a real effect rather than generalisation |
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
-| The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring |
+| The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring. Two of the four declared score inputs were constant in the delivered run and decided nothing, which is written up as a defect |
+| Why reversal ranking fails | across all 630 pairs of the 36 candidates, consensus top-50 upward gene lists overlap by a **mean of 21.2 of 50** against a uniform control's **0.22**: unrelated drugs share **42%** of their top fifty, two thirds of it ribosomal and translation machinery | the reversal score is computed over exactly those heads, so it reads largely the same genes whichever compound it is given. The uniform control bounds the effect from below, see [docs/shared_head.md](docs/shared_head.md) |
 | Literature assessment of those 36 | **3 strong** (erlotinib, binimetinib, **selinexor**), **7 partial, 26 essentially nothing**; **zero fabricated citations**, recorded per row in `results/FINAL_evidence.json` for these 36 and reported from the run log for the 108 panel assessments, whose committed table predates the column | strong means strong published literature about the drug in lung cancer, not a good bet in this cell line: erlotinib is the sanity check (A549 is EGFR wild type) and binimetinib's support is BRAF V600E resistance work. Selinexor is the one genuine lead, and it is preclinical. **The 26 depends on the retrieval path**: a PubMed-served rerun of the same 36 keeps four times as many records past the same verifier and gives 19, on equal retrieval volume. See [the two indexes do not return the same records](#the-two-indexes-do-not-return-the-same-records) |
 
 The full argument for each row, with its controls, is in
@@ -327,30 +328,35 @@ embarrassing, but no part of this repository should be read as predicting that
 bazedoxifene or selinexor reverses the LUAD signature, because the prediction
 says the opposite.
 
-**Looking at two of the picks side by side explains why the reversal ranking is
-near random in the first place.** Bazedoxifene is a selective estrogen receptor
-modulator and saquinavir is an HIV protease inhibitor, and their top-50
-up-regulated lists are nearly the same list: more than 30 shared genes out of 50,
-in all 30 draws of each, essentially the whole ribosomal protein family plus
-translation machinery, with MT2A, EIF1, TPT1, NAP1L1, TMSB10 and VIM. The head
-of the ranked list is a programme two unrelated drugs have in common, so it
-carries little compound-specific information, and connectivity is computed over
-exactly those ranked heads. This does not add a finding; it gives the mechanism
-for one already measured.
+**Why that ranking is near random was then measured, and it is the clearest
+thing to come out of the final evening.** Take each candidate's consensus top-50
+upward genes across its 30 draws and compare those lists across all 630 pairs of
+candidates. Unrelated compounds overlap by a **mean of 21.2 genes out of 50**,
+median 22, against a control mean of **0.22** drawn uniformly from each
+compound's own observed genes. Two drugs with nothing in common share, on
+average, **42% of their top fifty upward genes**, and ribosomal and translation
+genes account for **67% of each pair's overlap**. Connectivity is computed over
+exactly those heads, so a reversal score built on them is reading largely the
+same genes whichever compound it is handed. This does not add a finding; it gives
+the mechanism for the near-chance ranking already measured.
 
-**Two compounds illustrate the effect and do not size it**, and this repository
-has been caught by that distinction before. Sizing it means the overlap across
-all 36 against a shuffled control, which has not been run, so nothing here should
-be read as characterising the whole set.
+Two details keep it honest. It is **a family rather than a fixed list**: only
+RPL12 and RPL26 appear in the top 50 of 90% or more of the compounds, so
+different compounds draw different subsets of the same large family. And the
+control samples uniformly, which ignores that highly expressed genes reach any
+head more easily, so it establishes that the heads are not random and **bounds
+the effect from below** rather than sizing it exactly. The full method, the
+quartiles and the reason a frequency-preserving control would be the wrong one
+here are in [docs/shared_head.md](docs/shared_head.md).
 
-It also exposes the limit of the guard meant to catch this. `generic_fraction`
-discounts a candidate whose strongest response is the generic programme, and
-across all 36 its maximum is 0.0097, under one percent. The reason is visible in
-the code rather than in the data: `GENERIC_PROGRAMME` in
-`cellgemma_screen/selection.py` is a hand-written set of 27 proliferation and
-stress-response genes, with no ribosomal protein gene in it and none of MT2A,
-EIF1, TPT1, NAP1L1, TMSB10 or VIM. The guard is measuring a real thing and is
-blind to the programme that actually dominates these predictions.
+That also explains the guard meant to catch this. `generic_fraction` discounts a
+candidate whose strongest response is the generic programme, and across all 36 it
+reports a maximum of 0.0097 while the real shared fraction is 42%.
+`GENERIC_PROGRAMME` in `cellgemma_screen/selection.py` is a hand-written set of
+27 proliferation and stress-response genes with no ribosomal protein among them,
+and since no single gene here is always on, a guard built around a fixed list of
+always-on genes cannot see this at all. That is a design problem rather than a
+threshold that needs tuning.
 
 That produced 36 candidates across 36 distinct mechanism classes and 36
 scaffolds. Five of those 36 would also have been chosen by ranking on reversal
