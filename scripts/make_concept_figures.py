@@ -198,11 +198,11 @@ def pipeline_overview() -> None:
          "predicts the ranked +/- gene response; 30 stochastic draws "
          "per compound", True, False),
         ("Connectivity",
-         "weighted KS vs the TCGA-LUAD signature. At chance for ranking: "
-         "reported, not used", False, False),
+         "weighted KS vs the TCGA-LUAD signature. At chance for ranking "
+         "on its own, so it is one input and not the order", False, False),
         ("Diversified set",
-         "round-robin over mechanism classes, one per scaffold, "
-         "connectivity capped at 0.25", False, False),
+         "round-robin over mechanism classes, one per scaffold; the 0.25 "
+         "connectivity cap was bypassed, see section 3", False, False),
         ("Evidence agent",
          "LangGraph loop over Europe PMC, PubMed on outage; every "
          "citation re-checked", True, False),
@@ -232,7 +232,7 @@ def pipeline_overview() -> None:
         ("Control", "Is the effect the allele?",
          "Adagrasib binds the G12C cysteine covalently, so it should separate "
          "NCI-H2030 (G12C) from A549 (G12S). Trametinib acts downstream at MEK "
-         "should hit both, which also controls the TP53 difference.", S1),
+         "and should hit both, which also controls the TP53 difference.", S1),
     ]
 
     CW, CGAP, CX0 = 480, 22, 34

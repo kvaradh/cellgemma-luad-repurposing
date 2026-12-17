@@ -339,10 +339,11 @@ def search_pubmed(query: str, page_size: int = 10, retries: int = 3) -> list[Cit
 BACKENDS: tuple[str, ...] = ("pubmed", "europepmc")
 
 # Which indexes the current run may use. Separate from BACKENDS because the
-# choice has to be made by whoever starts the run and not by EBI's uptime:
-# left on "auto", a pass started during an outage is served by PubMed and then
-# silently becomes mixed the moment Europe PMC recovers, which is exactly the
-# confound the source field exists to prevent. Pin it with set_backends().
+# choice has to be made by whoever starts the run and not by either service's
+# uptime: left on "auto" a pass is PubMed-served until PubMed itself stumbles,
+# and whichever queries it stumbles on are answered by Europe PMC instead, so
+# one pass draws on two corpora. That is exactly the confound the source field
+# exists to prevent. Pin it with set_backends().
 _ACTIVE_BACKENDS: tuple[str, ...] = BACKENDS
 
 

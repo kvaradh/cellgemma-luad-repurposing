@@ -2,6 +2,24 @@
 
 **Author:** Kavin Varadharajulu (sole author)
 
+**Contents.** [Abstract](#abstract) and
+[results at a glance](#results-at-a-glance), then the four sections this is
+graded on: [1. The gap in drug discovery](#1-the-gap-in-drug-discovery),
+[2. The technical approach](#2-the-technical-approach) with the summary figure,
+[3. The method in detail](#3-the-method-in-detail), and
+[4. Running it](#4-running-it). If you are here to check that the work
+reproduces, start at
+[Tier 0](#tier-0-check-the-results-from-a-clone-in-a-minute), which takes about
+a minute from a clone and needs nothing but Python. The sharpest results are
+[what CellGemma is actually for](#if-it-cannot-rank-compounds-what-is-cellgemma-for),
+[the two indexes do not return the same records](#the-two-indexes-do-not-return-the-same-records)
+and [how the agent was tested](#how-the-agent-was-tested-and-why-the-loop-was-kept).
+The limits are [what this does not establish](#what-this-does-not-establish),
+and [Future work](#future-work) and
+[Citations and licences](#citations-and-licences) close it. The code is MIT
+licensed, see [LICENSE](LICENSE); the data it draws on is not, and the
+conditions are set out at the end.
+
 ## Abstract
 
 Lung adenocarcinoma driven by mutations in the KRAS gene is common and badly
@@ -26,7 +44,12 @@ four-fold measured, that follows the exact KRAS mutation a cell carries.
 Ranking compounds by how well they reverse the disease signature, though, comes
 out **close to random**. That is not a verdict on the model: the same ranking
 computed from real laboratory measurements is no better, putting known lung
-drugs at ranks 237, 511, 828 and 1,635 out of 3,078. The reversal trick is
+drugs at a median 38th percentile of the 2,564 compounds it can score at all,
+where chance is the 50th, with individual ranks of 237, 511, 828 and 1,635 out
+of 3,078 before that filter. On the predicted side the
+agreement with the measured response is a Spearman of +0.161 and the top twenty
+recovers 2 of the 20 known drugs where chance would recover 3. The reversal
+trick is
 broken for predictions and measurements alike, while the predictions themselves
 carry real biology, so the model is used for what reversal cannot give: coverage
 where nothing has been measured, a genotype contrast, and pathway coherence.
@@ -100,9 +123,10 @@ happens, and that is what these 36 are for.
 <sub>Clinical figures from [*Targeting RAS in Lung Cancer: Where KRAS G12C Stands
 in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-cancer-where-kras-g12c-stands-in-2026/)
 (CodeBreaK 100/200 and KRYSTAL-1/12). The benchmark and validation figures are
-read out of committed tables by a script; the explainer diagrams carry the
-pipeline's budget as literals and say so, and two figures take values from
-tables that live on the cluster.</sub>
+read out of committed tables by a script, and so is the genotype figure, with
+`--from-table results/genotype_scored.csv`; the explainer diagrams carry the
+pipeline's budget as literals and say so; one figure, the reproducibility panel,
+takes typed values, because the table behind it lives on the cluster.</sub>
 
 ### Results at a glance
 
@@ -110,17 +134,22 @@ Row 1 is computed by `scripts/25_summarise.py` from
 `results/benchmark_vs_tahoe.csv` and `results/majority_baseline.csv`. Rows 2 and
 3 read out of `results/drug_identity.csv` and `results/genotype_scored.csv`, and
 row 4 out of the comparison tables behind
-[`docs/results.md`](docs/results.md). The last three read out of the frozen
-snapshot of the submitted run, `results/FINAL_candidates.csv` and
-`results/FINAL_evidence.json`, which are committed for exactly this reason: the
-shortlist is the deliverable, so a reader should be able to open it. Each row
+[`docs/results.md`](docs/results.md). The screen coverage, shortlist and
+literature rows read out of the frozen snapshot of the submitted run,
+`results/FINAL_candidates.csv` and `results/FINAL_evidence.json`, which are
+committed for exactly this reason: the shortlist is the deliverable, so a reader
+should be able to open it. The one row that cannot be recomputed from a clone is
+the shared-head row, because it is computed over the per-draw rankings in the
+cluster run cache, which `.gitignore` excludes;
+[docs/shared_head.md](docs/shared_head.md) states the method and the seed in
+full and says so itself. Each row
 carries its own caveat, because none of them should be quoted without one.
 
 | What was measured | Result | What it does not say |
 |---|---|---|
 | Gene-direction agreement against measured Tahoe responses, 372 compounds | **0.887**, against 0.517 shuffled and 0.594 for always guessing the majority direction | 50 of the 372 fall below the majority baseline, worst at 0.546 below, so the tail travels with the median |
 | Drug identity: does a prediction retrieve its own measurement? | **0.595** mean, 0.643 median over 371 compounds, where 0.5 is nothing drug-specific | a second plate of the same real experiment scores 0.611, so this is the ceiling, not a shortfall |
-| The KRAS-allele effect, adagrasib across three lines | predicted 436 / 2,314 / 2,612 genes moved, a six-fold spread tracking the allele; trametinib, which acts downstream, varies by 6.5% across the same three lines | all three lines are in the training data, so this is recall of a real effect rather than generalisation |
+| The KRAS-allele effect, adagrasib across three lines | predicted 436.5 / 2,314.5 / 2,612.5 genes moved, each a mean over 30 draws,, a six-fold spread tracking the allele; trametinib, which acts downstream, varies by 6.5% across the same three lines | all three lines are in the training data, so this is recall of a real effect rather than generalisation |
 | Ranking compounds by signature reversal | near random, and it correlates with the same statistic from real experiments at **r = +0.161** | a real L1000 experiment put through the same scoring fails the same way, so this indicts the method rather than the model |
 | Screen coverage | **1,000 of 2,201** compounds, of which **418** moved enough signature genes to be rankable | the 582 excluded are mostly non-oncology drugs that barely move these genes; unrankable is not a score of zero |
 | The shortlist | **36 candidates across 36 mechanism classes and 36 scaffolds**, of which only 5 would have been picked by ranking on reversal score | roughly half the panel's composition comes from the diversity constraint, not from the model's scoring. Two of the four declared score inputs were constant in the delivered run and decided nothing, which is written up as a defect |
@@ -433,8 +462,10 @@ rule is the same for both, and a run records which index served each citation,
 because a PubMed-served run searched a different corpus and is not a repeat of
 the Europe PMC run that produced the delivered dossier. `--index europepmc` or
 `--index pubmed` pins one for a whole pass, which matters because leaving it on
-`auto` during an outage means the pass starts on PubMed and turns mixed the
-moment Europe PMC recovers. The shortlist pass prints its citation counts by
+`auto` leaves the corpus to whichever index happens to answer: PubMed is tried
+first, so a pass left on `auto` is PubMed-served until PubMed itself stumbles,
+and the queries it stumbles on come back from Europe PMC instead. One pass,
+two corpora, decided by uptime. The shortlist pass prints its citation counts by
 index at the end and says so in capitals when more than one served it.
 
 One caveat on what is committed rather than on what runs. The `Citation` object
@@ -711,8 +742,10 @@ python3 scripts/25_summarise.py \
     --majority  results/majority_baseline.csv
 #   -> N=372  DIRECTION=0.887  AUROC=0.891  SPEARMAN=0.533  TOP100=0.910
 #      MEDIAN_MARGIN=0.251  FAIL_COUNT=50  WORST=-0.546
-#   Those are the numbers quoted at the top of this file. Nothing is typed in:
-#   they are computed from the 372 rows beside them.
+#   The script prints one KEY=VALUE per line, seventeen of them, so that the
+#   next command can eval them; the eight above are the ones quoted at the top
+#   of this file. Nothing is typed in: they are computed from the 372 rows
+#   beside them.
 
 # 2. Redraw the benchmark figure from exactly those values.
 eval "$(python3 scripts/25_summarise.py \
@@ -748,6 +781,8 @@ contradicting a number.
 
 ```bash
 python3 -m pip install numpy pandas scipy rdkit langgraph   # all Tier 1 needs
+# requirements.txt lists these and the later tiers' packages, grouped by tier,
+# with what each one is for. Tier 2 below needs more than this line installs.
 for t in tests/test_*.py; do python3 "$t"; done
 ```
 
@@ -761,6 +796,11 @@ from `tests/test_pipeline.py`'s own numbers, so that figure cannot drift from
 what the test asserts.
 
 ### Tier 2: rebuild the inputs, or run the evidence agent
+
+Install the rest of the dependencies first, because Tier 1's five packages are
+not enough from here on: `pip install -r requirements.txt` takes every tier at
+once, and `requirements.txt` says which group each package belongs to if you
+would rather install only what a given command needs.
 
 Rebuilding the library and the signature needs the network but no GPU:
 
@@ -1151,9 +1191,11 @@ collaborator with that data and that training.
 
 ## Citations and licences
 
-Checked against each model card, dataset page and licence page on 16 Dec 2026,
-not written from memory. Where a source states the citation it wants, that is
-the one given here.
+The code in this repository is released under the **MIT licence**, in
+[LICENSE](LICENSE), and [CITATION.cff](CITATION.cff) says how to cite it. Every
+third-party licence below was checked against the model card, dataset page or
+licence page itself on 16 Dec 2026, not written from memory. Where a source
+states the citation it wants, that is the one given here.
 
 ### The model
 
