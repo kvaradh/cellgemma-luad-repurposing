@@ -1304,7 +1304,7 @@ written of this run read it as a KRAS result**, before anyone opened the caveat
 field. That mistake, made in-house on the project's own output, is the argument
 for the dossier being the deliverable and the label an annotation.
 
-**Selinexor, the one genuine lead.** An exportin (XPO1) inhibitor approved in
+**Selinexor, the best mechanistic story, and already being pursued.** An exportin (XPO1) inhibitor approved in
 multiple myeloma: not a compound anyone screening lung adenocarcinoma by hand
 would reach for. The retrieved work is specific rather than generic, XPO1 is
 overexpressed in NSCLC and mislocalises p53, FOXO and RB, and **selinexor has
@@ -1314,7 +1314,12 @@ around, arrived at independently of it. The caveat is the honest limit: *"the
 supporting data are preclinical (cell lines and mouse xenografts) ... with no
 retrieved clinical evidence that selinexor produces benefit in lung
 adenocarcinoma patients."* A preclinical lead with a mechanism is what a
-repurposing shortlist is supposed to produce; a clinical claim is not.
+repurposing shortlist is supposed to produce; a clinical claim is not. The
+reason selinexor is not the candidate this project puts forward is that same
+sotorasib work: a drug already being developed for this disease is not a
+proposal. The two that survive that filter, bazedoxifene and saquinavir, are
+argued through in [candidate_case.md](candidate_case.md), with the case against
+each of them at full strength.
 
 ### Two limits on the verdict scale
 
@@ -1333,67 +1338,85 @@ about the compound itself and none is a target-level source.
 
 ### The same 36 candidates, run again with `--use-targets`
 
-The delivered dossier is the drug-only arm. A second pass over the identical 36
-candidates was run with `--use-targets`, which lets a paper verify on the
-compound's curated Repurposing Hub target as well as its name. It is reported
-here because the flag's whole justification, that the verifier was rejecting
-what the planner had been told to search for, had only ever been measured as a
-replay over cached records.
+The delivered dossier is the drug-only arm. The identical 36 candidates were
+also run with `--use-targets`, which lets a paper verify on the compound's
+curated Repurposing Hub target as well as on its name. The flag exists because
+the verifier was rejecting what the planner had been told to search for, and
+until the final evening that claim had only ever been measured as a replay over
+cached records.
 
-**The comparison is confounded, and in a direction that matters.** The drug-only
-arm lost **2 retrieval rounds across 2 of 36 candidates**; the targets-on arm
-lost **28 across 17 of 36**, because Europe PMC degraded while it was running.
-Those are not two readings of the same literature, and the targets-on arm is the
-one searching through a worse service.
+An earlier attempt at this comparison was abandoned. It put a drug-only run on
+Europe PMC against a targets-on run that lost 28 retrieval rounds across 17 of
+the 36 candidates while the service degraded, so the two sides were not reading
+the same literature and the tally could not be interpreted. The comparison below
+replaces it: **both arms ran on PubMed, with the index pinned, sharing one
+retrieval cache, and neither side lost a single retrieval round.**
 
 | | drug-only | targets-on |
-|---|---|---|
-| Verified citations, total | 26 | 52 |
-| …that name the compound | 26 | **23** |
-| …that name only the target | 0 | 29 |
-| Candidates with at least one citation | 13 | 14 |
-| Failed retrieval rounds | 2, over 2 candidates | 28, over 17 candidates |
+|---|---:|---:|
+| Records retrieved | 495 | 457 |
+| Kept by the verifier | 102 | 140 |
+| Verifier pass rate | 20.6% | 30.6% |
+| …citations naming the compound | 102 | 102 |
+| …citations naming only the target | 0 | 38 |
+| Failed retrieval rounds | 0 | 0 |
+| STRONG / PLAUSIBLE / WEAK / INSUFFICIENT | 4 / 11 / 2 / 19 | 5 / 12 / 5 / 14 |
 
-Read the second row before the first. The gain is not 26 → 52 in evidence
-about these drugs; compound-level sources went slightly *down*, 26 → 23, which
-is what a degraded service does. Every bit of the increase is target-level
-material, and a paper about XPO1 or PIK3CA is evidence that the target matters
-in lung adenocarcinoma, not that this compound does anything. The dossier keeps
-the two groups under separate headings for that reason, and says so outright
-where a candidate's sources are all target-level.
+Read the middle rows before the last one. Compound-naming citations are **102 on
+both sides, exactly**, so the entire 102 → 140 gain is the 38 target-level
+sources. Nothing in this comparison is new evidence about these drugs. It is
+evidence about their annotated targets, which the dossier keeps under its own
+heading and labels per source for precisely this reason.
 
-**The verdicts that moved are mostly artifacts of the outage, not of the flag.**
-Four of 36 changed, and two of the four are downgrades on candidates whose
-searches failed: vorinostat (WEAK → INSUFFICIENT_EVIDENCE) and selinexor
-(STRONG → PLAUSIBLE) each lost 2 of their 3 rounds, and selinexor's targets-on
-entry opens by saying so, *"2 retrieval round(s) failed outright, so this
-assessment rests on an incomplete search and should be rerun"*. **Selinexor was
-not downgraded by the targets; it was assessed on two thirds of a search.** The
-other two moves are one-notch upgrades (olanzapine INSUFFICIENT_EVIDENCE → WEAK,
-norepinephrine WEAK → PLAUSIBLE), and one notch is inside the judge's own
-measured run-to-run variance. So the flag should not be reported as changing
-conclusions at all.
+Six verdicts moved, all upward, and thirty did not. **Six is not six**, and the
+tally on its own is the wrong thing to quote.
 
-What is clean is citation recovery, and only for the handful of candidates
-whose target is both annotated and well studied: erlotinib +10 net citations,
-alpelisib +5, sulfinpyrazone +4 (from zero), and dipyridamole, fexofenadine and
-galantamine +1 each. Given that the targets-on arm searched through the worse
-service, those are a floor, not an estimate.
+- **Vorinostat, plausible → strong, rests on the same eight citations before and
+  after.** Nothing was retrieved, nothing was added, and the judge read an
+  identical evidence set differently. That is one notch inside the measured 86%
+  label stability and it should be discounted outright, not counted as a gain.
+- **Three of the upgrades have no citation naming the drug at all.** Buflomedil
+  moved on two sources about ADRA1A, eliglustat on three about UGCG, thiothixene
+  on three about DRD2. The verdict is about the target in each case, which is the
+  labelling working as designed, and is not a statement about the compound.
+- **A target-level upgrade is only as good as the target being a real mechanism
+  in this disease.** ADRA1A and DRD2 are adrenergic and dopaminergic receptors,
+  and ADRB1, behind oxprenolol's smaller move, is another. None has an
+  established role in lung adenocarcinoma. A paper establishing that ADRA1A is
+  expressed in lung tissue is not a reason to dose buflomedil on A549.
+- **Paricalcitol is the one upgrade that holds.** It went from zero citations to
+  seven, two of which name the drug itself, and its target VDR has real lung
+  cancer literature behind it. A vitamin D receptor agonist is also a plausible
+  thing to find in a repurposing screen.
 
-**The honest headline: nothing moved from nothing-known to genuinely
-supported.** The 23 candidates with no citation in the drug-only arm have, with
-one exception, no citation that names them in the targets-on arm either.
-Sulfinpyrazone is the exception that proves the labelling earns its keep, four
-new sources, every one of them about the target, verdict still
-INSUFFICIENT_EVIDENCE, which is the right answer.
+So the honest summary is **one convincing gain and four resting on target
+inference**, rather than six upgrades. Stated the other way: of the 36
+candidates, only three changed their compound-level citation count at all
+(selinexor 9 → 6, paricalcitol 0 → 2, natamycin 0 → 1), which is what it looks
+like when a run adds breadth at the target level and almost nothing at the drug
+level.
 
-One genuine quality gain, in the caveat rather than the verdict. The
-targets-on entry for selinexor notes that the XPO1 mechanism papers it recovered
-are about *small cell* lung cancer, not adenocarcinoma. The drug-only arm
-did not have those papers to qualify, so it could not make that distinction, 
-which is the argument for the flag stated at its real size: better-qualified
-evidence about the same leads, not more leads.
+This is consistent with the earlier replay over cached records, where supplying
+targets took verified citations from 97 to 171 on the evaluation panel. That
+measurement was and remains a floor on retrieval, not a gain in support: 56 of
+the 74 papers it rescued were for drugs already approved in lung cancer, which
+are the compounds that needed the extra search least.
 
-Both dossiers are reproducible from the same candidate table; the pass is
-`scripts/05_evidence.py --candidates results/candidates.csv --arm graph`, with
-and without `--use-targets`.
+**Neither candidate the project puts forward moved.** Bazedoxifene stayed
+STRONG on five citations and gained **no** target-level source at all; saquinavir
+stayed PLAUSIBLE on three. The reason is the same in both cases and it is worth
+stating as a limitation of the method rather than as a result about the
+compounds. Bazedoxifene's annotation in the Repurposing Hub is ESR1 and ESR2,
+the oestrogen receptors, while its case here rests on gp130, which the
+annotation does not record, so a target search looked in the wrong place and
+returned nothing. Saquinavir's only annotated target is CYP3A4, a metabolising
+enzyme rather than a disease mechanism. The same blind spot made the pathway
+coherence score useless for bazedoxifene, and it was found independently from
+both directions. **A target-driven method can only look where the annotation
+points, and a repurposing hypothesis is interesting exactly when it rests on an
+activity the annotation does not record.**
+
+Both dossiers and both evidence files are committed, and
+`python3 scripts/31_pubmed_arm.py` recomputes every number in this section,
+including which movers rose with no rise in their own citation count, from the
+committed files with the standard library alone.

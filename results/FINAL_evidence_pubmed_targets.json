@@ -1,0 +1,1932 @@
+[
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "BUFLOMEDIL",
+  "label": -1,
+  "score": -0.926355637960492,
+  "moa": "adrenergic receptor antagonist|calcium channel blocker",
+  "stratum": "",
+  "verdict": "WEAK",
+  "verdict_num": 1,
+  "n_citations": 2,
+  "n_dropped": 10,
+  "rounds": 3,
+  "queries": [
+   "\"BUFLOMEDIL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"alpha-1 adrenergic receptor\" OR \"alpha-2 adrenergic receptor\" OR ADRA1A OR ADRA1B OR ADRA1D OR ADRA2A OR \"adrenoceptor antagonist\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR migration OR \"tumor growth\" OR signaling)",
+   "(ADRA1A OR \"alpha-1A adrenoceptor\" OR \"adrenoceptor alpha 1A\" OR norepinephrine OR noradrenaline OR \"adrenergic signaling\") AND (LUAD OR \"lung adenocarcinoma\") AND (expression OR prognosis OR biomarker OR methylation OR proliferation OR \"epithelial-mesenchymal transition\" OR \"tumor microenvironment\""
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:ADRA1A",
+   "target:ADRA1A"
+  ],
+  "targets_supplied": [
+   "ADRA1A"
+  ],
+  "rationale": "VERDICT: WEAK\n\nMECHANISM: Buflomedil's putative link to lung adenocarcinoma rests entirely on its annotated target ADRA1A, which has been examined in lung cancer contexts through prognostic gene-signature and regulatory-variant association work [1][2]. Neither retrieved source mentions buflomedil, and neither establishes that pharmacological \u03b11A-adrenoceptor blockade alters lung adenocarcinoma cell growth, so no drug-level mechanism can be asserted [1][2].\n\nCAVEAT: The two sources were retained only as target-level evidence and their abstracts do not actually demonstrate that ADRA1A is a functional driver in lung adenocarcinoma (inclusion in a multi-gene signature or a GWAS-adjacent variant screen is correlative at best), so even the target link may be spurious \u2014 and buflomedil's vasoactive pharmacology is non-selective, making any attribution to ADRA1A unreliable.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/37622313/",
+   "https://pubmed.ncbi.nlm.nih.gov/34818854/"
+  ],
+  "trace": [
+   "plan_query[1]: \"BUFLOMEDIL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"alpha-1 adrenergic receptor\" OR \"alpha-2 adrenergic receptor\" OR ADR",
+   "retrieve: 4 new records",
+   "verify: 2 kept, 2 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (ADRA1A OR \"alpha-1A adrenoceptor\" OR \"adrenoceptor alpha 1A\" OR norep",
+   "retrieve: 8 new records",
+   "verify: 2 kept, 10 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "ARMODAFINIL",
+  "label": -1,
+  "score": -1.219149368477681,
+  "moa": "unannotated",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"ARMODAFINIL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"dopamine transporter\" OR SLC6A3 OR DAT1 OR \"dopamine receptor\" OR DRD2 OR dopaminergic) AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR migration OR \"tumor growth\" OR signaling)",
+   "(\"modafinil\" OR \"R-modafinil\" OR \"orexin receptor\" OR HCRTR1 OR HCRTR2 OR hypocretin OR \"orexin-A\") AND (cancer OR tumor OR tumour OR carcinoma OR adenocarcinoma) AND (apoptosis OR \"cell proliferation\" OR \"cell cycle\" OR autophagy OR migration OR invasion OR \"tumor growth\" OR signaling)"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"ARMODAFINIL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"dopamine transporter\" OR SLC6A3 OR DAT1 OR \"dopamine receptor\" OR DR",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"modafinil\" OR \"R-modafinil\" OR \"orexin receptor\" OR HCRTR1 OR HCRTR2",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "ALPELISIB",
+  "label": -1,
+  "score": -0.9095632318993387,
+  "moa": "PI3K inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 8,
+  "n_dropped": 0,
+  "rounds": 1,
+  "queries": [
+   "\"ALPELISIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "PIK3CA",
+   "PIK3CB",
+   "PIK3CD",
+   "PIK3CG"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Alpelisib (BYL719) is a selective PI3K\u03b1 inhibitor with preclinical antitumor activity in PI3K-mutated non-small cell lung cancer, where PI3K pathway activation is frequent and targetable, though its efficacy is blunted by compensatory autophagy and is enhanced by autophagy inhibition [4][3]. PI3K/AKT signaling is independently implicated as a driver of malignant progression in NSCLC subtypes, supporting target relevance in this tumor context [2].\n\nCAVEAT: The supporting data are preclinical and framed around \"NSCLC\" and PI3K-mutant models rather than lung adenocarcinoma specifically, so benefit may be restricted to the minority of PIK3CA-altered tumors and may not generalize to unselected LUAD.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43038756/",
+   "https://pubmed.ncbi.nlm.nih.gov/42999431/",
+   "https://pubmed.ncbi.nlm.nih.gov/41107133/",
+   "https://pubmed.ncbi.nlm.nih.gov/41043199/",
+   "https://pubmed.ncbi.nlm.nih.gov/40861802/",
+   "https://pubmed.ncbi.nlm.nih.gov/40047238/",
+   "https://pubmed.ncbi.nlm.nih.gov/39107782/",
+   "https://pubmed.ncbi.nlm.nih.gov/38576565/"
+  ],
+  "trace": [
+   "plan_query[1]: \"ALPELISIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 0 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "SULFINPYRAZONE",
+  "label": -1,
+  "score": -1.1274411185219808,
+  "moa": "uricosuric blocker",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 3,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"SULFINPYRAZONE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"ABCC10\" OR \"MRP7\" OR \"multidrug resistance-associated protein 7\") AND (sulfinpyrazone OR \"sulphinpyrazone\" OR inhibitor OR \"transport inhibition\") AND (paclitaxel OR docetaxel OR taxane OR vinorelbine)",
+   "(\"MRP1\" OR \"ABCC1\" OR \"ABCC4\" OR \"organic anion transporter\" OR \"OAT1\" OR \"OAT3\" OR \"URAT1\" OR \"SLC22A12\") AND (sulfinpyrazone OR sulphinpyrazone OR probenecid OR \"uricosuric\") AND (efflux OR \"drug resistance\" OR chemosensitization OR \"glutathione conjugate\") AND (lung OR adenocarcinoma OR carcinoma"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:ABCC1",
+   "drug",
+   "target:ABCC1"
+  ],
+  "targets_supplied": [
+   "ABCC1",
+   "FPR1",
+   "SLC22A12"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Sulfinpyrazone acts as an inhibitor of the ABC efflux transporter MRP7/ABCC10, and pretreatment with it altered paclitaxel sensitivity in non-small cell lung cancer cells in which ABCC10 expression inversely correlated with paclitaxel sensitivity [2]. ABC-family efflux transporters are broadly implicated in acquired resistance of NSCLC lines (including the lung adenocarcinoma line A549) to taxanes and vinca alkaloids, providing a target-level rationale for transporter inhibition in this disease context [1][3].\n\nCAVEAT: The link is to chemoresistance modulation, not to lung adenocarcinoma oncogenesis itself, and rests on a single in vitro pharmacological study [2]; sulfinpyrazone is a non-selective agent (also acting on urate transport and platelet function) with no retrieved clinical evidence of efficacy or achievable intratumoral concentrations in lung adenocarcinoma.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/19082471/",
+   "https://pubmed.ncbi.nlm.nih.gov/18445659/",
+   "https://pubmed.ncbi.nlm.nih.gov/37913733/"
+  ],
+  "trace": [
+   "plan_query[1]: \"SULFINPYRAZONE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 3 new records",
+   "verify: 2 kept, 1 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"ABCC10\" OR \"MRP7\" OR \"multidrug resistance-associated protein 7\") AN",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 8 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"MRP1\" OR \"ABCC1\" OR \"ABCC4\" OR \"organic anion transporter\" OR \"OAT1\"",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 16 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "OLANZAPINE",
+  "label": -1,
+  "score": 0.11223951905818169,
+  "moa": "dopamine receptor antagonist|serotonin receptor antagonist",
+  "stratum": "",
+  "verdict": "WEAK",
+  "verdict_num": 1,
+  "n_citations": 7,
+  "n_dropped": 1,
+  "rounds": 1,
+  "queries": [
+   "\"OLANZAPINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "ADRA1A",
+   "ADRA1B",
+   "ADRA2A",
+   "ADRA2B",
+   "ADRA2C",
+   "ADRB1",
+   "ADRB2",
+   "ADRB3",
+   "CHRM1",
+   "CHRM2",
+   "CHRM3",
+   "CHRM4",
+   "CHRM5",
+   "DRD1",
+   "DRD2",
+   "DRD3",
+   "DRD4",
+   "DRD5",
+   "GABRA1",
+   "GABRA2",
+   "GABRA3",
+   "GABRA4",
+   "GABRA5",
+   "GABRA6",
+   "GABRB1",
+   "GABRB2",
+   "GABRB3",
+   "GABRD",
+   "GABRE",
+   "GABRG1",
+   "GABRG2",
+   "GABRG3",
+   "GABRP",
+   "GABRQ",
+   "HRH1",
+   "HRH2",
+   "HRH4",
+   "HTR1A",
+   "HTR1B",
+   "HTR1D",
+   "HTR1E",
+   "HTR1F",
+   "HTR2A",
+   "HTR2B",
+   "HTR2C",
+   "HTR3A",
+   "HTR5A",
+   "HTR6",
+   "HTR7"
+  ],
+  "rationale": "VERDICT: WEAK\n\nMECHANISM: The retrieved evidence places olanzapine in lung cancer care almost entirely as supportive therapy \u2014 as an antiemetic for chemotherapy-induced nausea [1][6], for cancer cachexia/appetite and weight in NSCLC [3], and for drug-induced psychosis or depression during treatment [7][1] \u2014 rather than acting on lung adenocarcinoma tumor biology. The only hints at a tumor-relevant mechanism are indirect: a retrospective cohort reporting improved immune parameters in lung cancer patients with anxiety/depression treated with olanzapine [5], and evidence that a different atypical antipsychotic, aripiprazole, suppresses lung cancer cell tumorigenesis [2], which suggests a possible class effect but says nothing specific about olanzapine.\n\nCAVEAT: The immune-function association [5] is retrospective and confounded by psychological improvement, nutritional status and concurrent anticancer therapy, and extrapolating aripiprazole's in vitro antitumor activity [2] to olanzapine is unjustified since these drugs have distinct receptor pharmacology; no retrieved source demonstrates a direct olanzapine\u2013lung adenocarcinoma molecular target.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43149066/",
+   "https://pubmed.ncbi.nlm.nih.gov/43132560/",
+   "https://pubmed.ncbi.nlm.nih.gov/42240544/",
+   "https://pubmed.ncbi.nlm.nih.gov/41663276/",
+   "https://pubmed.ncbi.nlm.nih.gov/41446305/",
+   "https://pubmed.ncbi.nlm.nih.gov/41091406/",
+   "https://pubmed.ncbi.nlm.nih.gov/40291168/"
+  ],
+  "trace": [
+   "plan_query[1]: \"OLANZAPINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 7 kept, 1 dropped",
+   "assess: WEAK",
+   "critique: SUPPORTED",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PARICALCITOL",
+  "label": -1,
+  "score": 0.11704593654777676,
+  "moa": "vitamin D receptor agonist",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 7,
+  "n_dropped": 9,
+  "rounds": 3,
+  "queries": [
+   "\"PARICALCITOL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"vitamin D receptor\" OR VDR OR \"calcitriol\" OR \"1,25-dihydroxyvitamin D3\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (proliferation OR apoptosis OR \"epithelial-mesenchymal transition\" OR signaling OR \"tumor growth\")",
+   "(\"paricalcitol\" OR \"19-nor-1,25-dihydroxyvitamin D2\" OR \"selective vitamin D receptor activator\" OR \"vitamin D analog\") AND (antiproliferative OR \"cell cycle arrest\" OR apoptosis OR \"gene transcription\" OR hypercalcemia OR calcemic) AND (carcinoma OR tumor OR cancer OR epithelial)"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:VDR",
+   "target:VDR",
+   "target:VDR",
+   "target:VDR",
+   "target:VDR",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "VDR"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Paricalcitol is a vitamin D analogue that acts through VDR signaling, and VDR modulation has been shown to alter NSCLC biology \u2014 VDR expression is linked to gefitinib resistance via an EGFR/FASN loop, with 1,25-dihydroxyvitamin D3 inhibiting that resistance [3]. Paricalcitol itself has demonstrated tumor-directed activity in another adenocarcinoma context, potentiating 5FU/oxaliplatin-based chemotherapy and remodeling the extracellular matrix in pancreatic ductal adenocarcinoma [6][7], suggesting a transferable VDR-dependent stromal/chemosensitization mechanism.\n\nCAVEAT: No retrieved source tests paricalcitol in lung adenocarcinoma at all; the link is inferred by chaining target-level NSCLC data [3] to drug-level data from a different tumor type [6][7], and VDR effects are notoriously context-dependent (in [3] the benefit required *decreased* VDR, which could mean a VDR agonist is ineffective or even counterproductive in LUAD).",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42585793/",
+   "https://pubmed.ncbi.nlm.nih.gov/40877163/",
+   "https://pubmed.ncbi.nlm.nih.gov/40872626/",
+   "https://pubmed.ncbi.nlm.nih.gov/40760541/",
+   "https://pubmed.ncbi.nlm.nih.gov/35328609/",
+   "https://pubmed.ncbi.nlm.nih.gov/41015572/",
+   "https://pubmed.ncbi.nlm.nih.gov/40386428/"
+  ],
+  "trace": [
+   "plan_query[1]: \"PARICALCITOL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"vitamin D receptor\" OR VDR OR \"calcitriol\" OR \"1,25-dihydroxyvitamin",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"paricalcitol\" OR \"19-nor-1,25-dihydroxyvitamin D2\" OR \"selective vit",
+   "retrieve: 8 new records",
+   "verify: 7 kept, 9 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "DIPYRIDAMOLE",
+  "label": -1,
+  "score": 0.3370493542934075,
+  "moa": "phosphodiesterase inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 9,
+  "n_dropped": 14,
+  "rounds": 3,
+  "queries": [
+   "\"DIPYRIDAMOLE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"ABCC4\" OR \"MRP4\" OR \"multidrug resistance-associated protein\") AND (\"prostaglandin E2\" OR PGE2 OR prostanoid OR thromboxane) AND (efflux OR transport OR inhibitor) AND (A549 OR \"lung adenocarcinoma\" OR \"non-small cell lung\")",
+   "(\"SLC29A1\" OR \"ENT1\" OR \"equilibrative nucleoside transporter\" OR \"nucleoside transport inhibition\") AND (\"adenosine signaling\" OR \"adenosine uptake\" OR gemcitabine OR \"nucleoside analogue\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR A549)"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "target:SLC29A1"
+  ],
+  "targets_supplied": [
+   "ADA",
+   "PDE10A",
+   "PDE1A",
+   "PDE1B",
+   "PDE1C",
+   "PDE2A",
+   "PDE3A",
+   "PDE3B",
+   "PDE4A",
+   "PDE4B",
+   "PDE4C",
+   "PDE4D",
+   "PDE5A",
+   "PDE6A",
+   "PDE6B",
+   "PDE6C",
+   "PDE6D",
+   "PDE6G",
+   "PDE6H",
+   "PDE7A",
+   "PDE7B",
+   "PDE8A",
+   "PDE8B",
+   "PDE9A",
+   "SLC29A1"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Dipyridamole acts on lung adenocarcinoma cells largely as a transport/second-messenger modulator \u2014 it inhibits MRP-mediated prostanoid efflux (PGE2, PGF2\u03b1, TXB2) in A549 human lung adenocarcinoma cells [6], and as a PDE5/cGMP-pathway inhibitor it alters cellular uptake and cytotoxicity of chemotherapeutics in lung cancer cells [7]. Consistent with a tumor-microenvironment-directed action, the dipyridamole-containing DBDx combination showed antitumor efficacy in xenografts and enhanced gefitinib activity in human NSCLC models [3,5], and adenosine-receptor signaling (the pathway dipyridamole perturbs via adenosine handling) is itself implicated in NSCLC biology [2].\n\nCAVEAT: Most evidence is in A549/NSCLC cell lines and combination xenograft settings rather than lung adenocarcinoma-specific genetic or clinical validation, and no target\u2013disease association scores were retrieved; the effects may reflect generic transporter/PDE pharmacology (and chemosensitization) rather than a disease-specific mechanistic link \u2014 note also that [9] supports only SLC29A1's role in NSCLC drug response, not dipyridamole's action on it.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/38407953/",
+   "https://pubmed.ncbi.nlm.nih.gov/38166368/",
+   "https://pubmed.ncbi.nlm.nih.gov/33471533/",
+   "https://pubmed.ncbi.nlm.nih.gov/28875417/",
+   "https://pubmed.ncbi.nlm.nih.gov/25531414/",
+   "https://pubmed.ncbi.nlm.nih.gov/23994649/",
+   "https://pubmed.ncbi.nlm.nih.gov/23884568/",
+   "https://pubmed.ncbi.nlm.nih.gov/11041023/",
+   "https://pubmed.ncbi.nlm.nih.gov/22173087/"
+  ],
+  "trace": [
+   "plan_query[1]: \"DIPYRIDAMOLE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 0 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"ABCC4\" OR \"MRP4\" OR \"multidrug resistance-associated protein\") AND (",
+   "retrieve: 7 new records",
+   "verify: 8 kept, 7 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"SLC29A1\" OR \"ENT1\" OR \"equilibrative nucleoside transporter\" OR \"nuc",
+   "retrieve: 8 new records",
+   "verify: 9 kept, 14 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "FEXOFENADINE",
+  "label": -1,
+  "score": -0.9956632406898265,
+  "moa": "histamine receptor antagonist",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 5,
+  "n_dropped": 13,
+  "rounds": 3,
+  "queries": [
+   "\"FEXOFENADINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"histamine H1 receptor\" OR HRH1 OR \"H1 antihistamine\" OR antihistamine) AND (\"lung adenocarcinoma\" OR NSCLC OR A549) AND (apoptosis OR \"reactive oxygen species\" OR ROS OR \"PI3K/AKT\" OR MAPK OR \"mitochondrial dysfunction\")",
+   "(\"terfenadine\" OR \"astemizole\" OR \"loratadine\" OR \"ebastine\" OR \"desloratadine\" OR \"cetirizine\") AND (cancer OR carcinoma OR tumor) AND (apoptosis OR autophagy OR \"oxidative stress\" OR \"mitochondrial membrane potential\" OR JNK OR STAT3 OR \"P-glycoprotein\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "target:HRH1"
+  ],
+  "targets_supplied": [
+   "HRH1"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Fexofenadine has been shown in vitro to induce ROS-dependent mitochondrial dysfunction and apoptosis while suppressing pro-survival PI3K/AKT and MAPK signaling in A549 lung cancer cells, with comparison against non-tumorigenic Beas-2B bronchial epithelium [1]. This is consistent with target-level evidence that HRH1 antagonism (by the related antihistamine loratadine) triggers autophagy-mediated apoptosis and deactivates JNK/p38/STAT3 signaling in lung adenocarcinoma cells and xenografts [5], though that study does not involve fexofenadine itself.\n\nCAVEAT: The only direct fexofenadine evidence is a single in vitro cell-line study at likely supraphysiological concentrations with no in vivo or clinical anti-tumor data; fexofenadine's other appearances in the lung cancer literature are purely as a P-glycoprotein/pharmacokinetic probe substrate for TKI drug-interaction studies [3,4], not as a therapeutic agent, and the proposed ROS/PI3K/MAPK effects may be off-target and unrelated to HRH1.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42449698/",
+   "https://pubmed.ncbi.nlm.nih.gov/42108863/",
+   "https://pubmed.ncbi.nlm.nih.gov/38079095/",
+   "https://pubmed.ncbi.nlm.nih.gov/30875094/",
+   "https://pubmed.ncbi.nlm.nih.gov/39886963/"
+  ],
+  "trace": [
+   "plan_query[1]: \"FEXOFENADINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 4 new records",
+   "verify: 4 kept, 0 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"histamine H1 receptor\" OR HRH1 OR \"H1 antihistamine\" OR antihistamin",
+   "retrieve: 7 new records",
+   "verify: 5 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"terfenadine\" OR \"astemizole\" OR \"loratadine\" OR \"ebastine\" OR \"deslo",
+   "retrieve: 7 new records",
+   "verify: 5 kept, 13 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PREDNICARBATE",
+  "label": -1,
+  "score": 0.04782477766210605,
+  "moa": "phospholipase activator",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"PREDNICARBATE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"glucocorticoid receptor\" OR NR3C1 OR \"corticosteroid\" OR dexamethasone) AND (\"lung adenocarcinoma\" OR NSCLC) AND (apoptosis OR proliferation OR \"epithelial-mesenchymal transition\" OR metastasis OR chemoresistance)",
+   "(\"TSC22D3\" OR \"GILZ\" OR \"FKBP5\" OR \"SGK1\" OR \"DUSP1\" OR \"KLF15\" OR \"NF-kB\" OR \"STAT3\") AND (\"glucocorticoid receptor signaling\" OR \"NR3C1\" OR \"prednisolone\" OR \"glucocorticoid-induced\") AND (\"A549\" OR \"H1975\" OR \"PC9\" OR \"lung adenocarcinoma cells\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "PLA2G1B"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"PREDNICARBATE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"glucocorticoid receptor\" OR NR3C1 OR \"corticosteroid\" OR dexamethaso",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"TSC22D3\" OR \"GILZ\" OR \"FKBP5\" OR \"SGK1\" OR \"DUSP1\" OR \"KLF15\" OR \"NF",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "ERLOTINIB",
+  "label": -1,
+  "score": -0.38805882386257085,
+  "moa": "EGFR inhibitor",
+  "stratum": "",
+  "verdict": "STRONG",
+  "verdict_num": 3,
+  "n_citations": 8,
+  "n_dropped": 0,
+  "rounds": 1,
+  "queries": [
+   "\"ERLOTINIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "EGFR",
+   "NR1I2"
+  ],
+  "rationale": "VERDICT: STRONG\n\nMECHANISM: Activating EGFR mutations (exon 19 deletions, L858R) are among the most common oncogenic drivers in NSCLC, and in lung adenocarcinoma models mutant EGFR sustains downstream PLC\u03b31\u2013PKC\u03b1\u2013AKT\u2013mTORC1 signaling [8][6]. Erlotinib is an EGFR tyrosine kinase inhibitor administered at 150 mg daily to EGFR-mutated (e.g., L858R) advanced NSCLC patients in randomized phase 3 and real-world studies, directly engaging this driver pathway [4][1][7].\n\nCAVEAT: The retrieved sources frame efficacy at the level of \"EGFR-mutant NSCLC\" rather than lung adenocarcinoma histology specifically, and they show erlotinib is now largely a comparator/later-line agent (ineffective against exon 20 insertions and superseded by osimertinib), so the mechanistic link is to the EGFR-mutant subset rather than to lung adenocarcinoma broadly [8][4].",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43173839/",
+   "https://pubmed.ncbi.nlm.nih.gov/43165040/",
+   "https://pubmed.ncbi.nlm.nih.gov/43135495/",
+   "https://pubmed.ncbi.nlm.nih.gov/43126165/",
+   "https://pubmed.ncbi.nlm.nih.gov/43114294/",
+   "https://pubmed.ncbi.nlm.nih.gov/43113446/",
+   "https://pubmed.ncbi.nlm.nih.gov/43107001/",
+   "https://pubmed.ncbi.nlm.nih.gov/43087681/"
+  ],
+  "trace": [
+   "plan_query[1]: \"ERLOTINIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 0 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "MEFLOQUINE",
+  "label": -1,
+  "score": 0.08198482695937781,
+  "moa": "adenosine receptor antagonist|hemoglobin antagonist",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 3,
+  "n_dropped": 11,
+  "rounds": 3,
+  "queries": [
+   "\"MEFLOQUINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"LPCAT3\" OR \"IRF1\" OR \"interferon-gamma\" OR \"STAT1\") AND (ferroptosis OR \"lipid peroxidation\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\")",
+   "(\"lysosomal membrane permeabilization\" OR lysosomotropic OR \"V-ATPase\" OR \"cathepsin B\" OR \"autophagy inhibition\") AND (ferroptosis OR \"lipid peroxidation\" OR \"labile iron pool\" OR ferritinophagy) AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Mefloquine has been reported to induce ferroptosis in melanoma and lung cancer cells, reducing survival and colony formation in vitro and tumor growth in animal models [1]. Mechanistically, the drug is described as acting through an IFN-\u03b3\u2013STAT1\u2013IRF1\u2013LPCAT3 axis that promotes lipid peroxidation and thereby sensitizes tumors to anti-PD-1 immunotherapy [1].\n\nCAVEAT: The single supporting study addresses \"lung cancer\" generically rather than lung adenocarcinoma specifically, and provides no validated molecular target of mefloquine linked to adenocarcinoma driver biology (no target\u2013disease association scores were retrieved), so the link is preclinical and histology-nonspecific; the other two sources are unrelated to oncology [2][3].",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/38471712/",
+   "https://pubmed.ncbi.nlm.nih.gov/34377151/",
+   "https://pubmed.ncbi.nlm.nih.gov/17617844/"
+  ],
+  "trace": [
+   "plan_query[1]: \"MEFLOQUINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 3 new records",
+   "verify: 3 kept, 0 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"LPCAT3\" OR \"IRF1\" OR \"interferon-gamma\" OR \"STAT1\") AND (ferroptosis",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 8 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"lysosomal membrane permeabilization\" OR lysosomotropic OR \"V-ATPase\"",
+   "retrieve: 3 new records",
+   "verify: 3 kept, 11 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "GALANTAMINE",
+  "label": -1,
+  "score": 0.14190565802160637,
+  "moa": "acetylcholinesterase inhibitor",
+  "stratum": "",
+  "verdict": "WEAK",
+  "verdict_num": 1,
+  "n_citations": 11,
+  "n_dropped": 4,
+  "rounds": 2,
+  "queries": [
+   "\"GALANTAMINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"acetylcholinesterase\" OR \"AChE\" OR \"cholinergic signaling\" OR \"nicotinic acetylcholine receptor\" OR CHRNA5 OR CHRNA7 OR CHRNA4 OR CHRNB2) AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (proliferation OR apoptosis OR prognosis OR \"tumor growth\" OR expression)"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "target:ACHE",
+   "target:CHRNA5",
+   "target:CHRNA7",
+   "target:ACHE"
+  ],
+  "targets_supplied": [
+   "ACHE",
+   "BCHE",
+   "CHRNA1",
+   "CHRNA10",
+   "CHRNA2",
+   "CHRNA3",
+   "CHRNA4",
+   "CHRNA5",
+   "CHRNA6",
+   "CHRNA7",
+   "CHRNA9",
+   "CHRNB1",
+   "CHRNB2",
+   "CHRNB3",
+   "CHRNB4",
+   "CHRND",
+   "CHRNE",
+   "CHRNG"
+  ],
+  "rationale": "VERDICT: WEAK\n\nMECHANISM: Galantamine's targets are mechanistically embedded in lung adenocarcinoma biology \u2014 ACHE appears in network-pharmacology and prognostic gene analyses of NSCLC/LUAD [8][11], and nicotinic receptor subunits are functionally pro-tumorigenic, with \u03b15-nAChR (CHRNA5) driving chronic stress-induced LUAD progression via FOXM1 [9] and CHRNA7 showing expression/methylation and prognostic associations across tumors including the tumor immune microenvironment [10]. The only drug-level clinical evidence is for the acetylcholinesterase-inhibitor class as a whole, where long-term use showed no significant overall increase in lung cancer risk (aHR 1.198, 95% CI 0.765\u20131.774) [5]; remaining retrieved reports mention galantamine only as an assay reference standard for anticholinesterase activity in plant/fungal extract screens, not as an agent tested in lung cancer [1][2][3][4][7].\n\nCAVEAT: The target-level links come from papers that never tested galantamine, and the one class-level epidemiological study was essentially null [5]; inferring that galantamine modulates LUAD biology from ACHE/CHRNA involvement alone is an unvalidated leap, especially since galantamine is a weak, reversible AChE inhibitor whose nicotinic allosteric potentiation could in principle act opposite to the tumor-suppressive direction implied by \u03b15-nAChR knockdown [9].",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/41372461/",
+   "https://pubmed.ncbi.nlm.nih.gov/40365039/",
+   "https://pubmed.ncbi.nlm.nih.gov/40089557/",
+   "https://pubmed.ncbi.nlm.nih.gov/39512543/",
+   "https://pubmed.ncbi.nlm.nih.gov/35241672/",
+   "https://pubmed.ncbi.nlm.nih.gov/32472188/",
+   "https://pubmed.ncbi.nlm.nih.gov/30169542/",
+   "https://pubmed.ncbi.nlm.nih.gov/42973480/",
+   "https://pubmed.ncbi.nlm.nih.gov/42947604/",
+   "https://pubmed.ncbi.nlm.nih.gov/42292701/",
+   "https://pubmed.ncbi.nlm.nih.gov/42180928/"
+  ],
+  "trace": [
+   "plan_query[1]: \"GALANTAMINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 7 new records",
+   "verify: 7 kept, 0 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"acetylcholinesterase\" OR \"AChE\" OR \"cholinergic signaling\" OR \"nicot",
+   "retrieve: 8 new records",
+   "verify: 11 kept, 4 dropped",
+   "assess: WEAK",
+   "critique: SUPPORTED",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PHENACEMIDE",
+  "label": -1,
+  "score": 0.018296718869928563,
+  "moa": "sodium channel blocker",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 15,
+  "rounds": 3,
+  "queries": [
+   "\"PHENACEMIDE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"phenylacetylurea\" OR \"voltage-gated sodium channel\" OR SCN5A OR SCN9A OR \"Nav1.5\" OR \"Nav1.7\" OR \"sodium channel blocker\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR invasion OR migration OR apoptosis OR metastasis)",
+   "(\"phenylacetate\" OR \"phenylacetic acid\" OR \"phenylacetylglutamine\" OR \"sodium phenylbutyrate\" OR \"4-phenylbutyric acid\" OR \"histone deacetylase inhibitor\" OR \"glutamine depletion\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\" OR A549 OR H1299) AND (proliferation OR apoptosis O"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "SCN10A",
+   "SCN11A",
+   "SCN1A",
+   "SCN2A",
+   "SCN3A",
+   "SCN4A",
+   "SCN5A",
+   "SCN7A",
+   "SCN8A",
+   "SCN9A"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"PHENACEMIDE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"phenylacetylurea\" OR \"voltage-gated sodium channel\" OR SCN5A OR SCN9",
+   "retrieve: 7 new records",
+   "verify: 0 kept, 7 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"phenylacetate\" OR \"phenylacetic acid\" OR \"phenylacetylglutamine\" OR ",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "BIMATOPROST",
+  "label": -1,
+  "score": 0.11502662748435395,
+  "moa": "prostanoid receptor agonist",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 1,
+  "n_dropped": 8,
+  "rounds": 3,
+  "queries": [
+   "\"BIMATOPROST\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"PTGFR\" OR \"FP receptor\" OR \"prostaglandin F2 alpha receptor\" OR \"prostamide\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\")",
+   "(\"prostaglandin F2alpha\" OR \"PGF2 alpha\" OR PTGFR OR \"FP receptor\" OR \"prostaglandin F synthase\" OR AKR1C3 OR AKR1B1) AND (proliferation OR migration OR invasion OR apoptosis OR \"epithelial-mesenchymal transition\" OR tumor growth) AND (lung OR A549 OR H1975 OR \"pulmonary epithelial\" OR adenocarcinom"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:PTGFR"
+  ],
+  "targets_supplied": [
+   "AKR1C3",
+   "PTGER1",
+   "PTGER3",
+   "PTGFR"
+  ],
+  "rationale": "VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: Bimatoprost's molecular target PTGFR was retained as a gene of interest in a ceRNA/differential-expression analysis of non-small cell lung cancer tissues, suggesting at most that this receptor appears among transcripts altered in NSCLC [1]. No retrieved source describes bimatoprost itself acting on lung adenocarcinoma cells, nor does any source establish that PTGFR agonism or antagonism changes tumor growth, so no drug-level mechanism can be asserted.\n\nCAVEAT: The single available source is a bioinformatic screen that does not mention bimatoprost and provides no functional validation of PTGFR in lung adenocarcinoma, so even the target-level link may be an artifact of differential-expression noise; conversely, a genuine prostaglandin F2\u03b1\u2013receptor mechanism could exist in literature not retrieved here.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/34714841/"
+  ],
+  "trace": [
+   "plan_query[1]: \"BIMATOPROST\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"PTGFR\" OR \"FP receptor\" OR \"prostaglandin F2 alpha receptor\" OR \"pro",
+   "retrieve: 1 new records",
+   "verify: 1 kept, 0 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"prostaglandin F2alpha\" OR \"PGF2 alpha\" OR PTGFR OR \"FP receptor\" OR ",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 8 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "THIOTHIXENE",
+  "label": -1,
+  "score": 0.3271382253607915,
+  "moa": "dopamine receptor antagonist",
+  "stratum": "",
+  "verdict": "WEAK",
+  "verdict_num": 1,
+  "n_citations": 3,
+  "n_dropped": 13,
+  "rounds": 3,
+  "queries": [
+   "\"THIOTHIXENE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"dopamine D2 receptor\" OR DRD2 OR \"dopamine receptor antagonist\" OR thioxanthene OR \"typical antipsychotic\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (apoptosis OR proliferation OR autophagy OR \"Wnt/\u03b2-catenin\" OR \"signaling pathway\")",
+   "(\"thiothixene\" OR \"tiotixene\" OR \"navane\" OR \"thioxanthene\" OR \"flupentixol\" OR \"chlorprothixene\" OR \"zuclopenthixol\") AND (\"D2 receptor\" OR DRD2 OR \"dopamine receptor antagonist\" OR \"receptor binding affinity\" OR \"drug repurposing\" OR antineoplastic OR \"cancer cell\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:DRD2",
+   "target:DRD2",
+   "target:DRD2"
+  ],
+  "targets_supplied": [
+   "DRD1",
+   "DRD2",
+   "HRH1",
+   "HTR2A"
+  ],
+  "rationale": "VERDICT: WEAK\n\nMECHANISM: The drug's principal target, DRD2, is expressed in alveolar epithelial cells and human lung tumours, and dopaminergic signalling inhibits tumour cell proliferation, xenograft growth and VEGF-driven angiogenesis, with DRD2/DAT1 polymorphisms associated with NSCLC risk [3]; mechanistically, DRD2 overexpression suppresses NSCLC proliferation and colony formation by inhibiting NF-\u03baB signalling [2], and DRD2 also emerges as a lung-cancer-relevant node in network-pharmacology analyses [1]. No retrieved source tests THIOTHIXENE itself in lung adenocarcinoma, so any link rests entirely on target-level inference.\n\nCAVEAT: The direction of effect is wrong for a DRD2 antagonist \u2014 if DRD2 activity is tumour-suppressive in NSCLC [2], blocking it with thiothixene would be predicted to promote rather than inhibit lung adenocarcinoma, and no cited evidence establishes that thiothixene engages DRD2 in lung tissue at clinically achievable exposures.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/31275410/",
+   "https://pubmed.ncbi.nlm.nih.gov/30114693/",
+   "https://pubmed.ncbi.nlm.nih.gov/17175058/"
+  ],
+  "trace": [
+   "plan_query[1]: \"THIOTHIXENE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"dopamine D2 receptor\" OR DRD2 OR \"dopamine receptor antagonist\" OR t",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 5 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"thiothixene\" OR \"tiotixene\" OR \"navane\" OR \"thioxanthene\" OR \"flupen",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 13 dropped",
+   "assess: WEAK",
+   "critique: NEEDS_EVIDENCE",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PROCARBAZINE",
+  "label": -1,
+  "score": 0.12654945671846163,
+  "moa": "monoamine oxidase inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 5,
+  "n_dropped": 19,
+  "rounds": 3,
+  "queries": [
+   "\"PROCARBAZINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"O6-methylguanine\" OR \"O6-alkylguanine\" OR MGMT OR \"methylguanine-DNA methyltransferase\") AND (\"alkylating agent\" OR \"methylating agent\" OR \"DNA alkylation\" OR \"G:C to A:T transition\" OR \"KRAS mutation\") AND (\"lung adenocarcinoma\" OR \"lung cancer\")",
+   "(\"procarbazine\" OR \"methylhydrazine\" OR \"azoxyprocarbazine\" OR \"methylazoxy\" OR \"methyldiazonium\") AND (\"O6-methylguanine\" OR \"N7-methylguanine\" OR \"DNA methylation damage\" OR \"DNA adduct\" OR MGMT OR \"alkyltransferase\" OR mutagenic OR carcinogenic) AND (lung OR pulmonary OR adenocarcinoma OR KRAS OR"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Procarbazine is a cytotoxic alkylating-type agent whose cumulative dose in Hodgkin lymphoma chemotherapy is associated with treatment-related lung cancer, consistent with mutagenic damage to bronchopulmonary epithelium as the mechanistic link [5]. This carcinogenic association is strong enough that mustine/procarbazine exposure is used as an eligibility criterion for lung cancer screening in HL survivors, and alkylating-agent chemotherapy is recognized as a driver of second malignancies including lung cancer [3][4].\n\nCAVEAT: The link is carcinogenic (procarbazine causes lung cancer) rather than a therapeutic target-disease mechanism in established lung adenocarcinoma, and none of the retrieved sources resolve risk by histological subtype or demonstrate procarbazine-specific effects on adenocarcinoma biology \u2014 the epidemiological signal is confounded by concurrent radiotherapy, other combination-regimen drugs, and smoking [5].",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/39408743/",
+   "https://pubmed.ncbi.nlm.nih.gov/38172159/",
+   "https://pubmed.ncbi.nlm.nih.gov/37981893/",
+   "https://pubmed.ncbi.nlm.nih.gov/27913498/",
+   "https://pubmed.ncbi.nlm.nih.gov/11830608/"
+  ],
+  "trace": [
+   "plan_query[1]: \"PROCARBAZINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 3 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"O6-methylguanine\" OR \"O6-alkylguanine\" OR MGMT OR \"methylguanine-DNA",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 11 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"procarbazine\" OR \"methylhydrazine\" OR \"azoxyprocarbazine\" OR \"methyl",
+   "retrieve: 8 new records",
+   "verify: 5 kept, 19 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "METAXALONE",
+  "label": -1,
+  "score": 0.19444325160350326,
+  "moa": "muscle relaxant",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"METAXALONE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"monoamine oxidase A\" OR MAOA OR \"monoamine oxidase B\" OR MAOB OR \"MAO inhibitor\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR migration OR \"tumor growth\")",
+   "(MAOA OR MAOB OR \"monoamine oxidase\") AND (ROS OR \"reactive oxygen species\" OR \"oxidative stress\" OR \"epithelial-mesenchymal transition\" OR EMT OR PI3K OR AKT OR mTOR OR \"NF-kB\" OR Hedgehog OR serotonin OR \"cell cycle arrest\") AND (LUAD OR \"lung adenocarcinoma\" OR \"pulmonary adenocarcinoma\" OR \"lung"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"METAXALONE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"monoamine oxidase A\" OR MAOA OR \"monoamine oxidase B\" OR MAOB OR \"MA",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (MAOA OR MAOB OR \"monoamine oxidase\") AND (ROS OR \"reactive oxygen spe",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PROPIVERINE",
+  "label": -1,
+  "score": -0.07162330385303685,
+  "moa": "acetylcholine receptor antagonist",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 2,
+  "rounds": 3,
+  "queries": [
+   "\"PROPIVERINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"CHRM3\" OR \"muscarinic M3 receptor\" OR \"muscarinic acetylcholine receptor\" OR \"cholinergic antagonist\" OR \"antimuscarinic\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR \"tumor growth\" OR signaling)",
+   "(\"L-type calcium channel\" OR CACNA1C OR CACNA1D OR \"calcium channel blocker\" OR \"calcium influx\" OR \"intracellular calcium\" OR \"calcium signaling\") AND (\"non-neuronal cholinergic system\" OR \"acetylcholine autocrine\" OR CHRM3 OR \"muscarinic receptor\" OR \"anticholinergic\") AND (\"lung adenocarcinoma\" O"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "CHRM1"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"PROPIVERINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"CHRM3\" OR \"muscarinic M3 receptor\" OR \"muscarinic acetylcholine rece",
+   "retrieve: 2 new records",
+   "verify: 0 kept, 2 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"L-type calcium channel\" OR CACNA1C OR CACNA1D OR \"calcium channel bl",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 2 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "DOCOSANOL",
+  "label": -1,
+  "score": 0.4381555213938077,
+  "moa": "lipase clearing factor inhibitor",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 15,
+  "rounds": 3,
+  "queries": [
+   "\"DOCOSANOL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"very long-chain fatty alcohol\" OR \"fatty alcohol\" OR \"behenyl alcohol\" OR ELOVL1 OR ELOVL6 OR FAR1 OR ALDH3A2 OR \"fatty acyl-CoA reductase\" OR \"very long chain fatty acid\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR \"lipid metabolism\" OR",
+   "(\"lipid raft\" OR \"membrane fluidity\" OR \"caveolin-1\" OR \"ceramide synthase\" OR CERS2 OR sphingolipid OR \"behenic acid\" OR \"C22:0\" OR SREBP1 OR \"fatty acid synthase\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (apoptosis OR proliferation OR \"cell cycle arrest\" OR migrati"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "TLR7"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"DOCOSANOL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"very long-chain fatty alcohol\" OR \"fatty alcohol\" OR \"behenyl alcoho",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"lipid raft\" OR \"membrane fluidity\" OR \"caveolin-1\" OR \"ceramide synt",
+   "retrieve: 7 new records",
+   "verify: 0 kept, 15 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "NATAMYCIN",
+  "label": -1,
+  "score": 0.14601952636064264,
+  "moa": "fungal ergosterol inhibitor",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 1,
+  "n_dropped": 3,
+  "rounds": 3,
+  "queries": [
+   "\"NATAMYCIN\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"natamycin\" OR \"pimaricin\") AND (Wnt OR \"beta-catenin\" OR STAT3 OR mTOR OR autophagy OR apoptosis OR \"epithelial-mesenchymal transition\" OR cholesterol OR \"lipid raft\" OR SREBP) AND (cancer OR carcinoma OR tumor OR tumour OR proliferation OR migration)",
+   "(\"polyene macrolide\" OR \"polyene antifungal\" OR \"cholesterol-binding agent\" OR \"cholesterol sequestration\" OR amphotericin OR nystatin OR filipin) AND (\"lipid raft\" OR caveolin OR \"membrane cholesterol\" OR \"raft disruption\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (E"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug"
+  ],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The only retrieved source describes PRDX1 as a thiol-dependent peroxidase with context-dependent roles in tumorigenesis, suppressing early transformation but promoting survival, proliferation and chemoresistance in advanced cancers [1]. No retrieved source links natamycin to PRDX1, to any other target, or to lung adenocarcinoma biology, and no target\u2013disease association scores were returned, so no drug-level mechanism can be asserted.\n\nCAVEAT: The retrieval may simply be incomplete \u2014 natamycin could have a documented target (e.g., sterol/membrane or redox-related effects) with genuine relevance to lung adenocarcinoma that was not surfaced here, so absence of evidence should not be read as evidence of absence.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/41407173/"
+  ],
+  "trace": [
+   "plan_query[1]: \"NATAMYCIN\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"natamycin\" OR \"pimaricin\") AND (Wnt OR \"beta-catenin\" OR STAT3 OR mT",
+   "retrieve: 4 new records",
+   "verify: 1 kept, 3 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"polyene macrolide\" OR \"polyene antifungal\" OR \"cholesterol-binding a",
+   "retrieve: 0 new records",
+   "verify: 1 kept, 3 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "BINIMETINIB",
+  "label": -1,
+  "score": -0.08493335787759565,
+  "moa": "MEK inhibitor",
+  "stratum": "",
+  "verdict": "STRONG",
+  "verdict_num": 3,
+  "n_citations": 7,
+  "n_dropped": 0,
+  "rounds": 1,
+  "queries": [
+   "\"BINIMETINIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "MAP2K1",
+   "MAP2K2"
+  ],
+  "rationale": "VERDICT: STRONG\n\nMECHANISM: Binimetinib is a selective MEK1/2 inhibitor that blocks MAPK pathway signaling downstream of BRAF, and is approved in combination with encorafenib for BRAF V600E-mutant metastatic NSCLC based on the PHAROS trial [4][5], with BRAF V600E occurring in 2-3% of advanced NSCLC [1]. Independent prospective trials confirm activity of encorafenib plus binimetinib in BRAF V600E-mutant NSCLC [1][3], and MEK inhibition is also mechanistically relevant to KRAS-mutant NSCLC [7] and to acquired BRAF alterations driving osimertinib resistance in EGFR-mutant NSCLC [2].\n\nCAVEAT: The cited trials enroll \"NSCLC\" broadly rather than histologically confirmed lung adenocarcinoma, and binimetinib's clinical benefit is always demonstrated in combination with a BRAF (or EGFR) inhibitor, so single-agent MEK inhibition may have limited efficacy in this disease.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43110490/",
+   "https://pubmed.ncbi.nlm.nih.gov/42751032/",
+   "https://pubmed.ncbi.nlm.nih.gov/42612509/",
+   "https://pubmed.ncbi.nlm.nih.gov/42507094/",
+   "https://pubmed.ncbi.nlm.nih.gov/42391424/",
+   "https://pubmed.ncbi.nlm.nih.gov/42182717/",
+   "https://pubmed.ncbi.nlm.nih.gov/42149426/"
+  ],
+  "trace": [
+   "plan_query[1]: \"BINIMETINIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 7 new records",
+   "verify: 7 kept, 0 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "TELITHROMYCIN",
+  "label": -1,
+  "score": 0.06379251616636045,
+  "moa": "bacterial 30S ribosomal subunit inhibitor|bacterial 50S ribosomal subunit inhibitor",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"TELITHROMYCIN\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"mitochondrial ribosome\" OR mitoribosome OR \"mitochondrial translation\" OR \"mitochondrial protein synthesis\") AND (ketolide OR macrolide OR azithromycin OR clarithromycin OR erythromycin) AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\" OR \"cancer stem cells\" OR apoptosis OR autophagy)",
+   "(\"mitochondrial ribosomal protein\" OR MRPL12 OR MRPL13 OR MRPS12 OR \"mitoribosomal\" OR \"16S mt-rRNA\" OR \"mitochondrial translation inhibition\" OR OXPHOS OR \"oxidative phosphorylation complex\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR A549) AND (proliferation OR apoptosi"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "CYP1A2",
+   "CYP2D6",
+   "CYP3A4",
+   "CYP3A5",
+   "CYP3A7"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"TELITHROMYCIN\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"mitochondrial ribosome\" OR mitoribosome OR \"mitochondrial translatio",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"mitochondrial ribosomal protein\" OR MRPL12 OR MRPL13 OR MRPS12 OR \"m",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "SAQUINAVIR",
+  "label": -1,
+  "score": 0.12562128483877527,
+  "moa": "HIV protease inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 3,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"SAQUINAVIR\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"claudin-2\" OR CLDN2) AND (\"extracellular loop\" OR \"virtual screening\" OR chemoresistance) AND (lung OR adenocarcinoma OR cancer)",
+   "(\"HIV protease inhibitor\" OR nelfinavir OR ritonavir OR lopinavir) AND (\"endoplasmic reticulum stress\" OR autophagy OR \"Akt\" OR apoptosis) AND (\"lung adenocarcinoma\" OR NSCLC OR A549)"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "CYP3A4"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Saquinavir was predicted by structure-based virtual screening to bind the second extracellular loop of claudin-2, a tight junction protein highly expressed in lung adenocarcinoma that drives chemoresistance, and it reduced CLDN2 expression and enhanced anticancer drug\u2013induced cytotoxicity in cancer cells [1]. Consistent with direct antitumor activity in this histology, saquinavir was cytotoxic in A549 lung adenocarcinoma cells alone and in combination with 5-fluorouracil [2], and the HIV protease inhibitor class more broadly shows anticancer effects in NSCLC via Akt inhibition, ER stress, autophagy and apoptosis [3].\n\nCAVEAT: All supporting data are in vitro (or xenograft for a different drug, nelfinavir [3]); the CLDN2 interaction rests partly on docking prediction, and saquinavir's cytotoxicity in A549 cells may reflect off-target or class-level effects at supraphysiologic concentrations rather than a specific lung adenocarcinoma mechanism, with no clinical evidence presented.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42081994/",
+   "https://pubmed.ncbi.nlm.nih.gov/36293096/",
+   "https://pubmed.ncbi.nlm.nih.gov/17785575/"
+  ],
+  "trace": [
+   "plan_query[1]: \"SAQUINAVIR\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 4 new records",
+   "verify: 3 kept, 1 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"claudin-2\" OR CLDN2) AND (\"extracellular loop\" OR \"virtual screening",
+   "retrieve: 7 new records",
+   "verify: 3 kept, 8 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"HIV protease inhibitor\" OR nelfinavir OR ritonavir OR lopinavir) AND",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 16 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "EVEROLIMUS",
+  "label": -1,
+  "score": 0.34657331742492875,
+  "moa": "mTOR inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 7,
+  "n_dropped": 1,
+  "rounds": 1,
+  "queries": [
+   "\"EVEROLIMUS\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "MTOR"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Everolimus is an mTOR inhibitor [4] and has been shown to inhibit proliferation and migration of A549 lung cancer cells, a lung adenocarcinoma-derived line, with everolimus-loaded albumin nanocarriers further reducing A549 viability [2]. Supporting the pathway rationale, mTOR inhibitors including everolimus were tested against pulmonary carcinoma cell lines on the basis of PI3K/AKT/mTOR activation [7], and everolimus's mTOR blockade also suppresses tumor angiogenesis in lung cancer models [4].\n\nCAVEAT: The retrieved evidence is limited to in vitro/cell-line and non-human (canine) models with no clinical data showing everolimus benefit in lung adenocarcinoma patients, and A549 activity may reflect generic antiproliferative effects rather than a lung adenocarcinoma-specific dependency on mTOR.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42630346/",
+   "https://pubmed.ncbi.nlm.nih.gov/41622447/",
+   "https://pubmed.ncbi.nlm.nih.gov/41410376/",
+   "https://pubmed.ncbi.nlm.nih.gov/41318139/",
+   "https://pubmed.ncbi.nlm.nih.gov/40903666/",
+   "https://pubmed.ncbi.nlm.nih.gov/40762824/",
+   "https://pubmed.ncbi.nlm.nih.gov/40563640/"
+  ],
+  "trace": [
+   "plan_query[1]: \"EVEROLIMUS\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 7 kept, 1 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "NOREPINEPHRINE",
+  "label": -1,
+  "score": 0.22306963737249613,
+  "moa": "adrenergic receptor agonist",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 8,
+  "n_dropped": 0,
+  "rounds": 1,
+  "queries": [
+   "\"NOREPINEPHRINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "ADRA1A",
+   "ADRA1B",
+   "ADRA1D",
+   "ADRA2A",
+   "ADRA2B",
+   "ADRA2C",
+   "ADRB1",
+   "ADRB2",
+   "ADRB3",
+   "PAH",
+   "SLC18A1",
+   "SLC18A2"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Norepinephrine directly stimulated proliferation and EMT in lung cancer cells (H1975), acting through upregulation of PFKFB3, histone lactylation, and downstream NF-\u03baB activation, modeling a stress-adrenergic signaling environment [3]. This is consistent with evidence that sympathetic innervation of the lung forms a brain\u2013lung neural circuit whose disruption (superior cervical ganglionectomy, aerobic exercise) suppresses lung adenocarcinoma invasion [2], and with broader pulmonary neuroimmune crosstalk frameworks [4].\n\nCAVEAT: The supporting mechanism rests largely on a single in vitro cell-line study [3] plus indirect denervation data [2]; no target\u2013disease association scores or human/genetic evidence were retrieved, and adrenergic signaling may be a systemic stress modifier rather than a causal driver of lung adenocarcinoma, so a pharmacological agent given exogenously (e.g., as a vasopressor) may have no meaningful tumor-biology effect at clinical exposures.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43065539/",
+   "https://pubmed.ncbi.nlm.nih.gov/43058594/",
+   "https://pubmed.ncbi.nlm.nih.gov/42157854/",
+   "https://pubmed.ncbi.nlm.nih.gov/41601146/",
+   "https://pubmed.ncbi.nlm.nih.gov/41569981/",
+   "https://pubmed.ncbi.nlm.nih.gov/41149497/",
+   "https://pubmed.ncbi.nlm.nih.gov/40726025/",
+   "https://pubmed.ncbi.nlm.nih.gov/40672589/"
+  ],
+  "trace": [
+   "plan_query[1]: \"NOREPINEPHRINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 0 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "VORINOSTAT",
+  "label": -1,
+  "score": 0.020685963999454493,
+  "moa": "HDAC inhibitor",
+  "stratum": "",
+  "verdict": "STRONG",
+  "verdict_num": 3,
+  "n_citations": 8,
+  "n_dropped": 0,
+  "rounds": 1,
+  "queries": [
+   "\"VORINOSTAT\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "HDAC1",
+   "HDAC10",
+   "HDAC11",
+   "HDAC2",
+   "HDAC3",
+   "HDAC5",
+   "HDAC6",
+   "HDAC8",
+   "HDAC9"
+  ],
+  "rationale": "VERDICT: STRONG\n\nMECHANISM: Vorinostat (SAHA) is a pan-HDAC inhibitor, and HDACs are described as central epigenetic regulators in NSCLC, with SAHA shown to rewire lineage-specific transcriptional programs in LUAD-like cells (NCI-H1299) distinctly from LUSC-like cells, revealing subtype-specific vulnerabilities [8]. Vorinostat has been advanced into clinical testing in advanced NSCLC in combination with pembrolizumab [1], and HDAC inhibition synergizes with apoptosis/autophagy-inducing agents in NSCLC models [4].\n\nCAVEAT: The LUAD-specific mechanistic data come from a single cell-line comparison [8], and the clinical NSCLC experience cited [1] is a small Phase I imaging-biomarker analysis rather than demonstrated LUAD efficacy, so transcriptomic \"rewiring\" may not translate into a therapeutically meaningful or adenocarcinoma-selective effect.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42794999/",
+   "https://pubmed.ncbi.nlm.nih.gov/42386709/",
+   "https://pubmed.ncbi.nlm.nih.gov/42062606/",
+   "https://pubmed.ncbi.nlm.nih.gov/42062032/",
+   "https://pubmed.ncbi.nlm.nih.gov/42016144/",
+   "https://pubmed.ncbi.nlm.nih.gov/42001433/",
+   "https://pubmed.ncbi.nlm.nih.gov/41731832/",
+   "https://pubmed.ncbi.nlm.nih.gov/41593801/"
+  ],
+  "trace": [
+   "plan_query[1]: \"VORINOSTAT\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 0 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "SELINEXOR",
+  "label": -1,
+  "score": 0.23121251903812878,
+  "moa": "exportin antagonist",
+  "stratum": "",
+  "verdict": "STRONG",
+  "verdict_num": 3,
+  "n_citations": 6,
+  "n_dropped": 2,
+  "rounds": 1,
+  "queries": [
+   "\"SELINEXOR\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "XPO1"
+  ],
+  "rationale": "VERDICT: STRONG\n\nMECHANISM: Selinexor inhibits exportin 1 (XPO1), which is frequently overexpressed in NSCLC and drives cytoplasmic mislocalization/inactivation of tumor suppressors such as p53, FOXO, and RB, making nuclear export a druggable dependency in lung cancer [3]. This dependency is particularly relevant in KRAS-mutant NSCLC, where XPO1 cooperates with Ran-GTP and selinexor shows anticancer activity combined with sotorasib in vitro and in xenografts [1], and where selinexor plus docetaxel has been formally evaluated in a phase I/II trial in previously treated advanced KRAS-mutant NSCLC [6].\n\nCAVEAT: The retrieved sources frame the evidence at the level of NSCLC/KRAS-mutant disease rather than histologically confirmed lung adenocarcinoma, and the cited phase I/II trial abstract reports safety/tolerability as primary endpoints without efficacy results shown here, so clinical benefit in adenocarcinoma specifically remains unproven.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42607542/",
+   "https://pubmed.ncbi.nlm.nih.gov/41574242/",
+   "https://pubmed.ncbi.nlm.nih.gov/41440011/",
+   "https://pubmed.ncbi.nlm.nih.gov/40481101/",
+   "https://pubmed.ncbi.nlm.nih.gov/39887933/",
+   "https://pubmed.ncbi.nlm.nih.gov/39651955/"
+  ],
+  "trace": [
+   "plan_query[1]: \"SELINEXOR\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 8 new records",
+   "verify: 6 kept, 2 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "ELIGLUSTAT",
+  "label": -1,
+  "score": 0.164790115800186,
+  "moa": "glycosyl transferase inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 3,
+  "n_dropped": 10,
+  "rounds": 3,
+  "queries": [
+   "\"ELIGLUSTAT\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"glucosylceramide synthase\" OR UGCG OR \"GCS inhibitor\" OR \"ceramide glucosyltransferase\" OR \"glucosylceramide\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\")",
+   "(\"glycosphingolipid\" OR \"ceramide glycosylation\" OR \"glucosylceramide synthase\" OR UGCG OR GM3 OR ST3GAL5 OR \"globotriaosylceramide\" OR Gb3) AND (EGFR OR osimertinib OR gefitinib OR erlotinib OR \"EGFR-TKI\") AND (resistance OR apoptosis OR \"epithelial-mesenchymal transition\") AND (lung OR adenocarcin"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:UGCG",
+   "target:UGCG",
+   "target:UGCG"
+  ],
+  "targets_supplied": [
+   "UGCG"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: Eliglustat's target, glucosylceramide synthase (UGCG), is mechanistically implicated in lung adenocarcinoma biology: pharmacologic GCS inhibition reduces the emergence of osimertinib-resistant colonies in EGFR-mutated NSCLC models [1], and UGCG-mediated ceramide glycosylation modulates ceramide-driven organelle stress and cell death [2]. UGCG-derived glycosphingolipids/gangliosides also regulate TGF-\u03b2-induced EMT in A549 lung adenocarcinoma cells, linking the pathway to tumor progression phenotypes [3].\n\nCAVEAT: None of the retrieved sources test eliglustat itself \u2014 the NSCLC resistance data come from a different GCS inhibitor (venglustat) [1] \u2014 so eliglustat's tissue distribution, potency, and achievable intratumoral exposure may not translate, and UGCG loss has context-dependent effects (pro-EMT-suppressive in [3] versus pro-death-permissive in [2]) that could make the directionality of benefit uncertain.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43068729/",
+   "https://pubmed.ncbi.nlm.nih.gov/42818015/",
+   "https://pubmed.ncbi.nlm.nih.gov/36504224/"
+  ],
+  "trace": [
+   "plan_query[1]: \"ELIGLUSTAT\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 1 new records",
+   "verify: 0 kept, 1 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"glucosylceramide synthase\" OR UGCG OR \"GCS inhibitor\" OR \"ceramide g",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 6 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[3]: (\"glycosphingolipid\" OR \"ceramide glycosylation\" OR \"glucosylceramide ",
+   "retrieve: 4 new records",
+   "verify: 3 kept, 10 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "BAZEDOXIFENE",
+  "label": -1,
+  "score": 0.18893900855583953,
+  "moa": "selective estrogen receptor modulator (SERM)",
+  "stratum": "",
+  "verdict": "STRONG",
+  "verdict_num": 3,
+  "n_citations": 5,
+  "n_dropped": 0,
+  "rounds": 1,
+  "queries": [
+   "\"BAZEDOXIFENE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "drug",
+   "drug",
+   "drug",
+   "drug"
+  ],
+  "targets_supplied": [
+   "ESR1",
+   "ESR2"
+  ],
+  "rationale": "VERDICT: STRONG\n\nMECHANISM: Bazedoxifene is a SERM that blocks IL6-induced GP130 homodimerization and thereby IL6/IL6R/GP130 signaling, and it reduced viability, colony formation, and migration in NSCLC cells (A549, H1299) while sensitizing them to paclitaxel and gemcitabine [2]; this pathway axis is relevant to lung cancer biology, as IL-6-family cytokine signaling through IL11RA/IL6ST(GP130) drives PI3K/Akt/NF-\u03baB\u2013dependent MMP12 expression and metastatic behavior in NSCLC [1]. Independently, bazedoxifene induces ROS-mediated mitochondrial dysfunction and inhibits p-STAT3/SOCS3 and KEAP1/NRF2 signaling to synergize with osimertinib in EGFR-driven NSCLC [4], and acts as an And1 degrader that reverses radioresistance and synergizes with PARP1 inhibition in NSCLC cells [3].\n\nCAVEAT: All supporting data are preclinical (cell lines, a Drosophila EGFR lung tumor screen [5]) with no histology-specific adenocarcinoma clinical validation, and the multiple proposed mechanisms (GP130, STAT3, And1, ROS) may reflect off-target effects at supraphysiologic concentrations rather than a single disease-relevant target.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/42276992/",
+   "https://pubmed.ncbi.nlm.nih.gov/39152779/",
+   "https://pubmed.ncbi.nlm.nih.gov/39072709/",
+   "https://pubmed.ncbi.nlm.nih.gov/36646328/",
+   "https://pubmed.ncbi.nlm.nih.gov/31217165/"
+  ],
+  "trace": [
+   "plan_query[1]: \"BAZEDOXIFENE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 5 new records",
+   "verify: 5 kept, 0 dropped",
+   "assess: STRONG",
+   "critique: SUPPORTED",
+   "chair: STRONG"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "DOCUSATE",
+  "label": -1,
+  "score": 0.014620778684107105,
+  "moa": "laxative",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 1,
+  "n_dropped": 8,
+  "rounds": 3,
+  "queries": [
+   "\"DOCUSATE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"dioctyl sodium sulfosuccinate\" OR \"docusate\" OR \"anionic surfactant\") AND (\"Na+/K+-ATPase\" OR ATP1A1 OR CFTR OR \"chloride secretion\" OR \"membrane permeabilization\" OR \"P-glycoprotein\" OR ABCB1) AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\" OR A549 OR apoptosis)",
+   "(\"epithelial sodium channel\" OR ENaC OR SCNN1A OR SCNN1B OR \"Na,K-ATPase\" OR \"Na+/K+-ATPase\" OR ATP1A1 OR \"anionic surfactant-induced membrane disruption\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\" OR A549 OR H1975 OR PC9) AND (apoptosis OR proliferation OR migration OR \"ep"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug"
+  ],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The only retrieved source describes laxative prescribing (supportive care for opioid-induced constipation) in patients with lung cancer, which is a symptom-management context rather than any action on tumor biology [1]. No retrieved target-disease association data or molecular evidence links docusate to lung adenocarcinoma pathways.\n\nCAVEAT: Absence of retrieved mechanistic sources is not proof of absence \u2014 docusate's surfactant/membrane-permeabilizing properties could have untested effects on epithelial cells, and a broader literature search might surface drug-repurposing or co-medication data not captured here.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/32124025/"
+  ],
+  "trace": [
+   "plan_query[1]: \"DOCUSATE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 1 new records",
+   "verify: 1 kept, 0 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"dioctyl sodium sulfosuccinate\" OR \"docusate\" OR \"anionic surfactant\"",
+   "retrieve: 0 new records",
+   "verify: 1 kept, 0 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"epithelial sodium channel\" OR ENaC OR SCNN1A OR SCNN1B OR \"Na,K-ATPa",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 8 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "ENASIDENIB",
+  "label": -1,
+  "score": 0.3265739334263003,
+  "moa": "isocitrate dehydrogenase inhibitor",
+  "stratum": "",
+  "verdict": "PLAUSIBLE",
+  "verdict_num": 2,
+  "n_citations": 7,
+  "n_dropped": 2,
+  "rounds": 2,
+  "queries": [
+   "\"ENASIDENIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"IDH1\" OR \"IDH2\" OR \"isocitrate dehydrogenase\" OR \"2-hydroxyglutarate\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (mutation OR hypermethylation OR differentiation OR prevalence OR \"target engagement\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "target:IDH1",
+   "target:IDH1",
+   "target:IDH1",
+   "target:IDH1",
+   "target:IDH1",
+   "target:IDH1"
+  ],
+  "targets_supplied": [
+   "IDH1"
+  ],
+  "rationale": "VERDICT: PLAUSIBLE\n\nMECHANISM: IDH2 gain-of-function mutations drive 2-hydroxyglutarate\u2013mediated DNA hypermethylation that blocks cellular differentiation and are associated with poor outcomes in NSCLC, providing a rationale for the IDH2 inhibitor enasidenib in this setting [1]. Clinical proof-of-concept is limited to a single reported IDH2-mutant NSCLC patient treated with enasidenib, in whom a differentiation syndrome occurred\u2014pharmacodynamically consistent with on-target differentiating activity in a lung tumor [1]; separately, accumulation of D-/L-2-hydroxyglutarate has been documented in lung neuroendocrine tumor tissue, indicating that this metabolic axis is operative in lung cancer biology [4].\n\nCAVEAT: The only drug-specific source is a single case report describing a toxicity, not antitumor efficacy, and IDH1/IDH2 mutations are vanishingly rare in lung adenocarcinoma (IDH1-mutant NSCLC was reportedly a first-in-literature event [7]), so the link may be mechanistically coherent but clinically irrelevant for the disease as a whole; none of the retrieved sources are specific to lung adenocarcinoma histology.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/39346744/",
+   "https://pubmed.ncbi.nlm.nih.gov/42456541/",
+   "https://pubmed.ncbi.nlm.nih.gov/41986521/",
+   "https://pubmed.ncbi.nlm.nih.gov/41950604/",
+   "https://pubmed.ncbi.nlm.nih.gov/41717185/",
+   "https://pubmed.ncbi.nlm.nih.gov/41102000/",
+   "https://pubmed.ncbi.nlm.nih.gov/40268596/"
+  ],
+  "trace": [
+   "plan_query[1]: \"ENASIDENIB\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 1 new records",
+   "verify: 1 kept, 0 dropped",
+   "assess: PLAUSIBLE",
+   "critique: NEEDS_EVIDENCE",
+   "plan_query[2]: (\"IDH1\" OR \"IDH2\" OR \"isocitrate dehydrogenase\" OR \"2-hydroxyglutarate",
+   "retrieve: 8 new records",
+   "verify: 7 kept, 2 dropped",
+   "assess: PLAUSIBLE",
+   "critique: SUPPORTED",
+   "chair: PLAUSIBLE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "VILOXAZINE",
+  "label": -1,
+  "score": 0.26110661702353266,
+  "moa": "norepinephrine reuptake inhibitor",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 11,
+  "rounds": 3,
+  "queries": [
+   "\"VILOXAZINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"SLC6A2\" OR \"norepinephrine transporter\" OR \"noradrenaline reuptake inhibitor\" OR \"HTR2C\" OR \"5-HT2C receptor\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR migration OR signaling OR prognosis)",
+   "(norepinephrine OR noradrenaline OR catecholamine OR \"\u03b22-adrenergic receptor\" OR \"beta2-adrenergic receptor\" OR ADRB2 OR \"cAMP/PKA\" OR CREB OR \"serotonin receptor\" OR HTR2A) AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (proliferation OR apoptosis OR invasion OR \"epithelia"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "SLC6A2"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"VILOXAZINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"SLC6A2\" OR \"norepinephrine transporter\" OR \"noradrenaline reuptake i",
+   "retrieve: 3 new records",
+   "verify: 0 kept, 3 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (norepinephrine OR noradrenaline OR catecholamine OR \"\u03b22-adrenergic re",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 11 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "HEXETIDINE",
+  "label": -1,
+  "score": 0.1345411444872981,
+  "moa": "local anesthetic",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 0,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"HEXETIDINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"transketolase\" OR \"TKT\" OR \"TKTL1\" OR \"thiamine antagonist\" OR \"thiamine pyrophosphate\" OR \"pentose phosphate pathway\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (proliferation OR apoptosis OR \"tumor growth\" OR inhibitor)",
+   "(\"thiamine metabolism\" OR \"thiamine transporter\" OR SLC19A2 OR SLC19A3 OR TPK1 OR \"thiamine pyrophosphokinase\" OR \"pyruvate dehydrogenase\" OR OGDH OR \"alpha-ketoglutarate dehydrogenase\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\") AND (proliferation OR apopt"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "(no citations passed verification)",
+  "citations": [],
+  "trace": [
+   "plan_query[1]: \"HEXETIDINE\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 0 new records",
+   "verify: 0 kept, 0 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"transketolase\" OR \"TKT\" OR \"TKTL1\" OR \"thiamine antagonist\" OR \"thia",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 8 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[3]: (\"thiamine metabolism\" OR \"thiamine transporter\" OR SLC19A2 OR SLC19A3",
+   "retrieve: 8 new records",
+   "verify: 0 kept, 16 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "OXPRENOLOL",
+  "label": -1,
+  "score": 0.01811072347469378,
+  "moa": "adrenergic receptor antagonist",
+  "stratum": "",
+  "verdict": "WEAK",
+  "verdict_num": 1,
+  "n_citations": 3,
+  "n_dropped": 7,
+  "rounds": 2,
+  "queries": [
+   "\"OXPRENOLOL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"beta-adrenergic receptor\" OR \"beta-adrenoceptor\" OR ADRB1 OR ADRB2 OR \"beta-blocker\" OR propranolol) AND (\"cAMP\" OR \"PKA\" OR \"catecholamine\" OR \"norepinephrine\" OR \"adrenergic signaling\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug",
+   "target:ADRB1",
+   "target:ADRB1"
+  ],
+  "targets_supplied": [
+   "ADRB1"
+  ],
+  "rationale": "VERDICT: WEAK\n\nMECHANISM: Target-level evidence indicates adrenergic signaling through ADRB1 drives T cell exhaustion and immune suppression in the lung cancer microenvironment, with ADRB1+ T cells linked to LUAD/LUSC progression and prognosis [2], and ADRB1 expression has been proposed as a tumor-suppressor-like prognostic biomarker across cancers including lung [3]. The only oxprenolol-specific lung cancer source concerns altered alpha-1-acid glycoprotein levels and drug protein binding in lung carcinoma patients, which is a pharmacokinetic observation rather than a tumor-biology mechanism [1].\n\nCAVEAT: No retrieved source shows oxprenolol itself engaging ADRB1 in lung adenocarcinoma or altering tumor behavior; the mechanistic link is inferred purely from class/target biology, and [3] suggests ADRB1 may be protective, so blocking it could be directionally wrong [3].",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/3203044/",
+   "https://pubmed.ncbi.nlm.nih.gov/42056648/",
+   "https://pubmed.ncbi.nlm.nih.gov/40379922/"
+  ],
+  "trace": [
+   "plan_query[1]: \"OXPRENOLOL\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 2 new records",
+   "verify: 1 kept, 1 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"beta-adrenergic receptor\" OR \"beta-adrenoceptor\" OR ADRB1 OR ADRB2 O",
+   "retrieve: 8 new records",
+   "verify: 3 kept, 7 dropped",
+   "assess: WEAK",
+   "critique: SUPPORTED",
+   "chair: WEAK"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PIPOBROMAN",
+  "label": -1,
+  "score": 0.309261770873424,
+  "moa": "DNA alkylating agent",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 1,
+  "n_dropped": 16,
+  "rounds": 3,
+  "queries": [
+   "\"PIPOBROMAN\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"DNA interstrand crosslink*\" OR \"DNA cross-linking agent\" OR \"bifunctional alkylating agent\" OR \"DNA alkylation\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (\"DNA damage response\" OR ATR OR ATM OR ERCC1 OR \"nucleotide excision repair\" OR apoptosis OR \"cell cycle arrest",
+   "(\"Connectivity Map\" OR CMap OR LINCS OR \"drug repurposing\" OR \"drug repositioning\" OR \"in silico screening\") AND (\"lung adenocarcinoma\" OR LUAD) AND (alkylating OR \"DNA damage repair\" OR \"DNA crosslink*\" OR \"candidate drugs\" OR \"small-molecule prediction\")"
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "drug"
+  ],
+  "targets_supplied": [
+   "nan"
+  ],
+  "rationale": "VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: The only retrieved source describes pipobroman as a long-term cytoreductive therapy in young polycythemia vera patients, assessed for risks of thrombosis, myelofibrosis and acute leukemia [1]; it provides no molecular target, pathway, or any data connecting pipobroman to lung adenocarcinoma biology. No target-disease association scores were retrieved, so no mechanistic link to lung adenocarcinoma can be supported from these sources.\n\nCAVEAT: Pipobroman is a DNA-reactive/alkylating-type agent, so a generic cytotoxic or secondary-malignancy-related link to epithelial tumors could exist in the broader literature not retrieved here \u2014 absence of evidence in this narrow source set is not evidence of absence.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/12551821/"
+  ],
+  "trace": [
+   "plan_query[1]: \"PIPOBROMAN\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 1 new records",
+   "verify: 1 kept, 0 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[2]: (\"DNA interstrand crosslink*\" OR \"DNA cross-linking agent\" OR \"bifunct",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 8 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"Connectivity Map\" OR CMap OR LINCS OR \"drug repurposing\" OR \"drug re",
+   "retrieve: 8 new records",
+   "verify: 1 kept, 16 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ {
+  "fabricated_brackets": [],
+  "arm": "graph",
+  "drug": "PIRACETAM",
+  "label": -1,
+  "score": 0.15510944123563628,
+  "moa": "acetylcholine receptor agonist",
+  "stratum": "",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "verdict_num": 0,
+  "n_citations": 8,
+  "n_dropped": 11,
+  "rounds": 3,
+  "queries": [
+   "\"PIRACETAM\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "(\"AMPA receptor\" OR GRIA1 OR GRIA2 OR \"glutamate receptor ionotropic\" OR \"glutamatergic signaling\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (proliferation OR apoptosis OR migration OR \"tumor growth\" OR pathway)",
+   "(\"Na+/K+-ATPase\" OR \"sodium potassium ATPase\" OR ATP1A1 OR \"mitochondrial permeability transition pore\" OR \"membrane fluidity\" OR nootropic OR racetam OR \"2-oxo-1-pyrrolidine acetamide\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR A549) AND (apoptosis OR proliferation OR \""
+  ],
+  "retrieval_failures": 0,
+  "citation_basis": [
+   "target:GRIA1",
+   "target:GRIA1",
+   "target:GRIA1",
+   "target:GRIA1",
+   "target:GRIA1",
+   "target:GRIA2",
+   "target:GRIA1",
+   "target:GRIA1"
+  ],
+  "targets_supplied": [
+   "GRIA1",
+   "GRIA2",
+   "GRIA3",
+   "GRIA4"
+  ],
+  "rationale": "VERDICT: INSUFFICIENT_EVIDENCE\n\nMECHANISM: None of the retrieved sources mention piracetam or any effect of it on lung adenocarcinoma biology; the only link available is through the putative targets GRIA1/GRIA2, which appear in LUAD bioinformatic prognostic/signature analyses (e.g., propionate-metabolism, triaptosis, hypoxia-metabolic, and RNA-methylation writer gene models) [1][2][3][7] and in methylation profiling of apoptosis-associated genes in non-small cell lung cancer [6]. These target-level associations are correlative gene-signature findings and provide no evidence that piracetam engages these receptors in lung tissue or alters tumor behavior.\n\nCAVEAT: GRIA1/GRIA2 may not even be genuine pharmacological targets of piracetam at therapeutic exposures (its AMPA-receptor modulatory action is weak and indirect), so the entire inferred chain could rest on a spurious target annotation; conversely, absence of retrieved evidence does not exclude an untested real effect.",
+  "citations": [
+   "https://pubmed.ncbi.nlm.nih.gov/43141107/",
+   "https://pubmed.ncbi.nlm.nih.gov/43127375/",
+   "https://pubmed.ncbi.nlm.nih.gov/42444878/",
+   "https://pubmed.ncbi.nlm.nih.gov/42201688/",
+   "https://pubmed.ncbi.nlm.nih.gov/41258524/",
+   "https://pubmed.ncbi.nlm.nih.gov/40843670/",
+   "https://pubmed.ncbi.nlm.nih.gov/40529813/",
+   "https://pubmed.ncbi.nlm.nih.gov/39791348/"
+  ],
+  "trace": [
+   "plan_query[1]: \"PIRACETAM\" AND (\"lung adenocarcinoma\" OR NSCLC OR \"lung cancer\")",
+   "retrieve: 3 new records",
+   "verify: 0 kept, 3 dropped",
+   "assess: no verified citations",
+   "critique: insufficient",
+   "plan_query[2]: (\"AMPA receptor\" OR GRIA1 OR GRIA2 OR \"glutamate receptor ionotropic\" ",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 3 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "plan_query[3]: (\"Na+/K+-ATPase\" OR \"sodium potassium ATPase\" OR ATP1A1 OR \"mitochondr",
+   "retrieve: 8 new records",
+   "verify: 8 kept, 11 dropped",
+   "assess: INSUFFICIENT_EVIDENCE",
+   "critique: insufficient",
+   "chair: INSUFFICIENT_EVIDENCE"
+  ]
+ }
+]
