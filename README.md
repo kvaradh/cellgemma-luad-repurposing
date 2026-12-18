@@ -1,24 +1,31 @@
-# CellGemma LUAD repurposing screen
+# Drug repurposing for KRAS-mutant lung cancer with a single-cell foundation model and an AI literature agent
 
-**Author:** Kavin Varadharajulu (sole author)
+**Kavin Varadharajulu** · UCSF AI and Computational Drug Discovery and Development (AICD3) · December 2026
 
-**Contents.** [Abstract](#abstract) and
-[results at a glance](#results-at-a-glance), then the four sections this is
-graded on: [1. The gap in drug discovery](#1-the-gap-in-drug-discovery),
-[2. The technical approach](#2-the-technical-approach) with the summary figure,
-[3. The method in detail](#3-the-method-in-detail), and
-[4. Running it](#4-running-it). If you are here to check that the work
-reproduces, start at
-[Tier 0](#tier-0-check-the-results-from-a-clone-in-a-minute), which takes about
-a minute from a clone and needs nothing but Python. The sharpest results are
-[what CellGemma is actually for](#if-it-cannot-rank-compounds-what-is-cellgemma-for),
-[the two indexes do not return the same records](#the-two-indexes-do-not-return-the-same-records)
-and [how the agent was tested](#how-the-agent-was-tested-and-why-the-loop-was-kept).
-The limits are [what this does not establish](#what-this-does-not-establish),
-and [Future work](#future-work) and
-[Citations and licences](#citations-and-licences) close it. The code is MIT
-licensed, see [LICENSE](LICENSE); the data it draws on is not, and the
-conditions are set out at the end.
+Most approved drugs have never been profiled in the cell line that matters for a given cancer, so the standard way to find a repurposing candidate (signature reversal) cannot score them. **CellGemma**, a single-cell foundation model released in December 2026, predicts how cells respond to a drug from its structure alone. This project asks whether those predictions are good enough to choose drugs for lab testing, uses them to screen 1,000 approved drugs for KRAS-mutant lung adenocarcinoma, and checks the shortlist against the published literature with an AI agent.
+
+### What I built
+
+- **A benchmark of the model** against real measured drug responses (Tahoe-100M) in A549 lung cancer cells, across 372 compounds, with shuffled and majority-guess baselines.
+- **A screening pipeline** that runs CellGemma over 1,000 approved drugs on a GPU cluster and picks 36 candidates spread across mechanisms and chemical scaffolds, rather than trusting a single ranking.
+- **A LangGraph literature agent** (ReAct loop on the Claude API, searching PubMed and Europe PMC) that plans its own searches, checks that every paper actually names the drug or its target before it counts, and asks two separate questions: does the drug hit its target, and does that target matter in this cancer.
+- **An evaluation of the agent** on a 54-drug panel whose answers were fixed in advance, including decoy drugs, plus repeat runs to measure how consistent it is.
+
+### What I found
+
+- CellGemma predicts the **direction of gene changes correctly 88.7% of the time** (51.7% when shuffled).
+- It reproduces a **real genotype effect**: the predicted response to adagrasib changes about six-fold with the cell line's KRAS mutation, while trametinib, which acts further downstream, stays flat.
+- **Ranking drugs by signature reversal is close to random**, and it fails just as badly on real lab measurements, so the weak link is the ranking method, not the model.
+- The agent produced **zero fabricated citations** and gave the same verdict on repeat runs for **86% of drugs**.
+- The lead candidate is **bazedoxifene**, an approved osteoporosis drug that also blocks STAT3 signalling. The case for and against it is in [docs/candidate_case.md](docs/candidate_case.md).
+
+![The approach: six stages, two baselines and two controls](docs/pipeline_overview.svg)
+
+**Built with:** Python, PyTorch, Hugging Face Transformers, LangGraph, Anthropic Claude API, PubMed and Europe PMC, RDKit, Scanpy, SLURM GPU cluster.
+
+**Go deeper:** the full write-up starts at [Abstract](#abstract). To check the numbers yourself, [Tier 0](#tier-0-check-the-results-from-a-clone-in-a-minute) recomputes the benchmark from a clone in about a minute with plain Python. Detailed results are in [docs/results.md](docs/results.md) and the lab notebook is [FINDINGS.md](FINDINGS.md).
+
+---
 
 ## Abstract
 
