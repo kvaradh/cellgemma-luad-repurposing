@@ -67,9 +67,12 @@ fine-tuning mix, so the benchmark cannot be stratified seen against unseen; it
 measures recall of a real corpus at high fidelity, a floor and not evidence of
 generalisation. The discovery library is split by chemistry instead: of 2,201
 approved small molecules 1,171 have an exact InChIKey in LINCS, 224 match on
-carbon skeleton alone and 806 are absent, and 34 of the 36 candidates carry the
-unseen label. SciPlex 3 and EmeraldBay were unreachable, so 806 is an upper
-bound.
+carbon skeleton alone and 806 are absent, from the library table, which is
+gitignored and so cannot be checked from a clone. The candidates can: 34 of the
+36 carry tier `B`, the unseen label, in the committed
+[`results/full2201/candidates.csv`](../results/full2201/candidates.csv), the
+other two being a control and one row with no tier. SciPlex 3 and EmeraldBay
+were unreachable, so 806 is an upper bound.
 
 ## Drug identity: how specific is a prediction to its compound?
 

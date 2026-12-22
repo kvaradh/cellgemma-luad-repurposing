@@ -87,8 +87,9 @@
 <text x="52" y="618" font-size="13" font-weight="600" fill="#191919">What can be measured, and what cannot</text>
 <text x="52" y="638" font-size="11.5" fill="#666666">The benchmark cannot be split seen against unseen: a measured Tahoe</text>
 <text x="52" y="655" font-size="11.5" fill="#666666">profile is what puts a compound in the fine-tuning mix. The library is</text>
-<text x="52" y="672" font-size="11.5" fill="#666666">split by chemistry instead, 1,171 in LINCS, 224 near, 806 absent, and 34</text>
-<text x="52" y="689" font-size="11.5" fill="#666666">of the 36 candidates are absent.</text>
+<text x="52" y="672" font-size="11.5" fill="#666666">split by chemistry instead, 1,171 in LINCS, 224 near and 806 absent,</text>
+<text x="52" y="689" font-size="11.5" fill="#666666">from the library table, which is not committed. 34 of the 36 candidates</text>
+<text x="52" y="706" font-size="11.5" fill="#666666">carry the unseen tier in full2201/candidates.csv.</text>
 <rect x="536" y="576" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
 <rect x="536" y="576" width="4" height="136" rx="2" fill="#257de0"/>
 <text x="554" y="598" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">CONTROL</text>
