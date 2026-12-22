@@ -1,5 +1,16 @@
 # The two candidates worth pursuing, and why they are only hypotheses
 
+> **Superseded.** This page argues for bazedoxifene and saquinavir out of the 36
+> candidates selected from the first 1,000 compounds screened. The screen has
+> since finished all 2,201, and neither compound is in the resulting shortlist:
+> both were displaced from the very same 418-compound pool they were originally
+> picked from, by a fix to the selection code alone. The project no longer puts a
+> named candidate forward. The page is kept because the reasoning in it, in
+> particular how far a literature verdict can carry a drug and where the
+> published case for each one actually stops, is the argument the rest of the
+> repository rests on. See [`../results/full2201/README.md`](../results/full2201/README.md)
+> for the current shortlist.
+
 Everything in this section is a case for an experiment, not a result about a
 drug. Nothing here was tested in a dish. In this project the word validation is
 reserved for dosing cells and measuring what happens, and no amount of reading

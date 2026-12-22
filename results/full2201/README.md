@@ -55,3 +55,14 @@ python3 scripts/05_evidence.py --candidates results/full2201/candidates.csv \
     --arm graph --index pubmed \
     --out results/full2201/evidence.json --dossier results/full2201/dossier.md
 ```
+
+## The licence condition on this table
+
+`candidates.csv` carries `moa` and `target` from the Broad Drug Repurposing Hub
+and `skeleton` computed from the ChEMBL structure, which makes those three
+columns an adaptation of Hub metadata (CC BY 4.0) and of ChEMBL (CC BY-SA 3.0).
+So **this file is redistributed under CC BY-SA 3.0** and anyone adapting it
+further inherits that condition. It is the same term that applies to
+`../FINAL_candidates.csv`, set out in full in [`../README.md`](../README.md#the-licence-condition-on-the-frozen-snapshot).
+No structures, no SMILES and no library rows are committed anywhere in this
+repository.

@@ -70,7 +70,14 @@ Hub metadata (CC BY 4.0, cited in the README) and of ChEMBL (CC BY-SA 3.0), so
 **this file is redistributed under CC BY-SA 3.0** and anyone adapting it further
 inherits that condition. No structures, no SMILES and no library rows are
 committed; the rest of `data/` stays fetched at run time, which is why the
-share-alike term reaches one small table and nothing else.
+share-alike term reaches two small tables and nothing else.
+
+The second of those two is `full2201/candidates.csv`, the completed screen's
+shortlist, which carries the same three columns by the same derivation and so is
+**redistributed under CC BY-SA 3.0** on exactly the same terms. `FINAL_hits.csv`
+is not: its only Hub-derived columns are `tier` and `control_role`, which is
+attribution under CC BY 4.0 with nothing adapted from ChEMBL, so the share-alike
+condition does not reach it.
 
 A snapshot is frozen, not live: these rows were written at 16 Dec 2026 21:32Z
 from the 1,000-compound screen, and rerunning `freeze.sh` against a longer screen
