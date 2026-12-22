@@ -1,0 +1,510 @@
+[
+ {
+  "drug": "ALPELISIB",
+  "pmid": "38576565",
+  "stance": "supports",
+  "strength": "in_vivo",
+  "basis": "compound",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Synergistic effects of the combination of trametinib and alpelisib in anaplastic thyroid cancer with BRAF and PI3KCA co-mutations."
+ },
+ {
+  "drug": "ARMODAFINIL",
+  "pmid": "31263055",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Investigation of Leukocyte Telomere Length and Genetic Variants in Chromosome 5p15.33 as Prognostic Markers in Lung Cancer."
+ },
+ {
+  "drug": "ARMODAFINIL",
+  "pmid": "24778393",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "supportive_care"
+  ],
+  "title": "Modafinil for the treatment of fatigue in lung cancer: results of a placebo-controlled, double-blind, randomized trial."
+ },
+ {
+  "drug": "BENZBROMARONE",
+  "pmid": "35261881",
+  "stance": "supports",
+  "strength": "computational",
+  "basis": "compound",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "A novel signature based on autophagy-related lncRNA for prognostic prediction and candidate drugs for lung adenocarcinoma."
+ },
+ {
+  "drug": "BRIGATINIB",
+  "pmid": "43145132",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Non-invasive prognostic biomarkers in ALK-rearranged NSCLC under first-line ALK-TKI therapy."
+ },
+ {
+  "drug": "BRIGATINIB",
+  "pmid": "43047343",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "safety_only"
+  ],
+  "title": "Neurotoxicity associated with ALK inhibitors in the treatment of non-small cell lung cancer: an analysis of the FAERS database."
+ },
+ {
+  "drug": "CAFFEINE",
+  "pmid": "40965703",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Plasma caffeine levels are not causally linked to the risk of lung cancer."
+ },
+ {
+  "drug": "CAFFEINE",
+  "pmid": "40186783",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Assessing the genetic estimates of the association between plasma caffeine and cancer risk through Mendelian randomization."
+ },
+ {
+  "drug": "CAPECITABINE",
+  "pmid": "42724831",
+  "stance": "supports",
+  "strength": "computational",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "A model of cellular proliferation and mitochondrial biogenesis predicts prognosis and immunotherapy response in lung adenocarcinoma."
+ },
+ {
+  "drug": "CERITINIB",
+  "pmid": "43100496",
+  "stance": "supports",
+  "strength": "none",
+  "basis": "compound",
+  "categories": [
+   "safety_only"
+  ],
+  "title": "Genetic regulation of ALK inhibitor response in diverse human cell types."
+ },
+ {
+  "drug": "CERITINIB",
+  "pmid": "43047343",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "safety_only"
+  ],
+  "title": "Neurotoxicity associated with ALK inhibitors in the treatment of non-small cell lung cancer: an analysis of the FAERS database."
+ },
+ {
+  "drug": "CERITINIB",
+  "pmid": "42849684",
+  "stance": "supports",
+  "strength": "computational",
+  "basis": "compound",
+  "categories": [
+   "population_risk",
+   "pharmacokinetics"
+  ],
+  "title": "Predicting drug-drug interaction and optimal dosing regimens of rivaroxaban combined with ceritinib using physiologically based pharmacokinetic and pharmacodynamic modeling."
+ },
+ {
+  "drug": "CERITINIB",
+  "pmid": "42642542",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "safety_only"
+  ],
+  "title": "Correction: Organizing pneumonia in ALK+ non-small cell lung cancer treated with ceritinib: a case report."
+ },
+ {
+  "drug": "COBIMETINIB",
+  "pmid": "41727651",
+  "stance": "supports",
+  "strength": "none",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "The risk of radiation necrosis from combined radiotherapy and BRAF inhibitor in lung adenocarcinoma brain metastases: a comprehensive review and future perspectives."
+ },
+ {
+  "drug": "COBIMETINIB",
+  "pmid": "41354162",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "diagnostic_assay"
+  ],
+  "title": "Detection of targetable genetic alterations in SMARCA4-deficient neoplasms of the lung - further evidence of a relationship between SMARCA4-deficient undifferentiated tumor and non-small cell carcinoma."
+ },
+ {
+  "drug": "DAPSONE",
+  "pmid": "27398628",
+  "stance": "supports",
+  "strength": "none",
+  "basis": "compound",
+  "categories": [
+   "supportive_care"
+  ],
+  "title": "The strange connection between epidermal growth factor receptor tyrosine kinase inhibitors and dapsone: from rash mitigation to the increase in anti-tumor activity."
+ },
+ {
+  "drug": "DILTIAZEM",
+  "pmid": "28127114",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "CACNA1B (Cav2.2) Overexpression and Its Association with Clinicopathologic Characteristics and Unfavorable Prognosis in Non-Small Cell Lung Cancer."
+ },
+ {
+  "drug": "ENCORAFENIB",
+  "pmid": "43110490",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "supportive_care"
+  ],
+  "title": "Phase II study of BRAF inhibitor encorafenib in combination with MEK inhibitor binimetinib in patients with BRAFV600E-mutant metastatic non-small cell lung cancer (IFCT-1904 ENCO-BRAF study)."
+ },
+ {
+  "drug": "ENCORAFENIB",
+  "pmid": "42507094",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "pharmacokinetics"
+  ],
+  "title": "The Effect of Food and the Proton Pump Inhibitor Rabeprazole on Binimetinib Pharmacokinetics in Healthy Participants."
+ },
+ {
+  "drug": "ENCORAFENIB",
+  "pmid": "42391424",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "diagnostic_assay"
+  ],
+  "title": "Clinical Validation of Tissue and Liquid Companion Diagnostics for BRAF V600E Detection in Non-Small Cell Lung Cancers from the PHAROS Study."
+ },
+ {
+  "drug": "ENCORAFENIB",
+  "pmid": "41817901",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "pharmacokinetics"
+  ],
+  "title": "Population Pharmacokinetic Modeling of Encorafenib in Healthy Participants and Patients with BRAF V600-Mutant Solid Tumors: A Semi-mechanistic Autoinduction Model."
+ },
+ {
+  "drug": "ENCORAFENIB",
+  "pmid": "41727651",
+  "stance": "supports",
+  "strength": "none",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "The risk of radiation necrosis from combined radiotherapy and BRAF inhibitor in lung adenocarcinoma brain metastases: a comprehensive review and future perspectives."
+ },
+ {
+  "drug": "ERLOTINIB",
+  "pmid": "43173839",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Real-World Retrospective Analysis of Epidemiology, Treatment Patterns, Clinical Outcomes, and Non-Drug Healthcare Costs in Italian Patients with EGFR-Mutated Metastatic Non-Small-Cell Lung Cancer."
+ },
+ {
+  "drug": "ERLOTINIB",
+  "pmid": "43114294",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "population_risk",
+   "pharmacokinetics"
+  ],
+  "title": "Real-world pharmacokinetics of ramucirumab in combination with erlotinib and docetaxel for advanced non-small cell lung cancer: a prospective cohort study."
+ },
+ {
+  "drug": "FLUNISOLIDE",
+  "pmid": "37351994",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "The GR-SGK1-NDRG1 Pathway as a Predictor of Recurrence and Prognosis in Lung Adenocarcinoma After Radical Surgery."
+ },
+ {
+  "drug": "GEMFIBROZIL",
+  "pmid": "40833872",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "supportive_care"
+  ],
+  "title": "Reduced Muscle Loss in Patients With NSCLC Taking Fibrates: Findings From a Retrospective Observational Study."
+ },
+ {
+  "drug": "HALCINONIDE",
+  "pmid": "37351994",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "The GR-SGK1-NDRG1 Pathway as a Predictor of Recurrence and Prognosis in Lung Adenocarcinoma After Radical Surgery."
+ },
+ {
+  "drug": "METHACHOLINE",
+  "pmid": "24419413",
+  "stance": "opposes",
+  "strength": "in_vitro",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Overexpression of muscarinic receptor 3 promotes metastasis and predicts poor prognosis in non-small-cell lung cancer."
+ },
+ {
+  "drug": "METHACHOLINE",
+  "pmid": "23838802",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "High expression of M3 muscarinic acetylcholine receptor is a novel biomarker of poor prognostic in patients with non-small cell lung cancer."
+ },
+ {
+  "drug": "OLANZAPINE",
+  "pmid": "41446305",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "supportive_care"
+  ],
+  "title": "Association between olanzapine and immune function in lung cancer patients with anxiety and depression: a retrospective cohort study of medical records."
+ },
+ {
+  "drug": "OLAPARIB",
+  "pmid": "42445397",
+  "stance": "supports",
+  "strength": "computational",
+  "basis": "compound",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Bone morphogenetic protein 5 as a potential diagnostic and prognostic biomarker in lung adenocarcinoma."
+ },
+ {
+  "drug": "PALBOCICLIB",
+  "pmid": "42927379",
+  "stance": "supports",
+  "strength": "computational",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Machine learning-derived intracellular protein-based prognostic model reflecting a senescence-associated secretory phenotype-driven immunosuppressive microenvironment in lung adenocarcinoma."
+ },
+ {
+  "drug": "AMANTADINE",
+  "pmid": "42351624",
+  "stance": "supports",
+  "strength": "in_vivo",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Pan-Cancer Prognostic Analysis of NMDAR Genes Discovered Therapeutic Implications of Neuronal-Cancer Crosstalk Mediator GRIN2A for Small Cell Lung Cancer."
+ },
+ {
+  "drug": "BRIGATINIB",
+  "pmid": "43190317",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "pharmacokinetics"
+  ],
+  "title": "A Clinical Study Evaluating the Effect of High-Fat Meals and Standard Meals on Pharmacokinetics of Dirozalkib in Healthy Chinese Participants."
+ },
+ {
+  "drug": "BRIGATINIB",
+  "pmid": "43150090",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Clinicopathological profile of ALK and ROS1-positive lung tumors: a single-centre retrospective study from Nepal."
+ },
+ {
+  "drug": "CAFFEINE",
+  "pmid": "38951141",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "A systematic review and dose-response meta-analysis of prospective cohort studies on coffee consumption and risk of lung cancer."
+ },
+ {
+  "drug": "COBIMETINIB",
+  "pmid": "33669326",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "compound",
+  "categories": [
+   "supportive_care"
+  ],
+  "title": "Tumor Type Agnostic Therapy Carrying BRAF Mutation: Case Reports and Review of Literature."
+ },
+ {
+  "drug": "DILTIAZEM",
+  "pmid": "41872700",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Renin-angiotensin-aldosterone system inhibitors and risk of pancreatic cancer in older adults: A target trial emulation."
+ },
+ {
+  "drug": "DIPYRIDAMOLE",
+  "pmid": "42992683",
+  "stance": "opposes",
+  "strength": "computational",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "High Neuronal PAS Domain Protein 2 Expression Associated with Poor Prognosis, Tumor Immune Infiltration, and Adenosine Pathway Markers in Lung Cancer."
+ },
+ {
+  "drug": "FEXOFENADINE",
+  "pmid": "42702354",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "The potential impact of H1 antihistamines on clinical outcomes in NSCLC patients undergoing EGFR-TKIs treatment."
+ },
+ {
+  "drug": "FEXOFENADINE",
+  "pmid": "41946436",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Protective effect of H1 antihistamine against lung cancer in patients with allergic diseases: A global federated health network analysis."
+ },
+ {
+  "drug": "FLUNISOLIDE",
+  "pmid": "41227050",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Inhaled Corticosteroids and the Risk of Lung Cancer in Patients with Bronchiectasis."
+ },
+ {
+  "drug": "FLUNISOLIDE",
+  "pmid": "41000454",
+  "stance": "supports",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Chronic Obstructive Pulmonary Disease and Lung Cancer: A Meta-Analysis of Risk Association."
+ },
+ {
+  "drug": "HALCINONIDE",
+  "pmid": "42552645",
+  "stance": "opposes",
+  "strength": "clinical",
+  "basis": "class_or_target",
+  "categories": [
+   "population_risk"
+  ],
+  "title": "Early and High-Dose Glucocorticoid Use and Survival in Advanced NSCLC Receiving Immune Checkpoint Inhibitors: A Multicenter Target Trial Emulation."
+ },
+ {
+  "drug": "OLMUTINIB",
+  "pmid": "39220827",
+  "stance": "opposes",
+  "strength": "computational",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "Bioinformatics analysis of BTK expression in lung adenocarcinoma: implications for immune infiltration, prognostic biomarkers, and therapeutic targeting."
+ },
+ {
+  "drug": "QUINIDINE",
+  "pmid": "36978819",
+  "stance": "supports",
+  "strength": "computational",
+  "basis": "class_or_target",
+  "categories": [
+   "prognostic_marker"
+  ],
+  "title": "A Meta-Analysis Study to Infer Voltage-Gated K+ Channels Prognostic Value in Different Cancer Types."
+ }
+]

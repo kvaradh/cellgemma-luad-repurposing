@@ -1,0 +1,327 @@
+{
+ "D000230": {
+  "name": "Adenocarcinoma",
+  "lung": false,
+  "resolved": true
+ },
+ "D000077192": {
+  "name": "Adenocarcinoma of Lung",
+  "lung": true,
+  "resolved": true
+ },
+ "D000077548": {
+  "name": "Anaplastic Lymphoma Kinase",
+  "lung": false,
+  "resolved": true
+ },
+ "D000970": {
+  "name": "Antineoplastic Agents",
+  "lung": false,
+  "resolved": true
+ },
+ "D018931": {
+  "name": "Antineoplastic Agents, Hormonal",
+  "lung": false,
+  "resolved": true
+ },
+ "D000074322": {
+  "name": "Antineoplastic Agents, Immunological",
+  "lung": false,
+  "resolved": true
+ },
+ "D000972": {
+  "name": "Antineoplastic Agents, Phytogenic",
+  "lung": false,
+  "resolved": true
+ },
+ "D000971": {
+  "name": "Antineoplastic Combined Chemotherapy Protocols",
+  "lung": false,
+  "resolved": true
+ },
+ "D014408": {
+  "name": "Biomarkers, Tumor",
+  "lung": false,
+  "resolved": true
+ },
+ "D001859": {
+  "name": "Bone Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D001932": {
+  "name": "Brain Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D001943": {
+  "name": "Breast Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D000072716": {
+  "name": "Cancer Pain",
+  "lung": false,
+  "resolved": true
+ },
+ "D000073116": {
+  "name": "Cancer Survivors",
+  "lung": false,
+  "resolved": true
+ },
+ "D006528": {
+  "name": "Carcinoma, Hepatocellular",
+  "lung": false,
+  "resolved": true
+ },
+ "D018287": {
+  "name": "Carcinoma, Large Cell",
+  "lung": false,
+  "resolved": true
+ },
+ "D018827": {
+  "name": "Carcinoma, Lewis Lung",
+  "lung": false,
+  "resolved": true
+ },
+ "D002289": {
+  "name": "Carcinoma, Non-Small-Cell Lung",
+  "lung": true,
+  "resolved": true
+ },
+ "D021441": {
+  "name": "Carcinoma, Pancreatic Ductal",
+  "lung": false,
+  "resolved": true
+ },
+ "D018288": {
+  "name": "Carcinoma, Small Cell",
+  "lung": false,
+  "resolved": true
+ },
+ "D002294": {
+  "name": "Carcinoma, Squamous Cell",
+  "lung": false,
+  "resolved": true
+ },
+ "D045744": {
+  "name": "Cell Line, Tumor",
+  "lung": false,
+  "resolved": true
+ },
+ "D002471": {
+  "name": "Cell Transformation, Neoplastic",
+  "lung": false,
+  "resolved": true
+ },
+ "D000074141": {
+  "name": "Circulating Tumor DNA",
+  "lung": false,
+  "resolved": true
+ },
+ "D003110": {
+  "name": "Colonic Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D015179": {
+  "name": "Colorectal Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D019008": {
+  "name": "Drug Resistance, Neoplasm",
+  "lung": false,
+  "resolved": true
+ },
+ "D004354": {
+  "name": "Drug Screening Assays, Antitumor",
+  "lung": false,
+  "resolved": true
+ },
+ "D055088": {
+  "name": "Early Detection of Cancer",
+  "lung": false,
+  "resolved": true
+ },
+ "D015972": {
+  "name": "Gene Expression Regulation, Neoplastic",
+  "lung": false,
+  "resolved": true
+ },
+ "D019337": {
+  "name": "Hematologic Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D008113": {
+  "name": "Liver Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D008175": {
+  "name": "Lung Neoplasms",
+  "lung": true,
+  "resolved": true
+ },
+ "D008223": {
+  "name": "Lymphoma",
+  "lung": false,
+  "resolved": true
+ },
+ "D016403": {
+  "name": "Lymphoma, Large B-Cell, Diffuse",
+  "lung": false,
+  "resolved": true
+ },
+ "D008545": {
+  "name": "Melanoma",
+  "lung": false,
+  "resolved": true
+ },
+ "D009361": {
+  "name": "Neoplasm Invasiveness",
+  "lung": false,
+  "resolved": true
+ },
+ "D009362": {
+  "name": "Neoplasm Metastasis",
+  "lung": false,
+  "resolved": true
+ },
+ "D009363": {
+  "name": "Neoplasm Proteins",
+  "lung": false,
+  "resolved": true
+ },
+ "D009364": {
+  "name": "Neoplasm Recurrence, Local",
+  "lung": false,
+  "resolved": true
+ },
+ "D009367": {
+  "name": "Neoplasm Staging",
+  "lung": false,
+  "resolved": true
+ },
+ "D009369": {
+  "name": "Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D009374": {
+  "name": "Neoplasms, Experimental",
+  "lung": false,
+  "resolved": true
+ },
+ "D016609": {
+  "name": "Neoplasms, Second Primary",
+  "lung": false,
+  "resolved": true
+ },
+ "D014411": {
+  "name": "Neoplastic Stem Cells",
+  "lung": false,
+  "resolved": true
+ },
+ "D018358": {
+  "name": "Neuroendocrine Tumors",
+  "lung": false,
+  "resolved": true
+ },
+ "D012516": {
+  "name": "Osteosarcoma",
+  "lung": false,
+  "resolved": true
+ },
+ "D010190": {
+  "name": "Pancreatic Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D010257": {
+  "name": "Paraneoplastic Syndromes",
+  "lung": false,
+  "resolved": true
+ },
+ "D011471": {
+  "name": "Prostatic Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D047888": {
+  "name": "Receptors, Tumor Necrosis Factor, Type I",
+  "lung": false,
+  "resolved": true
+ },
+ "D016160": {
+  "name": "Retinoblastoma Protein",
+  "lung": false,
+  "resolved": true
+ },
+ "D012509": {
+  "name": "Sarcoma",
+  "lung": false,
+  "resolved": true
+ },
+ "D012811": {
+  "name": "Sigmoid Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D012878": {
+  "name": "Skin Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D055752": {
+  "name": "Small Cell Lung Carcinoma",
+  "lung": true,
+  "resolved": true
+ },
+ "D064726": {
+  "name": "Triple Negative Breast Neoplasms",
+  "lung": false,
+  "resolved": true
+ },
+ "D047368": {
+  "name": "Tumor Burden",
+  "lung": false,
+  "resolved": true
+ },
+ "D014407": {
+  "name": "Tumor Cells, Cultured",
+  "lung": false,
+  "resolved": true
+ },
+ "D000072258": {
+  "name": "Tumor Hypoxia",
+  "lung": false,
+  "resolved": true
+ },
+ "D059016": {
+  "name": "Tumor Microenvironment",
+  "lung": false,
+  "resolved": true
+ },
+ "D014409": {
+  "name": "Tumor Necrosis Factor-alpha",
+  "lung": false,
+  "resolved": true
+ },
+ "D016159": {
+  "name": "Tumor Suppressor Protein p53",
+  "lung": false,
+  "resolved": true
+ },
+ "D025521": {
+  "name": "Tumor Suppressor Proteins",
+  "lung": false,
+  "resolved": true
+ },
+ "D023041": {
+  "name": "Xenograft Model Antitumor Assays",
+  "lung": false,
+  "resolved": true
+ }
+}

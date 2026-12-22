@@ -1,0 +1,10 @@
+{
+  "note": "Hand review of every record the stance-blind classifier flagged. 'drop' means the study measures something other than tumour response to the compound. Decided by reading title, quote and the model's own reason, and recorded here so the adjudication can be checked rather than trusted.",
+  "keep_despite_flag": {
+    "alpelisib|Synergistic effects of the combination of trametinib and alpelisib": "an in vivo drug-combination study; it does test the intervention",
+    "methacholine|Overexpression of muscarinic receptor 3 promotes metastasis": "tests the receptor's causal role in cells, which does bear on an agonist; the prognosis clause is secondary",
+    "ceritinib|Genetic regulation of ALK inhibitor response": "measures drug response across cell types; tests the intervention",
+    "cobimetinib|Tumor Type Agnostic Therapy Carrying BRAF Mutation": "therapy case reports, not a supportive-care endpoint",
+    "encorafenib|Phase II study of BRAF inhibitor encorafenib in combination with MEK inhibitor binimetinib": "a therapeutic efficacy trial; flagged only by a quality-of-life phrase"
+  }
+}

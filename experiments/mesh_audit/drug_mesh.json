@@ -1,0 +1,1301 @@
+{
+ "ALPELISIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "Alpelisib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "NVP-BYL719",
+    "BYL719",
+    "Piqray"
+   ],
+   "mapped_to": [
+    "Thiazoles"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "Alpelisib"
+  ]
+ },
+ "AMANTADINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Amantadine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "1-Aminoadamantane",
+    "1 Aminoadamantane",
+    "Adamantylamine",
+    "Amantadine Sulfate",
+    "Sulfate, Amantadine",
+    "Symmetrel",
+    "Mantadix",
+    "Endantadine",
+    "Viregyt",
+    "Wiregyt",
+    "Amantadine Hydrochloride",
+    "Hydrochloride, Amantadine",
+    "Midantan",
+    "Adekin",
+    "Amanta",
+    "Amanta-HCI-AZU",
+    "AmantaHCIAZU",
+    "Amanta HCI AZU",
+    "Amantadin Stada",
+    "Stada, Amantadin",
+    "Amantadin-ratiopharm",
+    "Amantadinratiopharm",
+    "Amantadin ratiopharm",
+    "Amantadina Juventus",
+    "Juventus, Amantadina",
+    "Amantadina Llorente",
+    "Llorente, Amantadina",
+    "Amixx",
+    "Cerebramed",
+    "Gen-Amantadine",
+    "GenAmantadine",
+    "Gen Amantadine",
+    "Infecto-Flu",
+    "InfectoFlu",
+    "Infecto Flu",
+    "PMS-Amantadine",
+    "PMSAmantadine",
+    "PMS Amantadine",
+    "Symadine",
+    "Aman",
+    "Amantadin AL",
+    "AL, Amantadin",
+    "Amantadin-neuraxpharm",
+    "Amantadinneuraxpharm",
+    "Amantadin neuraxpharm",
+    "Infex",
+    "tregor",
+    "Amanta-Sulfate-AZU",
+    "AmantaSulfateAZU",
+    "Amanta Sulfate AZU",
+    "Amantadin AZU",
+    "AZU, Amantadin"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 5,
+  "near": [
+   "Memantine",
+   "Amantadine",
+   "amantadine-N-mustard"
+  ]
+ },
+ "AMLEXANOX": {
+  "own_heading": true,
+  "pick": {
+   "name": "amlexanox",
+   "kind": "supplementary",
+   "entry_terms": [
+    "2-amino-7-isopropyl-5-oxo-5H-(1)benzopyrano(2,3b)pyridine-3-carboxylic acid",
+    "amoxanox",
+    "AA 673",
+    "AA-673",
+    "CHX 3673",
+    "Aphthasol"
+   ],
+   "mapped_to": [
+    "Aminopyridines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "amlexanox"
+  ]
+ },
+ "ARMODAFINIL": {
+  "own_heading": true,
+  "pick": {
+   "name": "Modafinil",
+   "kind": "descriptor",
+   "entry_terms": [
+    "2-Benzhydrylsulfinylacetamide",
+    "2 Benzhydrylsulfinylacetamide",
+    "2-((Diphenylmethyl)sulfinyl)acetamide",
+    "2-(Benzhydrylsulfinyl)acetamide",
+    "Provigil",
+    "Alertec",
+    "Modiodal",
+    "Armodafinil",
+    "R-Modafinil",
+    "R Modafinil",
+    "2-((R)-(Diphenylmethyl)sulfinyl)acetamide",
+    "Nuvigil",
+    "Sparlon",
+    "CRL 40476",
+    "CRL-40476",
+    "Benzhydrylsulfinylacetamide"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 1,
+  "near": [
+   "Modafinil"
+  ]
+ },
+ "BAZEDOXIFENE": {
+  "own_heading": true,
+  "pick": {
+   "name": "bazedoxifene",
+   "kind": "supplementary",
+   "entry_terms": [
+    "bazedoxifene acetate",
+    "WAY-140424",
+    "TSE 424",
+    "TSE-424",
+    "TSE424"
+   ],
+   "mapped_to": [
+    "Indoles"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "bazedoxifene"
+  ]
+ },
+ "BELINOSTAT": {
+  "own_heading": true,
+  "pick": {
+   "name": "belinostat",
+   "kind": "supplementary",
+   "entry_terms": [
+    "PXD101",
+    "Belecodaq"
+   ],
+   "mapped_to": [
+    "Hydroxamic Acids",
+    "Sulfonamides"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "belinostat"
+  ]
+ },
+ "BENZBROMARONE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Benzbromarone",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Benzbromaron",
+    "Desuric",
+    "Urinorm",
+    "Acifugan",
+    "Narcaricin",
+    "Besuric",
+    "Benzbromaron-Ratiopharm",
+    "Benzbromaron Ratiopharm",
+    "Benzbromaron AL",
+    "AL, Benzbromaron"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 5,
+  "near": [
+   "Benzbromarone",
+   "allopurinol, benzbromarone drug combination",
+   "6-hydroxybenzbromarone"
+  ]
+ },
+ "BINIMETINIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "binimetinib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "MEK162",
+    "Mektovi"
+   ],
+   "mapped_to": [
+    "Benzimidazoles"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "binimetinib"
+  ]
+ },
+ "BRIGATINIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "brigatinib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "AP26113",
+    "Alunbrig"
+   ],
+   "mapped_to": [
+    "Organophosphorus Compounds",
+    "Pyrimidines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "brigatinib"
+  ]
+ },
+ "BUFLOMEDIL": {
+  "own_heading": true,
+  "pick": {
+   "name": "buflomedil",
+   "kind": "supplementary",
+   "entry_terms": [
+    "2,4,6-trimethoxyphenyl-3-pyrrolidine propyl ketone",
+    "blufomedil",
+    "bufomedil",
+    "LL 1656",
+    "Loftyl",
+    "Lofton",
+    "Bufedil",
+    "buflomedil hydrochloride",
+    "buflomedil pyridoxal phosphate",
+    "Buflo 1A Pharma",
+    "Buflo AbZ",
+    "Buflo-POS",
+    "Buflo-Puren",
+    "Buflohexal",
+    "Buflomedil Heumann",
+    "Buflomedil Lindo",
+    "Buflomedil Stada",
+    "buflomedil von ct",
+    "Buflomedil-ratiopharm",
+    "Fonzylane",
+    "Sinoxis"
+   ],
+   "mapped_to": [
+    "Pyrrolidines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "buflomedil"
+  ]
+ },
+ "CAFFEINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Caffeine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "1,3,7-Trimethylxanthine",
+    "No Doz",
+    "Caffedrine",
+    "Coffeinum N",
+    "Coffeinum Purrum",
+    "Dexitac",
+    "Durvitan",
+    "Percoffedrinol N",
+    "Vivarin",
+    "Percutaf\u00e9ine",
+    "Quick-Pep",
+    "QuickPep",
+    "Quick Pep"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 30,
+  "near": [
+   "Energy Drinks",
+   "Sinomenium",
+   "Paullinia"
+  ]
+ },
+ "CAPECITABINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Capecitabine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "N(4)-pentyloxycarbonyl-5'-deoxy-5-fluorocytidine",
+    "Xeloda"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 6,
+  "near": [
+   "capecitabine-irinotecan combination",
+   "XELOX",
+   "354 5'-DFCR"
+  ]
+ },
+ "CERITINIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "ceritinib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "5-chloro-N2-(2-isopropoxy-5-methyl-4-(piperidin-4-yl)phenyl)-N4-(2-(isopropylsulfonyl)phenyl)pyrimidine-2,4-diamine",
+    "LDK378",
+    "Zykadia"
+   ],
+   "mapped_to": [
+    "Pyrimidines",
+    "Sulfones"
+   ]
+  },
+  "n_candidates": 2,
+  "near": [
+   "ceritinib",
+   "5-chloro-N2-(2-isopropoxy-5-methyl-4-(1-(2-fluoroethyl)piperidin-4-yl)phenyl)-N4-(2-(isopropylsulfonyl)phenyl)pyrimidine-2,4-diamine"
+  ]
+ },
+ "CHLORAMPHENICOL": {
+  "own_heading": true,
+  "pick": {
+   "name": "Chloramphenicol",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Cloranfenicol",
+    "Kloramfenikol",
+    "Chloromycetin",
+    "Chlornitromycin",
+    "Chlorocid",
+    "Detreomycin",
+    "Ophthochlor",
+    "Syntomycin",
+    "Levomycetin",
+    "Amphenicol",
+    "Amphenicols"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 30,
+  "near": [
+   "Chloramphenicol O-Acetyltransferase",
+   "Thiamphenicol",
+   "Chloramphenicol Resistance"
+  ]
+ },
+ "COBIMETINIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "cobimetinib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "GDC-0973",
+    "XL518",
+    "(3,4-difluoro-2-(2-fluoro-4-iodophenylamino)phenyl)(3-hydroxy-3-(piperidin-2-yl)azetidin-1-yl)methanone",
+    "Cotellic"
+   ],
+   "mapped_to": [
+    "Azetidines",
+    "Piperidines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "cobimetinib"
+  ]
+ },
+ "DAPSONE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Dapsone",
+   "kind": "descriptor",
+   "entry_terms": [
+    "4,4'-Diaminophenyl Sulfone",
+    "4,4' Diaminophenyl Sulfone",
+    "Sulfone, 4,4'-Diaminophenyl",
+    "DADPS",
+    "Diaminodiphenylsulfone",
+    "Diaphenylsulfone",
+    "Sulfonyldianiline",
+    "Disulone",
+    "Avlosulfone",
+    "Sulfona",
+    "Dapson-Fatol",
+    "Dapsoderm-X"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 12,
+  "near": [
+   "Dapsone",
+   "Acedapsone",
+   "chloroguanil, dapsone drug combination"
+  ]
+ },
+ "DILTIAZEM": {
+  "own_heading": true,
+  "pick": {
+   "name": "Diltiazem",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Diltiazem Malate",
+    "Dilacor XR",
+    "Dilzem",
+    "Aldizem",
+    "Cardil",
+    "Cardizem",
+    "Dilren",
+    "Diltiazem Hydrochloride",
+    "Tiazac",
+    "CRD-401",
+    "CRD401",
+    "CRD 401",
+    "Dilacor"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 10,
+  "near": [
+   "Diltiazem",
+   "N,N-didesmethyldiltiazem",
+   "deacetyl-N-monodemethyldiltiazem"
+  ]
+ },
+ "DIPYRIDAMOLE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Dipyridamole",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Dipyramidole",
+    "Persantine",
+    "Persantin",
+    "Curantil",
+    "Kurantil",
+    "Curantyl",
+    "Antistenocardin",
+    "Novo-Dipiradol",
+    "Novo Dipiradol",
+    "Miosen",
+    "Cl\u00e9ridium",
+    "Apo-Dipyridamole",
+    "Apo Dipyridamole",
+    "Cerebrovase"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 7,
+  "near": [
+   "Dipyridamole",
+   "dipyridamole, prednisolone drug combination",
+   "bis(dipyridamole) tetrachloroplatinate(II)dipyridamole dihydrate"
+  ]
+ },
+ "DOCUSATE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Dioctyl Sulfosuccinic Acid",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Sulfosuccinic Acid bis(2-Ethylhexyl) Ester",
+    "Aerosol OT",
+    "Colace",
+    "Docusate Potassium",
+    "Dioctyl Sulfosuccinic Acid, Potassium Salt",
+    "Dioctyl Sulfosuccinates",
+    "Sulfosuccinates, Dioctyl",
+    "Docusate Calcium",
+    "Dioctyl Sulfosuccinic Acid, Calcium Salt",
+    "Dioctyl Sulfosuccinic Acid, Magnesium Salt",
+    "Dioctyl Sulfosuccinic Acid, Ammonium Salt",
+    "Dioctyl Sulfosuccinic Acid, Barium Salt",
+    "Docusate Sodium",
+    "Diethylhexyl Sodium Sulfosuccinate",
+    "Sodium Sulfosuccinate, Diethylhexyl",
+    "Sulfosuccinate, Diethylhexyl Sodium",
+    "DEH-Na-SS",
+    "DEH Na SS",
+    "Sodium Bis(2-ethylhexyl)sulfosuccinate",
+    "Sodium Dioctyl Sulfosuccinate",
+    "Dioctyl Sulfosuccinate, Sodium",
+    "Sodium Dioctylsulphosuccinate",
+    "Dioctylsulphosuccinate, Sodium",
+    "Dioctyl Sulfosuccinic Acid, Sodium Salt",
+    "Docusate",
+    "Dioctyl Sulfosuccinate",
+    "Sulfosuccinate, Dioctyl",
+    "Dioctylsulfosuccinate",
+    "DOSS"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "Dioctyl Sulfosuccinic Acid",
+   "docusate sodium mixt. with phenolphtalein"
+  ]
+ },
+ "ENASIDENIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "enasidenib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "AG-221",
+    "Idhifa"
+   ],
+   "mapped_to": [
+    "Aminopyridines",
+    "Triazines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "enasidenib"
+  ]
+ },
+ "ENCORAFENIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "encorafenib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "LGX818",
+    "Braftovi"
+   ],
+   "mapped_to": [
+    "Carbamates",
+    "Sulfonamides"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "encorafenib"
+  ]
+ },
+ "ERLOTINIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "Erlotinib Hydrochloride",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Hydrochloride, Erlotinib",
+    "Erlotinib HCl",
+    "HCl, Erlotinib",
+    "Erlotinib",
+    "N-(3-ethynylphenyl)-6,7-bis(2-methoxyethoxy)quinazolin-4-amine",
+    "OSI-774",
+    "OSI774",
+    "OSI 774",
+    "Tarceva",
+    "CP 358774",
+    "358774, CP",
+    "CP-358774",
+    "CP358774",
+    "CP 358,774",
+    "358,774, CP",
+    "CP-358,774",
+    "CP358,774",
+    "11C-erlotinib",
+    "11C erlotinib"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "erasin",
+   "Erlotinib Hydrochloride"
+  ]
+ },
+ "ETORICOXIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "Etoricoxib",
+   "kind": "descriptor",
+   "entry_terms": [
+    "L-791456",
+    "L791456",
+    "L 791456",
+    "MK 0663",
+    "MK-0663",
+    "MK0663",
+    "Arcoxia"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 1,
+  "near": [
+   "Etoricoxib"
+  ]
+ },
+ "EVEROLIMUS": {
+  "own_heading": true,
+  "pick": {
+   "name": "Everolimus",
+   "kind": "descriptor",
+   "entry_terms": [
+    "40-O-(2-hydroxyethyl)-rapamycin",
+    "SDZ RAD",
+    "RAD, SDZ",
+    "SDZ-RAD",
+    "RAD 001",
+    "001, RAD",
+    "RAD001",
+    "Certican",
+    "Afinitor",
+    "Zortress"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "SDZ RAD 223-756",
+   "Everolimus"
+  ]
+ },
+ "FEXOFENADINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "fexofenadine",
+   "kind": "supplementary",
+   "entry_terms": [
+    "alpha-(4-(1-carboxy-1-methylethyl)phenyl)-4-hydroxydiphenylmethyl-1-piperidinebutanol",
+    "MDL 16,455A",
+    "MDL 16.455",
+    "MDL 16455",
+    "MDL-16455",
+    "fexofenadine hydrochloride"
+   ],
+   "mapped_to": [
+    "Terfenadine / analogs  and  derivatives"
+   ]
+  },
+  "n_candidates": 2,
+  "near": [
+   "ethyl fexofenadine",
+   "fexofenadine"
+  ]
+ },
+ "FLUNISOLIDE": {
+  "own_heading": true,
+  "pick": {
+   "name": "flunisolide",
+   "kind": "supplementary",
+   "entry_terms": [
+    "6 alpha-fluorodihydroxy-16 alpha,17 alpha-isopropylidenedioxy-1,4-pregnadiene-3,20- dione",
+    "flunisolide anhydrous",
+    "6alpha-fluoro-11beta,16alpha,17,21-tetrahydroxypregna-1,4-diene-3,20-dione cyclic 16, 17-acetal with acetone",
+    "flunisolide hemihydrate",
+    "flunisolide hemihydrate, (6alpha,11beta,16alpha)-isomer",
+    "Nasarel",
+    "RS-3999",
+    "AeroBid",
+    "Aerospan",
+    "Nasalide",
+    "flunisolide, (6beta,11beta,16alpha)-isomer",
+    "Rhinalar",
+    "Apo-Flunisolide",
+    "Inhacort",
+    "ratio-Flunisolide",
+    "Syntaris",
+    "flunisolide HFA",
+    "flunisolide hydrofluoroalkane",
+    "flunisolide acetate",
+    "flunisolide 21-acetate",
+    "RS-1320",
+    "RS1320"
+   ],
+   "mapped_to": [
+    "Fluocinolone Acetonide / analogs  and  derivatives"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "flunisolide"
+  ]
+ },
+ "GALANTAMINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Galantamine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Galantamin",
+    "Galanthamine",
+    "Lycoremine",
+    "Nivaline",
+    "Nivalin",
+    "Galanthamine Hydrobromide",
+    "Razadyne",
+    "Reminyl"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 5,
+  "near": [
+   "Amaryllidaceae Alkaloids",
+   "Galantamine",
+   "Benzgalantamine"
+  ]
+ },
+ "GEMFIBROZIL": {
+  "own_heading": true,
+  "pick": {
+   "name": "Gemfibrozil",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Gemfibrosil",
+    "Lopid",
+    "Lopid R",
+    "Lipur",
+    "CI-719",
+    "CI719",
+    "CI 719",
+    "Apo-Gemfibrozil",
+    "ApoGemfibrozil",
+    "Apo Gemfibrozil",
+    "Ausgem",
+    "Bolutol",
+    "Chem mart Gemfibrozil",
+    "DBL Gemfibrozil",
+    "Decrelip",
+    "Gemfi 1A Pharma",
+    "Gemfibrozilo Bayvit",
+    "Bayvit, Gemfibrozilo",
+    "Gemfibrozilo Bexal",
+    "Gemfibrozilo Ur",
+    "Gemhexal",
+    "Gen-Gemfibrozil",
+    "GenGemfibrozil",
+    "Gen Gemfibrozil",
+    "GenRX Gemfibrozil",
+    "Gemfibrozil, GenRX",
+    "Healthsense Gemfibrozil",
+    "Gemfibrozil, Healthsense",
+    "Jezil",
+    "Lipazil",
+    "Lipox Gemfi",
+    "Litarek",
+    "Novo-Gemfibrozil",
+    "Novo Gemfibrozil",
+    "Nu-Gemfibrozil",
+    "NuGemfibrozil",
+    "Nu Gemfibrozil",
+    "Pilder",
+    "PMS-Gemfibrozil",
+    "PMS Gemfibrozil",
+    "SBPA Gemfibrozil",
+    "Gemfibrozil, SBPA",
+    "Terry White Chemists Gemfibrozil",
+    "Trialmin"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 4,
+  "near": [
+   "Gemfibrozil",
+   "2-(5-(2,5-dimethylphenoxy)-2,2-dimethylpentanoyloxy)ethyl nicotinate",
+   "2-hydroxyethyl 5-(2,5-dimethylphenoxy)-2,2-dimethylpentanoate"
+  ]
+ },
+ "HALCINONIDE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Halcinonide",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Alcinonide",
+    "Halciderm",
+    "Dermalog",
+    "Halcimat",
+    "Halog",
+    "SQ-18,566",
+    "SQ 18,566",
+    "SQ18,566"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 1,
+  "near": [
+   "Halcinonide"
+  ]
+ },
+ "MEFLOQUINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Mefloquine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Mephloquine",
+    "Mefloquine Hydrochloride",
+    "Lariam",
+    "Ro-21-5998-001",
+    "Ro215998001",
+    "Ro 21 5998 001",
+    "WR-142,490",
+    "WR 142,490",
+    "WR142,490",
+    "WR-177,602",
+    "WR 177,602",
+    "WR177,602"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 7,
+  "near": [
+   "Mefloquine",
+   "Ro 14-0518",
+   "alpha-2-pyridinyl-2,8-bis(trifluoromethyl)-4-quinolinemethanol"
+  ]
+ },
+ "METHACHOLINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Methacholine Chloride",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Chloride, Methacholine",
+    "Acetyl-2-methylcholine Chloride",
+    "Acetyl 2 methylcholine Chloride",
+    "Acetyl-beta-methacholine Chloride",
+    "Acetyl beta methacholine Chloride",
+    "2-(Acetyloxy)-N,N,N-trimethyl-1-propanaminium Chloride",
+    "Mecholine",
+    "Mecholyl",
+    "Acetyl-beta-methylcholine",
+    "Acetyl beta methylcholine",
+    "Methacholine",
+    "Provocholine",
+    "Provokit"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "Methacholine Chloride",
+   "Methacholine Compounds"
+  ]
+ },
+ "NOREPINEPHRINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Norepinephrine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Levarterenol",
+    "Levonorepinephrine",
+    "Noradrenaline",
+    "Arterenol",
+    "Norepinephrine, (+,-)-Isomer",
+    "Norepinephrine, (+)-Isomer",
+    "Norepinephrine d-Tartrate (1:1)",
+    "Norepinephrin d-Tartrate (1:1)",
+    "Norepinephrine Hydrochloride",
+    "Norepinephrine l-Tartrate (1:1), (+,-)-Isomer",
+    "Norepinephrine Hydrochloride, (+)-Isomer",
+    "Norepinephrine l-Tartrate (1:1), Monohydrate",
+    "Norepinephrine Bitartrate",
+    "Noradrenaline Bitartrate",
+    "Norepinephrine l-Tartrate (1:1)",
+    "Norepinephrine Hydrochloride, (+,-)-Isomer",
+    "Norepinephrine l-Tartrate (1:1), Monohydrate, (+)-Isomer",
+    "Norepinephrine l-Tartrate, (+)-Isomer",
+    "Norepinephrine l-Tartrate (1:2)",
+    "Levonor",
+    "Levophed",
+    "Levophed Bitartrate",
+    "Noradr\u00e9naline tartrate renaudin"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 30,
+  "near": [
+   "Adrenergic Neurons",
+   "Norepinephrine Plasma Membrane Transport Proteins",
+   "Vitamin B 6"
+  ]
+ },
+ "OLANZAPINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Olanzapine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "2-Methyl-4-(4-methyl-1-piperazinyl)-10H-thieno(2,3-b)(1,5)benzodiazepine",
+    "LY 170053",
+    "LY-170052",
+    "LY170052",
+    "LY 170052",
+    "Zyprexa",
+    "Olanzapine Pamoate",
+    "Zolafren"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 8,
+  "near": [
+   "olanzapine propan-2-one hemisolvate monohydrate",
+   "olanzapine propan-2-ol hemisolvate monohydrate",
+   "2-hydroxymethylolanzapine"
+  ]
+ },
+ "OLAPARIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "olaparib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "AZD 2281",
+    "AZD-2281",
+    "AZD2281",
+    "AZD221",
+    "Lynparza"
+   ],
+   "mapped_to": [
+    "Phthalazines",
+    "Piperazines"
+   ]
+  },
+  "n_candidates": 2,
+  "near": [
+   "olaparib",
+   "AZD7648"
+  ]
+ },
+ "OLMUTINIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "olmutinib",
+   "kind": "supplementary",
+   "entry_terms": [],
+   "mapped_to": [
+    "Piperazines",
+    "Pyrimidines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "olmutinib"
+  ]
+ },
+ "OSPEMIFENE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Ospemifene",
+   "kind": "supplementary",
+   "entry_terms": [
+    "Z-2-(4-(4-chloro-1,2-diphenyl-but-1-enyl)phenoxy)ethanol",
+    "FC-1271a",
+    "Osphena",
+    "Senshio"
+   ],
+   "mapped_to": [
+    "Tamoxifen / analogs  and  derivatives"
+   ]
+  },
+  "n_candidates": 2,
+  "near": [
+   "4-hydroxyospemifene",
+   "Ospemifene"
+  ]
+ },
+ "OXPRENOLOL": {
+  "own_heading": true,
+  "pick": {
+   "name": "Oxprenolol",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Trasicor",
+    "Tevacor",
+    "Slow Trasicor",
+    "Trasicor, Slow",
+    "Oxprenolol Hydrochloride",
+    "Hydrochloride, Oxprenolol",
+    "Koretal",
+    "Coretal"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 4,
+  "near": [
+   "Oxprenolol",
+   "N-nitrosooxprenolol",
+   "oxoprenolol glucuronide"
+  ]
+ },
+ "PALBOCICLIB": {
+  "own_heading": true,
+  "pick": {
+   "name": "palbociclib",
+   "kind": "supplementary",
+   "entry_terms": [
+    "6-acetyl-8-cyclopentyl-5-methyl-2-(5-piperazin-1-ylpyridin-2-ylamino)-8H-pyrido(2,3-d)pyrimidin-7-one",
+    "PD 0332991",
+    "PD-0332991",
+    "PD0332991",
+    "Ibrance"
+   ],
+   "mapped_to": [
+    "Piperazines",
+    "Pyridines"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "palbociclib"
+  ]
+ },
+ "PIPOBROMAN": {
+  "own_heading": true,
+  "pick": {
+   "name": "Pipobroman",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Vercyte"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 1,
+  "near": [
+   "Pipobroman"
+  ]
+ },
+ "PRETOMANID": {
+  "own_heading": true,
+  "pick": {
+   "name": "pretomanid",
+   "kind": "supplementary",
+   "entry_terms": [
+    "2-nitro-6-(4-(trifluoromethoxy)benzyloxy)-6,7-dihydro-5H-imidazo(2,1-b)(1,3)oxazine",
+    "PA 824",
+    "PA-824",
+    "PA824 cpd"
+   ],
+   "mapped_to": [
+    "Nitroimidazoles"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "pretomanid"
+  ]
+ },
+ "PROBUCOL": {
+  "own_heading": true,
+  "pick": {
+   "name": "Probucol",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Panavir",
+    "Lorelco",
+    "DH-581",
+    "DH581",
+    "DH 581",
+    "Biphenabid",
+    "Lurselle",
+    "Superlipid"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 5,
+  "near": [
+   "Probucol",
+   "succinobucol",
+   "tiracoxib"
+  ]
+ },
+ "PROCARBAZINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Procarbazine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Natulan",
+    "Procarbazine Monohydrobromide",
+    "Monohydrobromide, Procarbazine",
+    "Procarbazine Hydrochloride",
+    "Hydrochloride, Procarbazine",
+    "Procarbazine Monohydrochloride",
+    "Monohydrochloride, Procarbazine",
+    "Matulane"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 21,
+  "near": [
+   "Procarbazine",
+   "VEPEMB protocol",
+   "OPP-EBV-CAD regimen"
+  ]
+ },
+ "PYRAZINAMIDE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Pyrazinamide",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Tisamid"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 10,
+  "near": [
+   "Pyrazinamide",
+   "PncA protein, Mycobacterium tuberculosis",
+   "isoniazid, pyrazinamide, rifampin drug combination"
+  ]
+ },
+ "QUINESTROL": {
+  "own_heading": true,
+  "pick": {
+   "name": "Quinestrol",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Ethinyl Estradiol 3-Cyclopentyl Ether",
+    "Ethinyl Estradiol 3 Cyclopentyl Ether",
+    "Estrovis"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "Quinestrol",
+   "levonorgestrel, quinestrol combination (EP-1)"
+  ]
+ },
+ "QUINIDINE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Quinidine",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Chinidin",
+    "Quinidine Sulfate",
+    "Sulfate, Quinidine",
+    "Quinora",
+    "Adaquin",
+    "Apo-Quinidine",
+    "Apo Quinidine",
+    "Quincardine",
+    "Quinidex"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 19,
+  "near": [
+   "Quinidine",
+   "Cinchona",
+   "Acebutolol"
+  ]
+ },
+ "SAQUINAVIR": {
+  "own_heading": true,
+  "pick": {
+   "name": "Saquinavir",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Saquinivir",
+    "Saquinavir Monomethanesulfonate",
+    "Monomethanesulfonate, Saquinavir",
+    "Saquinavir Mesylate",
+    "Ro 31-8959",
+    "Ro 318959",
+    "Ro 31 8959",
+    "Invirase"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 5,
+  "near": [
+   "Saquinavir",
+   "ascorbyl-succinic-saquinavir",
+   "saquinavir-NO"
+  ]
+ },
+ "SELINEXOR": {
+  "own_heading": true,
+  "pick": {
+   "name": "selinexor",
+   "kind": "supplementary",
+   "entry_terms": [
+    "KPT-330",
+    "Xpovio"
+   ],
+   "mapped_to": [
+    "Hydrazines",
+    "Triazoles"
+   ]
+  },
+  "n_candidates": 1,
+  "near": [
+   "selinexor"
+  ]
+ },
+ "SULFINPYRAZONE": {
+  "own_heading": true,
+  "pick": {
+   "name": "Sulfinpyrazone",
+   "kind": "descriptor",
+   "entry_terms": [
+    "Sulfoxyphenylpyrazolidin",
+    "Sulphinpyrazone",
+    "Anturane",
+    "Anturan",
+    "Apo-Sulfinpyrazone",
+    "Apo Sulfinpyrazone",
+    "Nu-Sulfinpyrazone",
+    "Nu Sulfinpyrazone"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 5,
+  "near": [
+   "Sulfinpyrazone",
+   "G 33378",
+   "G 25671"
+  ]
+ },
+ "TRAVOPROST": {
+  "own_heading": true,
+  "pick": {
+   "name": "Travoprost",
+   "kind": "descriptor",
+   "entry_terms": [
+    "(((1R)-(1alpha(Z),2beta(1E,3R*),3alpha,5alpha))-7-(3,5-dihydroxy-2-(3-hydroxy-4-(3-trifluoromethyl)phenoxy)-1-butenyl)cyclopentyl)-5-heptenoic acid, 1-methylethyl ester",
+    "AL-6221",
+    "AL 6221",
+    "AL6221",
+    "Travatan",
+    "Travatan Z",
+    "Z, Travatan"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "Duotrav",
+   "Travoprost"
+  ]
+ },
+ "VORINOSTAT": {
+  "own_heading": true,
+  "pick": {
+   "name": "Vorinostat",
+   "kind": "descriptor",
+   "entry_terms": [
+    "N-Hydroxy-N'-phenyloctanediamide",
+    "N Hydroxy N' phenyloctanediamide",
+    "N1-Hydroxy-N8-phenyloctanediamide",
+    "N1 Hydroxy N8 phenyloctanediamide",
+    "Suberanilohydroxamic Acid",
+    "Suberoyl Anilide Hydroxamic Acid",
+    "Suberoylanilide Hydroxamic Acid",
+    "NHNPODA",
+    "Zolinza",
+    "M344",
+    "18F-SAHA",
+    "18F-Suberoylanilide Hydroxamic Acid",
+    "18F Suberoylanilide Hydroxamic Acid",
+    "MK-0683",
+    "MK 0683",
+    "MK0683"
+   ],
+   "mapped_to": []
+  },
+  "n_candidates": 2,
+  "near": [
+   "NL-101",
+   "Vorinostat"
+  ]
+ }
+}

@@ -1,0 +1,290 @@
+[
+  {
+    "drug": "ALPELISIB",
+    "opposition": 3.0,
+    "support": 19.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "AMANTADINE",
+    "opposition": 0.0,
+    "support": 6.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "AMLEXANOX",
+    "opposition": 8.0,
+    "support": 11.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "ARMODAFINIL",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "BELINOSTAT",
+    "opposition": 1.0,
+    "support": 27.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "BENZBROMARONE",
+    "opposition": 1.5,
+    "support": 2.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "BRIGATINIB",
+    "opposition": 4.0,
+    "support": 36.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "BUFLOMEDIL",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "CAFFEINE",
+    "opposition": 14.0,
+    "support": 2.0,
+    "vetoed": 1,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "CAPECITABINE",
+    "opposition": 0.0,
+    "support": 4.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "CERITINIB",
+    "opposition": 10.0,
+    "support": 16.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "CHLORAMPHENICOL",
+    "opposition": 0.0,
+    "support": 3.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "COBIMETINIB",
+    "opposition": 0.0,
+    "support": 24.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "DAPSONE",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "DILTIAZEM",
+    "opposition": 4.0,
+    "support": 6.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "DIPYRIDAMOLE",
+    "opposition": 2.5,
+    "support": 10.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "ENCORAFENIB",
+    "opposition": 4.0,
+    "support": 34.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "ERLOTINIB",
+    "opposition": 9.5,
+    "support": 16.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "ETORICOXIB",
+    "opposition": 2.0,
+    "support": 25.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "FEXOFENADINE",
+    "opposition": 3.5,
+    "support": 4.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "FLUNISOLIDE",
+    "opposition": 2.0,
+    "support": 4.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "GEMFIBROZIL",
+    "opposition": 5.5,
+    "support": 6.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "HALCINONIDE",
+    "opposition": 2.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "METHACHOLINE",
+    "opposition": 0.0,
+    "support": 1.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "OLANZAPINE",
+    "opposition": 2.0,
+    "support": 10.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "OLAPARIB",
+    "opposition": 8.0,
+    "support": 11.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "OLMUTINIB",
+    "opposition": 2.0,
+    "support": 11.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "OSPEMIFENE",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "PALBOCICLIB",
+    "opposition": 0.0,
+    "support": 16.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "PRETOMANID",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "PROBUCOL",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "PYRAZINAMIDE",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "QUINESTROL",
+    "opposition": 0.0,
+    "support": 0.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "QUINIDINE",
+    "opposition": 1.0,
+    "support": 8.5,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "SULFINPYRAZONE",
+    "opposition": 0.0,
+    "support": 5.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  },
+  {
+    "drug": "TRAVOPROST",
+    "opposition": 3.0,
+    "support": 1.0,
+    "vetoed": 0,
+    "queries": 2,
+    "basis": "equal_depth_2_queries"
+  }
+]

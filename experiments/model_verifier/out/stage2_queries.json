@@ -1,0 +1,218 @@
+{
+  "ALPELISIB": {
+    "query": "(\"PIK3CA\" OR \"p110alpha\" OR \"PI3Kalpha\" OR \"phosphatidylinositol 3-kinase inhibitor\" OR \"BYL719\" OR \"BYL-719\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\") AND (mutation OR amplification OR \"copy number\" OR resistance OR \"combination therapy\" OR \"targeted therapy\" OR xenograft)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "AMANTADINE": {
+    "query": "(\"DRD2\" OR \"dopamine receptor D2\" OR \"dopamine receptor antagonist\" OR \"NMDA receptor\" OR \"glutamate receptor antagonist\" OR \"GRIN2A\" OR \"memantine\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\") AND (proliferation OR apoptosis OR migration OR \"tumor growth\" OR \"antitumor\" OR \"drug repurposing\" OR signaling)",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "AMLEXANOX": {
+    "query": "(\"FGF1\" OR \"fibroblast growth factor 1\" OR \"acidic FGF\" OR \"TBK1\" OR \"IKBKE\" OR \"IKK-epsilon\" OR \"histamine receptor\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung neoplasms\") AND (inhibitor OR antagonist OR targeting OR \"drug repurposing\" OR amlexanox)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "ARMODAFINIL": {
+    "query": "(\"modafinil\" OR \"armodafinil\" OR \"R-modafinil\" OR \"eugeroic\" OR \"wakefulness-promoting agent\") AND (cancer OR tumour OR tumor OR neoplasm OR carcinoma OR chemotherapy OR \"drug repurposing\" OR \"drug repositioning\" OR \"connectivity map\" OR cytotoxicity) AND (\"cancer-related fatigue\" OR \"oxidative stress\" OR \"reactive oxygen species\" OR mitochondrial OR \"cell cycle\" OR autophagy OR \"CYP3A4\" OR \"P-glycoprotein\" OR \"trace amine-associated receptor\" OR glutamate OR \"electron transport\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "BELINOSTAT": {
+    "query": "(\"HDAC1\" OR \"histone deacetylase 1\" OR \"histone deacetylase inhibitor\" OR \"HDAC inhibitor\" OR \"PXD101\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (apoptosis OR \"cell proliferation\" OR chemosensitization OR \"drug resistance\" OR xenograft)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "BENZBROMARONE": {
+    "query": "(\"ABCC1\" OR \"MRP1\" OR \"multidrug resistance-associated protein 1\" OR \"CLCN3\" OR \"ClC-3\" OR \"CFTR\" OR \"LRRC8A\" OR \"volume-regulated anion channel\" OR \"VRAC\" OR \"chloride channel blocker\" OR \"NPPB\" OR \"DIDS\" OR \"niflumic acid\") AND (\"lung adenocarcinoma\" OR LUAD OR \"lung cancer\" OR \"non-small cell lung cancer\") AND (\"drug efflux\" OR \"multidrug resistance\" OR chemoresistance OR cisplatin OR doxorubicin OR glutathione OR apoptosis OR \"cell volume\" OR migration OR \"tumor suppressor\" OR prognosis)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "BRIGATINIB": {
+    "query": "(\"ALK rearrangement\" OR \"ALK-positive\" OR \"EML4-ALK\" OR \"ALK fusion\" OR \"G1202R\" OR \"ALK resistance mutation\" OR \"EGFR T790M\") AND (\"next-generation ALK inhibitor\" OR \"ALK tyrosine kinase inhibitor\" OR \"crizotinib-resistant\" OR \"alectinib\" OR \"ceritinib\" OR \"lorlatinib\" OR \"osimertinib\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung\" OR NSCLC)",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "BUFLOMEDIL": {
+    "query": "(\"buflomedil\" OR \"doxazosin\" OR \"prazosin\" OR \"terazosin\" OR \"alfuzosin\" OR \"tamsulosin\" OR \"phenoxybenzamine\" OR \"alpha1-blocker\" OR \"alpha-blocker\") AND (\"drug repurposing\" OR \"drug repositioning\" OR antitumor OR antineoplastic OR antiproliferative OR cytotoxicity OR \"tumor growth\" OR \"cancer cell lines\" OR \"connectivity map\" OR \"high-throughput screen\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "CAFFEINE": {
+    "query": "(\"caffeine\" OR \"coffee consumption\" OR \"caffeinated beverages\" OR \"methylxanthine\" OR \"theophylline\" OR \"pentoxifylline\" OR \"istradefylline\" OR \"DPCPX\" OR \"8-cyclopentyl-1,3-dipropylxanthine\" OR \"adenosine A1 receptor\") AND (\"lung adenocarcinoma\" OR \"lung neoplasms\" OR \"NSCLC\" OR \"lung tumor\") AND (\"chemosensitization\" OR \"radiosensitization\" OR \"cisplatin\" OR \"paclitaxel\" OR \"gefitinib\" OR \"erlotinib\" OR \"epithelial-mesenchymal transition\" OR \"migration\" OR \"invasion\" OR \"metastasis\" OR \"xenograft\" OR \"cAMP/PKA signaling\" OR \"adenosine signaling\" OR \"tumor microenvironment\" OR \"immune evasion\" OR \"cohort study\" OR \"cancer risk\")",
+    "planned": true,
+    "n_new": 4,
+    "failure": ""
+  },
+  "CAPECITABINE": {
+    "query": "(\"capecitabine\" OR \"Xeloda\" OR \"tegafur\" OR \"UFT\" OR \"S-1\" OR \"uracil-tegafur\") AND (\"brain metastas*\" OR \"leptomeningeal\" OR \"metronomic\" OR \"maintenance therapy\" OR \"EGFR-TKI\" OR gefitinib OR erlotinib OR osimertinib OR pemetrexed OR \"synerg*\" OR \"drug combination\" OR \"chemoresistance\" OR \"TYMS polymorphism\" OR \"thymidylate synthase expression\" OR \"predictive biomarker\") AND (lung OR pulmonary OR \"adenocarcinoma of the lung\")",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "CERITINIB": {
+    "query": "(\"ceritinib\" OR \"LDK378\") AND (\"IGF-1R\" OR \"insulin receptor\" OR \"ROS1\" OR \"FAK\" OR \"kinase selectivity\" OR \"off-target\" OR \"polypharmacology\" OR \"drug combination\" OR \"synergy\" OR \"blood-brain barrier\" OR \"brain metastases\" OR \"P-glycoprotein\" OR \"pharmacokinetics\" OR \"ASCEND\" OR \"crizotinib-resistant\")",
+    "planned": true,
+    "n_new": 5,
+    "failure": ""
+  },
+  "CHLORAMPHENICOL": {
+    "query": "(\"CD55\" OR \"decay-accelerating factor\" OR \"decay accelerating factor\" OR \"DAF antigen\" OR \"complement regulatory protein\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\" OR A549) AND (\"complement-dependent cytotoxicity\" OR \"complement activation\" OR \"immune evasion\" OR \"tumor progression\" OR \"prognosis\" OR \"chemoresistance\" OR \"cancer stem cell\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "COBIMETINIB": {
+    "query": "(\"cobimetinib\" OR \"GDC-0973\" OR \"XL518\" OR \"MEK1 inhibition\" OR \"MAP2K1 mutation\" OR \"MEK inhibitor combination\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC) AND (\"EGFR-mutant\" OR osimertinib OR erlotinib OR \"EGFR-TKI resistance\" OR \"BRAF V600E\" OR \"PI3K/AKT\" OR \"immune checkpoint\" OR \"PD-L1\" OR atezolizumab OR \"acquired resistance\")",
+    "planned": true,
+    "n_new": 6,
+    "failure": ""
+  },
+  "DAPSONE": {
+    "query": "(\"DHFR\" OR \"dihydrofolate reductase\" OR \"antifolate\" OR \"folate metabolism\" OR \"one-carbon metabolism\" OR \"thymidylate synthase\" OR \"methotrexate\" OR \"pemetrexed\") AND (\"lung adenocarcinoma\" OR \"LUAD\" OR \"non-small cell lung cancer\") AND (\"expression\" OR \"prognosis\" OR \"inhibitor\" OR \"drug resistance\" OR \"drug repurposing\" OR \"antiproliferative\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "DILTIAZEM": {
+    "query": "(\"diltiazem\" OR \"benzothiazepine\" OR \"calcium channel blockers\"[MeSH] OR \"antihypertensive drug use\") AND (cancer OR tumor OR tumour OR neoplasm OR carcinoma) AND (\"drug repurposing\" OR \"repositioning\" OR \"P-glycoprotein\" OR \"multidrug resistance\" OR \"chemosensitization\" OR \"cisplatin sensitivity\" OR \"cancer risk\" OR \"cohort study\" OR \"pharmacoepidemiology\" OR \"overall survival\" OR \"antitumor activity\" OR \"epithelial-mesenchymal transition\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "DIPYRIDAMOLE": {
+    "query": "(\"adenosine deaminase\" OR ADA OR \"phosphodiesterase inhibit*\" OR PDE5 OR \"cyclic AMP signaling\" OR \"cGMP\" OR \"adenosine A2A receptor\" OR \"adenosine signaling\" OR CD73 OR NT5E) AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\" OR \"lung cancer\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "ENCORAFENIB": {
+    "query": "(\"BRAF\" AND (\"non-V600\" OR \"non-V600E\" OR \"class II\" OR \"class III\" OR \"atypical BRAF mutation\" OR \"BRAF fusion\" OR \"RAF dimer\" OR \"dimerization\" OR \"paradoxical activation\" OR \"pan-RAF inhibitor\")) AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (encorafenib OR binimetinib OR \"RAF inhibitor\" OR preclinical OR xenograft OR \"patient-derived\")",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "ERLOTINIB": {
+    "query": "(\"EGFR\" OR \"epidermal growth factor receptor\") AND (\"EGFR-TKI\" OR \"tyrosine kinase inhibitor\" OR gefitinib OR afatinib OR osimertinib) AND (\"EGFR mutation\" OR \"exon 19 deletion\" OR \"L858R\" OR \"T790M\" OR \"acquired resistance\" OR \"EGFR signaling\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "ETORICOXIB": {
+    "query": "(\"PTGS2\" OR \"COX-2\" OR \"cyclooxygenase-2\" OR \"prostaglandin E2\") AND (\"lung adenocarcinoma\" OR NSCLC OR \"non-small cell lung cancer\") AND (inhibitor OR coxib OR celecoxib OR \"selective COX-2 inhibition\" OR chemoprevention OR \"tumor growth\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "FEXOFENADINE": {
+    "query": "(\"antihistamine\" OR \"antihistamines\" OR \"H1 receptor antagonist\" OR \"H1-antihistamine\" OR terfenadine OR loratadine OR desloratadine OR cetirizine OR astemizole OR clemastine OR ebastine OR \"histamine signaling\") AND (\"lung cancer\" OR \"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung neoplasms\"[MeSH]) AND (\"drug repurposing\" OR repositioning OR survival OR \"cancer risk\" OR epidemiology OR cohort OR \"immune checkpoint\" OR immunotherapy OR \"tumor microenvironment\" OR chemoresistance OR \"multidrug resistance\" OR \"P-glycoprotein\" OR metastasis OR \"epithelial-mesenchymal transition\")",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "FLUNISOLIDE": {
+    "query": "(\"flunisolide\" OR \"inhaled corticosteroid\" OR \"inhaled corticosteroids\" OR budesonide OR fluticasone OR ciclesonide OR beclomethasone) AND (\"cytochrome P450\" OR CYP3A4 OR CYP1A1 OR CYP1B1 OR CYP2C9 OR \"drug metabolism\" OR \"drug-drug interaction\" OR chemoprevention OR \"tumor suppression\" OR \"cancer risk\") AND (lung OR pulmonary OR bronchial OR \"airway epithelium\" OR \"lung adenocarcinoma\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "GEMFIBROZIL": {
+    "query": "(\"LPL\" OR \"lipoprotein lipase\" OR \"PPARalpha\" OR \"PPAR alpha\" OR \"fibrate\" OR \"fenofibrate\" OR \"bezafibrate\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\") AND (\"lipid metabolism\" OR \"fatty acid uptake\" OR proliferation OR apoptosis OR prognosis OR \"tumor growth\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "HALCINONIDE": {
+    "query": "(\"halcinonide\" OR \"clobetasol\" OR \"fluocinonide\" OR \"topical corticosteroid\" OR \"glucocorticoid\" OR \"NR3C1\" OR \"glucocorticoid receptor\") AND (\"drug repurposing\" OR \"drug repositioning\" OR \"connectivity map\" OR \"CMap\" OR \"high-throughput screening\" OR \"PRISM\" OR \"pharmacogenomic screen\" OR \"cancer cell line encyclopedia\" OR \"transcriptomic signature\" OR \"prognostic biomarker\" OR \"expression prognosis\" OR \"tumor microenvironment\" OR \"immune checkpoint\" OR \"immunotherapy response\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR \"lung cancer\" OR LUAD)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "METHACHOLINE": {
+    "query": "(\"CHRM2\" OR \"M2 muscarinic receptor\" OR \"muscarinic M2\" OR \"methacholine challenge\" OR \"bronchial hyperresponsiveness\" OR \"airway hyperresponsiveness\") AND (\"lung adenocarcinoma\" OR \"lung cancer\" OR \"lung neoplasms\" OR \"tumor\") AND (expression OR polymorphism OR prognosis OR risk OR \"cell proliferation\" OR apoptosis OR \"cAMP\" OR \"Gi protein\" OR cohort)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "OLANZAPINE": {
+    "query": "(\"ADRA1A\" OR \"alpha-1 adrenergic receptor\" OR \"adrenergic receptor antagonist\" OR \"dopamine receptor antagonist\" OR \"DRD2\" OR \"serotonin receptor antagonist\" OR \"HTR2A\" OR \"antipsychotic\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\") AND (proliferation OR apoptosis OR \"tumor growth\" OR metastasis OR repurposing)",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "OLAPARIB": {
+    "query": "(\"PARP1\" OR \"PARP-1\" OR \"poly(ADP-ribose) polymerase\" OR \"PARP inhibitor\" OR \"PARP inhibition\" OR \"synthetic lethality\" OR \"homologous recombination deficiency\" OR \"DNA damage repair\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung\" OR NSCLC OR \"lung neoplasms\")",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "OLMUTINIB": {
+    "query": "(\"Bruton's tyrosine kinase\" OR \"Bruton tyrosine kinase\" OR BTK OR \"BTK inhibitor\" OR ibrutinib OR acalabrutinib OR zanubrutinib) AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung carcinoma\") AND (\"drug repurposing\" OR repositioning OR \"off-target\" OR \"kinase selectivity\" OR \"kinome profiling\" OR \"tumor microenvironment\" OR \"cell proliferation\" OR \"xenograft\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "OSPEMIFENE": {
+    "query": "(\"ospemifene\" OR \"deaminohydroxytoremifene\" OR \"FC-1271a\" OR \"FC1271a\" OR fispemifene OR \"triphenylethylene\" OR \"triphenylethylenes\") AND (pharmacokinetics OR pharmacodynamics OR metabolism OR \"CYP3A4\" OR \"drug interaction\" OR bioavailability OR \"tissue selectivity\" OR \"tissue-selective\" OR antitumor OR antineoplastic OR anticancer OR \"cell growth\" OR cytotoxicity OR \"estrogen agonist\" OR \"estrogen antagonist\" OR \"ERalpha binding\" OR \"receptor binding affinity\" OR carcinogenicity OR \"cancer risk\" OR safety OR \"clinical trial\" OR repurposing)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "PALBOCICLIB": {
+    "query": "(\"PD-0332991\" OR \"PD 0332991\" OR \"Ibrance\" OR \"CDK6\" OR \"CDK4/6 inhibition\") AND (resistance OR \"acquired resistance\" OR \"combination therapy\" OR synergy OR \"EGFR-TKI\" OR osimertinib OR erlotinib OR \"KRAS G12C\" OR sotorasib OR \"MEK inhibitor\" OR trametinib OR \"immune checkpoint\" OR \"PD-L1\" OR xenograft OR \"patient-derived\") AND (lung OR \"non-small cell lung\" OR NSCLC OR adenocarcinoma)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "PRETOMANID": {
+    "query": "(\"FASN\" OR \"fatty acid synthase\" OR \"de novo lipogenesis\" OR \"lipid metabolism reprogramming\" OR \"ACACA\" OR \"SREBP-1\" OR \"palmitate synthesis\" OR \"FASN inhibitor\" OR \"orlistat\" OR \"TVB-2640\" OR \"cerulenin\" OR \"C75\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR NSCLC OR \"lung cancer\") AND (\"drug repurposing\" OR \"therapeutic target\" OR \"tumor growth\" OR \"proliferation\" OR \"apoptosis\" OR \"S-nitrosylation\" OR \"nitric oxide\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "PROBUCOL": {
+    "query": "((\"probucol\" OR \"succinobucol\" OR \"AGI-1067\" OR \"probucol derivative\" OR \"probucol analog\") AND (cancer OR tumor OR tumour OR neoplasm OR carcinoma OR antitumor OR \"drug repurposing\" OR chemoresistance OR chemosensitization OR xenograft OR angiogenesis OR \"epithelial-mesenchymal transition\" OR \"cancer stem cell\")) OR ((\"ABCA1\" OR \"ABCG1\" OR \"ApoA-I\" OR \"HDL\" OR \"LXR\" OR \"liver X receptor\" OR \"lipid raft\" OR \"cholesterol metabolism\") AND (cancer OR tumor OR tumour OR carcinoma) AND (prognosis OR \"overall survival\" OR \"immune microenvironment\" OR \"tumor-associated macrophage\" OR migration OR invasion OR \"drug resistance\"))",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "PYRAZINAMIDE": {
+    "query": "(\"fatty acid synthase\" OR FASN OR \"de novo lipogenesis\" OR \"fatty acid synthesis\" OR \"lipid metabolism\" OR ACACA OR \"acetyl-CoA carboxylase\" OR SCD1 OR SREBP1 OR cerulenin OR orlistat OR C75 OR TVB-2640 OR \"FASN inhibitor\") AND (\"lung adenocarcinoma\" OR LUAD OR NSCLC OR \"non-small cell lung cancer\") AND (apoptosis OR proliferation OR \"tumor growth\" OR metastasis OR chemoresistance OR \"drug repurposing\" OR xenograft)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "QUINESTROL": {
+    "query": "(\"quinestrol\" OR \"ethinyl estradiol 3-cyclopentyl ether\" OR \"estrogen receptor agonist\" OR \"high-dose estrogen\" OR \"estrogen-induced apoptosis\" OR \"hormone replacement therapy\") AND (cancer OR carcinoma OR tumor OR antitumor OR \"growth inhibition\" OR cytotoxicity OR \"drug repurposing\" OR \"drug repositioning\" OR \"connectivity map\" OR \"gene expression signature\" OR prognosis OR survival) AND (\"ESR1\" OR \"estrogen receptor\" OR lung)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "QUINIDINE": {
+    "query": "(\"KCNA5\" OR \"Kv1.5\" OR \"Kv1.5 channel\" OR \"voltage-gated potassium channel\" OR \"potassium channel blocker\" OR \"sodium channel blocker\") AND (\"lung adenocarcinoma\" OR \"non-small cell lung cancer\" OR \"lung carcinoma\" OR \"tumor proliferation\" OR \"cancer cell apoptosis\" OR \"tumor progression\")",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  },
+  "SULFINPYRAZONE": {
+    "query": "(\"ABCC1\" OR \"MRP1\" OR \"multidrug resistance-associated protein 1\") AND (sulfinpyrazone OR probenecid OR \"MK-571\" OR benzbromarone OR \"uricosuric\" OR \"glutathione conjugate\" OR \"GSH efflux\" OR \"leukotriene C4\") AND (inhibit* OR modulat* OR \"resistance reversal\" OR chemosensitiz*) AND (\"lung adenocarcinoma\" OR \"non-small cell lung\" OR NSCLC OR A549 OR \"lung carcinoma\" OR doxorubicin OR etoposide OR vincristine)",
+    "planned": true,
+    "n_new": 7,
+    "failure": ""
+  },
+  "TRAVOPROST": {
+    "query": "(\"travoprost\" OR \"travoprost free acid\" OR \"tafluprost\" OR \"unoprostone\" OR \"prostaglandin F2alpha analog\" OR \"prostaglandin analogue\" OR \"prostanoid receptor agonist\" OR \"PTGER2\" OR \"EP2 receptor\" OR \"EP4 receptor\") AND (\"drug repurposing\" OR \"drug repositioning\" OR \"high-throughput screening\" OR \"antiproliferative\" OR \"cytotoxicity\" OR \"cell viability\" OR \"chemoprevention\" OR \"cancer risk\" OR \"epithelial-mesenchymal transition\" OR \"angiogenesis\" OR \"tumor microenvironment\" OR \"immune evasion\" OR \"cyclooxygenase-2\" OR \"prostaglandin signaling\") AND (cancer OR carcinoma OR tumor OR tumour OR adenocarcinoma OR lung OR pulmonary)",
+    "planned": true,
+    "n_new": 8,
+    "failure": ""
+  }
+}
