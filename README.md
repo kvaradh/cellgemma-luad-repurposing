@@ -2,16 +2,9 @@
 
 **Kavin Varadharajulu** (sole author)
 
-Most approved drugs have never been put on lung adenocarcinoma cells and
-sequenced, so the standard way of finding a repurposing candidate, matching a
-drug's measured effect on gene activity against the disease's, cannot score them
-at all. I built a pipeline that predicts those effects instead, screened all
-2,201 approved small molecules against KRAS-driven lung adenocarcinoma, and put
-the 36 it shortlisted through a literature agent that must verify a paper before
-it may cite it. The predictions do carry drug-specific information, and less of
-it than the headline suggests: they beat a predictor blind to which drug was
-applied by a median of 0.051 on a 0 to 1 scale, and lose to it outright on a
-third of compounds.
+This project looks for approved drugs that could be repurposed for KRAS-driven lung adenocarcinoma. The usual approach, signature reversal, needs a drug's effect on gene activity to be measured first, and about a third of the 2,201 approved drugs I screened have no match in the largest public datasets. Google's CellGemma predicts that effect from a drug's structure alone, so I built a pipeline around it and screened all 2,201. Scoring by reversal turned out to be close to random, on real measurements as well as predicted ones, so I kept it as a small part of the score and chose 36 candidates, each with a different mechanism. I then built an agent in LangGraph to check each one against the published literature, and it can only cite papers it has verified.
+
+To test the predictions, I compared them with lab measurements for 372 drugs. For a typical drug, the model got the direction of 89% of gene changes right. A simple baseline that gives every drug the same answer got 84%, so knowing the drug adds only about 5 points, and on a third of the drugs the model did worse than the baseline. CellGemma was also trained on this dataset, so its accuracy on new drugs could be lower.
 
 Built with Python, [CellGemma](https://huggingface.co/google/cellgemma-e4b),
 LangGraph and the Anthropic API, RDKit, PubMed and Europe PMC, Claude Code, and
