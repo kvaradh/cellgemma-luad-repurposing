@@ -1,6 +1,6 @@
 # Evaluating CellGemma for drug repurposing in lung adenocarcinoma
 
-**Kavin Varadharajulu** (sole author)
+
 
 I built a computational screen using CellGemma to look for approved drugs worth testing in KRAS-driven lung adenocarcinoma. I screened 2,201 small molecules by predicting how each would change gene expression in an A549 lung cancer cell line. Of those, 905 had enough overlap with the tumor's gene expression signature to score, and I shortlisted 36 compounds across distinct mechanisms, capping the list there to keep literature API costs manageable.
 
