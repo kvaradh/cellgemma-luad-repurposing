@@ -1,5 +1,7 @@
 # CellGemma LUAD repurposing screen
 
+[![tests](https://github.com/kvaradh/cellgemma-luad-repurposing/actions/workflows/tests.yml/badge.svg)](https://github.com/kvaradh/cellgemma-luad-repurposing/actions/workflows/tests.yml)
+
 **Kavin Varadharajulu** (sole author)
 
 Most approved drugs have never been put on lung adenocarcinoma cells and
