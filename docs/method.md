@@ -1396,22 +1396,30 @@ set** instead (`cellgemma_screen/selection.py`,
   hand check that found IL6ST down in 24 of 30 draws and this score are looking
   at different mechanisms, and only the hand check is looking at the relevant
   one.
-- **The 36 were not reselected.** `results/submitted_1000/FINAL_candidates.csv` is untouched,
-  and whether these scores would have changed the shortlist cannot be known
-  without rerunning selection, which belongs on a post-submission branch rather
-  than being asserted either way tonight.
-- **In the delivered run two of those four weights decided nothing.** Coherence
-  needs pathway gene sets passed with `--pathways` and the genotype term needs
-  `--genotype`; `scripts/freeze.sh` passes neither, so `coherence` is 0.0 and
-  `genotype_delta` is empty in all 36 rows of
-  `results/submitted_1000/FINAL_candidates.csv`. `_normalise` maps a flat column to 0.5 for
+- **The 36 were not reselected when this measurement was taken.** Selection has
+  since been rerun over the completed screen, and the answer is that the
+  shortlist changes substantially: 8 of the 36 survive. The comparison that
+  isolates the code from the data is in
+  [results.md](results.md#how-much-of-this-shortlist-is-the-selector-and-how-much-the-data).
+- **In the submitted run two of those four weights decided nothing**, and
+  coherence is live again in the completed screen, spanning 0.0 to 1.0 across 26
+  distinct values. The cause of the zeros was **not** the missing `--pathways`
+  flag, which is the explanation this file used to give: `scripts/freeze.sh`
+  still passes no `--pathways` and the full run has live coherence anyway,
+  because `expected_genes` falls back to the curated target symbols and needs no
+  gene-set file. The actual cause is named in `coherence()`'s own docstring,
+  which is that it was handed `scoring.signed_ranking`, whose entries are bare
+  gene names carrying direction by position, so every entry read as
+  up-regulated and the score was silently 0.0 for every compound. The genotype
+  term does need `--genotype`, which `freeze.sh` does not pass, so
+  `genotype_delta` is empty in all 36 rows of both shortlists. `_normalise` maps a flat column to 0.5 for
   every compound, which is the right behaviour for an input carrying no
   information in this batch, and the consequence is that 65% of the weight
   entered as the same constant for every candidate. The ordering came from
   stability at 0.20, connectivity at 0.15 and the generic-response discount,
   with `sign_consistency` a constant 1.0 as recorded below, so stability was its
   IQR half alone. The code computes all four; this run did not supply the inputs
-  for two of them, and the honest description of the delivered shortlist is a
+  for two of them, and the honest description of the submitted shortlist is a
   two-input score inside hard diversity constraints.
 - **The connectivity cap was bypassed, not breached.** The declared weight
   stayed at 0.15 and `select()` raises above `CONNECTIVITY_WEIGHT_CAP = 0.25`,
@@ -1675,28 +1683,49 @@ at all. The scorer now says that instead.
 
 ### What the shortlist actually found
 
-The screen was frozen at **1,000 of the discovery library's 2,201 compounds
-(45%)**, of which **418 were rankable**, and the evidence agent ran over the
-whole shortlist. **All 36 candidates were assessed, with zero `ERROR` rows** --
-four were lost to Europe PMC and recovered by a rerun, which is the journal and
-the resume doing exactly what they were built for.
+The screen has run to completion over **all 2,201 compounds in the discovery
+library**, of which **905 were rankable**, and the evidence agent ran over the
+whole shortlist. All 36 candidates were assessed, with zero `ERROR` rows and
+**175 verified citations**, none fabricated.
 
 | Verdict | n | Compounds |
 |---|---:|---|
-| STRONG | 3 | erlotinib (2 citations), binimetinib (5), selinexor (3) |
-| PLAUSIBLE | 4 | alpelisib (2), fexofenadine (3), saquinavir (1), bazedoxifene (2) |
-| WEAK | 3 | dipyridamole, norepinephrine, vorinostat (1 each) |
-| INSUFFICIENT_EVIDENCE | 26 | the rest |
+| STRONG | 6 | encorafenib (9 citations), ceritinib (11), erlotinib (8), olmutinib (7), palbociclib (8), brigatinib (8) |
+| PLAUSIBLE | 13 | alpelisib, amlexanox, belinostat, caffeine, chloramphenicol, cobimetinib, diltiazem, dipyridamole, etoricoxib, fexofenadine, olaparib, quinidine, sulfinpyrazone |
+| WEAK | 6 | amantadine, benzbromarone, dapsone, gemfibrozil, methacholine, olanzapine |
+| INSUFFICIENT_EVIDENCE | 11 | armodafinil, buflomedil, capecitabine, flunisolide, halcinonide, ospemifene, pretomanid, probucol, pyrazinamide, quinestrol, travoprost |
 
-**The result, stated as a result, not a shortfall: of 36 mechanistically
-distinct candidates drawn from 1,000 screened compounds, 3 have strong published
-support, 7 have some, and 26 have essentially none. For most of the shortlist
-there is no published evidence either way** -- not evidence against, an absence
-of evidence -- **which is the reason the next step is dosing cells rather than
+**The result, stated as a result and not a shortfall: of 36 mechanistically
+distinct candidates drawn from a complete screen of 2,201 approved drugs, 6 have
+strong published support, 19 have some, and 11 have essentially none. For those
+11 there is no published evidence either way**, not evidence against but an
+absence of evidence, **which is the reason the next step is dosing cells and not
 reading more papers.** A repurposing shortlist that came back mostly
 well-supported would mean the selector had rediscovered the textbook.
 
+The earlier shortlist, drawn from the first 1,000 compounds and reported as
+3 / 7 / 26, is in `results/submitted_1000/` and is kept for the turnover
+comparison. **Only 8 of those 36 survive the full run**, and holding the
+418-compound pool fixed while changing only the selection code keeps 22 of 36, so
+the code change and the extra screening contributed about equally. The full
+decomposition, and the robustness arms that were run against that earlier
+shortlist, are in [results.md](results.md#the-superseded-shortlist-and-the-arms-that-were-run-on-it).
+
 #### What STRONG means here, and what it does not
+
+**The whole strong tier is drugs already in oncology.** All six are cancer drugs,
+five hold a United States approval (olmutinib does not), four of those five are
+approved for lung cancer, and **none matches A549's genotype**: every citation
+naming a genotype names BRAF V600E, EGFR-mutant or ALK-rearranged disease, while
+A549 is KRAS G12S. Encorafenib now holds an approval in metastatic BRAF V600E
+NSCLC with a limitation of use against wild-type BRAF, so it is not repurposing
+at all; palbociclib is the only one of the six with no lung indication and is the
+weakest under the subject-heading audit, at 1 passing citation of 8. This is the
+concrete reason the selector may not reward published evidence: a term that did
+so would turn a repurposing screen into a detector of drugs already in use.
+
+The three strong verdicts of the submitted run are read individually below, and
+the general point they establish applies unchanged to the six above.
 
 **STRONG means "there is strong published literature about this drug in lung
 cancer". It does not mean "good bet in this cell line", and the difference
@@ -1848,8 +1877,9 @@ extrapolation however it is dressed up.
 
 ### Selectivity is missing for most of the screen
 
-**Measured on the frozen run: only 52 of the 418 rankable compounds (12%) have
-a selectivity value at all**, every panel column (`brca`, `kirc`, `lihc`,
+**Measured on the submitted run, whose rankable pool is the one committed in
+full: only 52 of the 418 rankable compounds (12%) have a selectivity value at
+all**, every panel column (`brca`, `kirc`, `lihc`,
 `prad`, `thca`) is blank for the other 366. Both positive controls, erlotinib
 and alectinib, are among the blanks, so **the sanity check is available and its
 answer is that it cannot be performed.** Only **4 of the 36 selected

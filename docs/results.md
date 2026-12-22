@@ -1126,15 +1126,135 @@ included, is weaker than it looks.
 
 ---
 
-## The frozen run, and what the shortlist found
+## The completed screen, and what the shortlist found
 
 Everything above is about whether the method works. This is what came out of the
-end of it, on the run that was submitted.
+end of it. The screen has since run to completion, so the result below is the
+full library; the shortlist that was submitted in December, drawn from the first
+1,000 compounds, is kept in `results/submitted_1000/` and is treated here as the
+superseded run it is compared against.
 
 ### Provenance
 
-The screen was frozen at **1,000 of the discovery library's 2,201 compounds, 
-45%**, and every number below recomputes from the committed tables. The run is
+The screen covers **all 2,201 compounds in the discovery library**, so it is a
+complete screen and no longer a sample of one. Every number below recomputes
+from `results/full2201/candidates.csv`. The run is named by its inputs rather
+than by a commit hash, which breaks on any later rebase: the library is
+`data/library_discovery.csv`, shuffled with seed `20261215`;
+`library_hub.parquet` (2,427 rows) supplies annotation only and the screen never
+reads it. The funnel:
+
+| Step | n | |
+|---|---:|---|
+| screened | 2,201 | the whole discovery library, complete |
+| rankable | 905 | **1,296 excluded (59%)**, too few signature genes named to be scored at all |
+| selected | 36 | across **36 mechanism classes and 36 scaffolds** |
+
+The 59% exclusion is a finding about the method's reach and not a pipeline
+wrinkle. An excluded compound is never scored as a zero: `connectivity()` returns
+`NaN`, the row is dropped before ranking, and `select()` cannot see it. The rate
+was 58% at 1,000 compounds and 59% at 2,201, so it is a stable property of the
+library and not an artefact of where the screen happened to stop.
+
+Three further properties of the set, all printed rather than inferred:
+
+- The shortlist is **4% of the 905 rankable compounds**, a real selection.
+- **25 of the 36 picks came from a mechanism class with more than one
+  candidate**, where the coherence, genotype and stability weighting decided
+  something. The other 11 were the only candidate in their class, so the
+  diversity constraint placed them and the scoring had no say.
+- **Only 17 of the 36 oppose the disease signature at all**, which is the
+  direction a reversal candidate is supposed to have. This is the shortlist's own
+  statement that reversal is not what selected it, and it follows from the
+  measured near-random ranking rather than contradicting it.
+
+Pathway coherence is live in this run, spanning **0.0 to 1.0 across 26 distinct
+values**, where the submitted run's table carried exactly 0.0 in all 36 rows.
+`genotype_delta` is still empty in all 36, so of the four declared inputs three
+vary and one does not.
+
+### The verdicts
+
+All 36 assessed, zero `ERROR` rows, **175 verified citations** and zero
+fabricated ones.
+
+| Verdict | n | Compounds |
+|---|---:|---|
+| STRONG | 6 | encorafenib (9 citations), ceritinib (11), erlotinib (8), olmutinib (7), palbociclib (8), brigatinib (8) |
+| PLAUSIBLE | 13 | alpelisib, amlexanox, belinostat, caffeine, chloramphenicol, cobimetinib, diltiazem, dipyridamole, etoricoxib, fexofenadine, olaparib, quinidine, sulfinpyrazone |
+| WEAK | 6 | amantadine, benzbromarone, dapsone, gemfibrozil, methacholine, olanzapine |
+| INSUFFICIENT_EVIDENCE | 11 | armodafinil, buflomedil, capecitabine, flunisolide, halcinonide, ospemifene, pretomanid, probucol, pyrazinamide, quinestrol, travoprost |
+
+**Of 36 mechanistically distinct candidates drawn from a complete screen of 2,201
+approved drugs, 6 have strong published support, 19 have some, and 11 have
+essentially none.** The 11 are an *absence* of published evidence and not
+evidence against: for those compounds the literature does not answer the question
+either way, which is the state in which the next step is dosing cells.
+
+**The strong tier is made entirely of drugs already in oncology**, and that is
+the most important thing to know about it. All six are cancer drugs, five hold a
+United States approval (olmutinib does not), and four of those five are approved
+for lung cancer. **None matches A549's genotype**: every citation naming a
+genotype names BRAF V600E, EGFR-mutant or ALK-rearranged disease, while A549 is
+KRAS G12S with no EGFR, BRAF or ALK variant listed. So a strong verdict here
+means strong published literature about the drug in lung cancer, not a good bet
+in the cell line that was screened, and it is the reason the selector is not
+allowed to reward published evidence: a term that did so would turn a repurposing
+screen into a detector of drugs already in use. Encorafenib is the clearest case,
+since it now holds an approval in metastatic BRAF V600E NSCLC with a limitation
+of use against wild-type BRAF, which makes it not repurposing at all. Palbociclib
+is the only one of the six with no lung indication, and it is also the weakest
+under the subject-heading audit, with 1 passing citation of 8. The audit is in
+[`experiments/mesh_audit/RESULTS.md`](../experiments/mesh_audit/RESULTS.md).
+
+One `INSUFFICIENT_EVIDENCE` verdict has a named cause rather than an absence
+behind it. **Capecitabine's own round-one query returns 116 records, including
+all nine phase II trials of capecitabine combinations in advanced NSCLC, and the
+agent kept the first eight.** An eight-record page size discarded the trial
+literature. Of the other ten, six are real absences with nothing indexed
+anywhere, and three (armodafinil, probucol, pyrazinamide) return records that do
+not bear on the question at all.
+
+### How much of this shortlist is the selector and how much the data
+
+Only **8 of the 36 submitted candidates survive the full run**: alpelisib,
+armodafinil, buflomedil, dipyridamole, erlotinib, fexofenadine, olanzapine and
+sulfinpyrazone. That is a large turnover for a screen that merely got longer, so
+it was decomposed by experiment. Running the current selection code against the
+frozen 418-compound pool, holding the compounds fixed and changing only the code,
+keeps **22 of 36**, a figure read back from the cluster run rather than
+recomputed from a clone. So the code change alone replaced 14 candidates and
+screening the remaining 1,201 compounds replaced a further 14, and neither
+explains the turnover by itself.
+
+The operative code change is the pathway-coherence fix. With coherence dead at
+exactly 0.0 for every compound, `_normalise` mapped the column to a constant 0.5
+and 40% of the declared weight could not order anything; with it live across 26
+values that weight does real work, and compounds whose curated annotation
+retrieves nothing now score at the floor instead of at the middle. Bazedoxifene
+is the worked example, in [candidate_case.md](candidate_case.md), which carries a
+superseded banner for exactly this reason.
+
+One limit of the selector is worth stating plainly: **it writes no account of why
+it rejected anything.** 905 compounds were scored and 36 selected, and the
+rejection file comes out holding a single newline, so why a given compound was
+not seated cannot be recovered from the outputs. Two separate attempts to explain
+individual exclusions both had to reason from the selection code rather than from
+a record.
+
+### The superseded shortlist, and the arms that were run on it
+
+Everything from here to the end of this section is about the **36 candidates
+chosen from the first 1,000 compounds**, which was the submitted result and is
+now superseded by the shortlist above. It is kept because the robustness arms
+below were paid for and run against it, and because the comparison with it is
+what separates the selector's contribution from the data's.
+
+#### Provenance of the submitted run
+
+The submitted run was frozen at **1,000 of the discovery library's 2,201
+compounds, 45%**, and every number below recomputes from the committed tables in
+`results/submitted_1000/`. The run is
 named by its inputs rather than by a commit hash, which breaks on any later
 rebase: the library is `data/library_discovery.csv`, shuffled with
 seed `20261215`; `library_hub.parquet` (2,427 rows) supplies annotation only and
@@ -1147,11 +1267,9 @@ for that run:
 | rankable | 418 | **582 excluded (58%)**, too few signature genes named to be scored at all |
 | selected | 36 | across **36 mechanism classes and 36 scaffolds** |
 
-The 58% exclusion is a finding about the method's reach, not a pipeline
-wrinkle, and it is worse than the benchmark arm's 41% because the discovery
-library is mostly non-oncology drugs that barely move these genes. An excluded
-compound is never scored as a zero, `connectivity()` returns `NaN`, the row is
-dropped before ranking, and `select()` cannot see it.
+The 58% exclusion rate is the same property the completed screen measures at
+59%, and it is worse than the benchmark arm's 41% because the discovery library
+is mostly non-oncology drugs that barely move these genes.
 
 Two further properties of the set, both printed rather than inferred:
 
@@ -1169,14 +1287,14 @@ Two further properties of the set, both printed rather than inferred:
   ranking is the thing this project showed to be at chance, and the runner
   prints it beside the set so the disagreement is a number rather than a claim.
 
-**Erlotinib, one of the two positive controls, is in the frozen set and is
+**Erlotinib, one of the two positive controls, is in the submitted set and is
 unscorable on selectivity**; alectinib, the other, is among the rankable 418 and
 in the same state. So the panel-based sanity check is
 available and its answer is that it cannot be performed, see
 [docs/method.md](method.md#selectivity-is-missing-for-most-of-the-screen). The
 candidate selection does not read that column, so the 36 are unaffected.
 
-### The verdicts
+#### The verdicts
 
 All 36 assessed, **zero `ERROR` rows**. Four candidates were lost to Europe PMC
 during the pass and recovered by a rerun, which is what the journalling and the
@@ -1190,14 +1308,16 @@ resume exist for: the second run paid only for the four.
 | INSUFFICIENT_EVIDENCE | 26 | |
 
 **Of 36 mechanistically distinct candidates drawn from 1,000 screened
-compounds, 3 have strong published support, 7 have some, and 26 have
-essentially none.** The 26 are an *absence* of published evidence, not evidence
-against: for most of the shortlist the literature does not answer the question
-either way, which is exactly the state in which the next step is dosing cells.
-A shortlist that came back mostly well-supported would mean the selector had
-rediscovered the textbook, and would be the worse outcome.
+compounds, 3 had strong published support, 7 had some, and 26 had essentially
+none.** The 26 were an *absence* of published evidence and not evidence against,
+the same way the completed screen's 11 are. A shortlist that came back mostly
+well-supported would mean the selector had rediscovered the textbook, and would
+be the worse outcome. The completed screen returns a higher strong tier, 6
+against 3, and the composition of that tier is why: it is made entirely of
+oncology drugs, which is a fact about what the literature holds and not about
+what the screen found.
 
-### The same 36 candidates, run again on PubMed
+#### The same 36 candidates, run again on PubMed
 
 Europe PMC spent hours of the final evening returning 503, so a second retrieval
 backend was built and the whole pass was rerun on it, all 36 candidates, paired
@@ -1232,11 +1352,13 @@ of the literature than the other. It is the fraction of retrieved records that
 clears the same verification rule, and that fraction differs fourfold with
 identical verification code running on both sides.
 
-The delivered 3 / 7 / 26 remains the project's result. It is the arm with a
-complete dossier, a journal recording every assessment, and a named index behind
-every citation, and the PubMed arm sits beside it as a robustness check rather
-than a replacement. Read together, the pair measures this project's own
-instrument rather than reporting a better hit rate.
+Within the submitted run the delivered 3 / 7 / 26 was the reported figure. It
+was the arm with a complete dossier, a journal recording every assessment, and a
+named index behind every citation, and the PubMed arm sat beside it as a
+robustness check rather than a replacement. Read together, the pair measures this
+project's own instrument rather than reporting a better hit rate. The completed
+screen's 6 / 13 / 6 / 11 was run on PubMed throughout, so it carries the higher
+pass rate by construction and is not comparable to the 26 without saying so.
 
 **Eleven of the 36 verdicts moved and every one of them moved upward**, each
 tracking a rise in its own verified citation count. That is worth separating
@@ -1276,7 +1398,7 @@ results ranked by relevance. If that is the cause, the two arms differ in which
 records reach the verifier at all, and they were never a clean comparison of two
 indexes. Testing it needs one flag and a working Europe PMC.
 
-### STRONG means strong *literature*, not a good bet
+#### STRONG means strong *literature*, not a good bet
 
 The three STRONG verdicts need reading individually, and in two of the three the
 dossier's caveat field is more informative than the verdict.
@@ -1321,7 +1443,7 @@ proposal. The two that survive that filter, bazedoxifene and saquinavir, are
 argued through in [candidate_case.md](candidate_case.md), with the case against
 each of them at full strength.
 
-### Two limits on the verdict scale
+#### Two limits on the verdict scale
 
 The verdict tracks verified citation count, and the drop rate varies
 enormously. Binimetinib kept 5 citations and lost 3; erlotinib kept 2 and lost
@@ -1336,7 +1458,7 @@ in the table above is a finding.
 This pass ran the graph arm **without `--use-targets`**, so every citation is
 about the compound itself and none is a target-level source.
 
-### The same 36 candidates, run again with `--use-targets`
+#### The same 36 candidates, run again with `--use-targets`
 
 The delivered dossier is the drug-only arm. The identical 36 candidates were
 also run with `--use-targets`, which lets a paper verify on the compound's
