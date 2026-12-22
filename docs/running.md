@@ -5,6 +5,31 @@ they run from a clone. What follows is everything from Tier 2 onward: rebuilding
 the inputs, running the evidence agent, running the screen on a cluster, and the
 operating notes that go with each.
 
+### What Tier 0 prints
+
+Tier 0 is the one path a reader runs from a clone, and three of the numbers it
+prints look like the README's headlines without being them. Each is correct for
+the question it answers.
+
+`MEDIAN_MARGIN=0.251` is the median margin over the **majority-direction**
+baseline, which assigns every gene whichever direction is commoner across the
+whole dataset. The margin the README argues from is **+0.051**, over the
+**drug-blind gene consensus**, which is a different and much stronger baseline
+and lives in `scripts/32_agnostic_baseline.py` under Tier 2. The two are not
+alternative estimates of the same thing.
+
+`MAJORITY=0.594` and `CHANCE=0.517` are those two weak baselines, so the figure
+`make_benchmark_figure.py` redraws from them is the 0.887-against-0.517
+comparison the README itself calls the flattering one. The honest comparison,
+0.887 against 0.835, is not in that figure because the baseline behind it needs
+the Tahoe ground-truth tables and so cannot run at Tier 0.
+
+`scripts/31_pubmed_arm.py` prints **3/4/3/26**, **4/11/2/19** and **5/12/5/14**.
+None of these is the **6/13/6/11** in the README's results table. Those three arms
+assess the 36 candidates chosen from the first 1,000 compounds, now in
+`results/submitted_1000/`; the 6/13/6/11 belongs to the 36 chosen from the
+completed 2,201 and is counted from `results/full2201/evidence.json`.
+
 ### Tier 2: rebuild the inputs, or run the evidence agent
 
 Install the rest of the dependencies first, because Tier 1's five packages are
