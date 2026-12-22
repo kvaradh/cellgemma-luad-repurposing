@@ -3,7 +3,8 @@
 **Kavin Varadharajulu** (sole author)
 
 Lung adenocarcinoma driven by mutations in the KRAS gene is common and badly
-served: about one in eight non-squamous lung cancers carries the G12C mutation,
+served: about one in eight non-squamous lung cancers carries the G12C mutation, which
+puts a cysteine at position 12 of the KRAS protein,
 the two approved drugs against it help fewer than half of the patients who take
 them, and no targeted treatment exists for any other KRAS mutation. A drug that
 is already approved for something else would be a far cheaper answer than a new
@@ -11,46 +12,54 @@ molecule, because it has already cleared safety testing in humans. Finding one
 usually means signature reversal: looking for a drug whose effect on gene
 activity runs opposite to the effect the disease has. The catch is that scoring
 a drug that way requires somebody to have treated cells with it and sequenced
-them, and 806 of the 2,201 approved drugs in this project's library have never
-been profiled in a lung line at all.
+them, and 806 of the 2,201 approved drugs in this project's library have a
+chemical structure that appears nowhere in LINCS, the largest public catalogue of
+measured drug responses.
 
-This project asks whether a model can fill that gap. CellGemma, released on
-1 December 2026, predicts how cells will respond to a compound from its chemical
-structure, so it can score a drug nobody has measured. The question is whether
-the predictions are good enough to decide what to put in a dish.
+This project asks whether a model can fill that gap.
+[CellGemma](https://huggingface.co/google/cellgemma-e4b), released on 1 December
+2026, predicts how cells will respond to a compound from its chemical structure,
+so it can score a drug nobody has measured. The question is whether the
+predictions are good enough to decide what to put in a dish.
 
-Four things came out of it. Measured against real experiments in the same cell
-line, the predictions are better than a predictor that never looks at which drug
+Four things came out of it, and the ground truth for all of them is Tahoe-100M, a
+very large collection of real experiments in which cells were treated with drugs
+and sequenced.
+
+First, the predictions are better than a predictor that never looks at which drug
 was applied, but only by a median of 0.051 on a 0 to 1 scale, and they lose to it
-outright on a third of compounds. The predictions do track which KRAS mutation a
-cell line carries, which that baseline cannot imitate. Ranking drugs by signature
-reversal came out close to random, and so does the same ranking computed from
-real laboratory measurements, which puts the fault in the method and not in the
-model. And of 36 candidates carried through to a literature check, 6 have strong
-published support, 19 have some, and 11 have essentially none, on verdicts whose
-own measured instability is 2 to 5 compounds out of 36.
+outright on a third of compounds. Second, the predictions do track which KRAS
+mutation a cell line carries, meaning which immortalised population of human
+tumour cells the prediction was made for, and the drug-blind baseline cannot
+imitate that. Third, ranking drugs by signature reversal came out close to
+random, and the same ranking computed from real laboratory measurements comes out
+no better, which puts the fault in the method and not in the model. Fourth, of 36
+candidates carried through to a literature check, 6 have strong published
+support, 19 have some, and 11 have essentially none. That last line comes with a
+measurement of its own reliability: run twice on identical evidence, the rule
+behind those verdicts disagrees with itself about 2 to 5 compounds out of the 36.
 
 Nothing here has been tested in cells. The 36 candidates are hypotheses, and
 that is all they are.
 
 <sub>Clinical figures in the first paragraph are from
 [*Targeting RAS in Lung Cancer: Where KRAS G12C Stands in 2026*](https://ascopost.com/articles/2026/12-december/targeting-ras-in-lung-cancer-where-kras-g12c-stands-in-2026/),
-reporting the CodeBreaK 100 and 200 and KRYSTAL-1 and 12 trials. Every other
-number in this file is read out of a committed table by a named script, except
-where the text says it was read back from a cluster run.</sub>
+reporting the CodeBreaK 100 and 200 and KRYSTAL-1 and 12 trials. Every result in this file is read out of
+a committed table by a named script, except where the text says it was read back
+from a cluster run.</sub>
 
-### Results at a glance
+## Results at a glance
 
-Every row is recomputed from a file in this repository by a script named beside
-it, and every row carries a caveat, because none of these numbers should be
-quoted without one.
+Each row names the script or file it comes from, and most recompute from a clone
+in seconds. Three do not, and say so in their own caveat. Every row carries a
+caveat, because none of these numbers should be quoted without one.
 
 | What was measured | Result | What it does not say |
 |---|---|---|
 | Gene-direction agreement against measured responses, against a predictor that never sees the compound (`scripts/25_summarise.py`, `scripts/32_agnostic_baseline.py`) | median **0.887** against **0.835** for the drug-blind baseline; paired over the 372 compounds both score, the margin is +0.051, 95% CI +0.039 to +0.060 | the model loses outright on 34% of compounds, and the two sides are not scored on identical gene sets. Against shuffled gene labels it is 0.887 against 0.517, the flattering comparison |
-| Whether a prediction picks out its own measurement among every other compound's (`results/drug_identity.csv`) | **0.595** mean over 371 compounds, where 0.5 would mean nothing drug-specific | a second plate of the same real experiment scores 0.611, so this is near the ceiling and not a shortfall |
+| Whether a prediction picks out its own measurement among every other compound's (`results/drug_identity.csv`) | **0.595** mean over 371 compounds, where 0.5 would mean nothing drug-specific | a second plate of the same real experiment scores 0.611, but over only 20 compounds, so the two sides differ in sample size as well as in what they measure |
 | The KRAS-allele contrast, adagrasib across three lines (`results/genotype_scored.csv`) | predicted 436.5 / 2,314.5 / 2,612.5 genes moved, a six-fold spread tracking the allele against four-fold measured; trametinib, acting downstream, varies 6.5% | all three lines are in CellGemma's training data, so this is faithful recall of a real effect and not generalisation |
-| Ranking compounds by signature reversal (`scripts/17_connectivity_vs_measured.py`) | near random: Spearman **+0.161** against the measured ranking, top 20 recovering 2 of 20 known drugs where chance recovers 3 | real L1000 measurements scored the same way fail the same way, so this indicts the method and not the predictions |
+| Ranking compounds by signature reversal (`scripts/17_connectivity_vs_measured.py`) | near random: Spearman **+0.161** against the measured ranking, top 20 recovering 2 of 20 known drugs where chance recovers 3 | real L1000 measurements scored the same way fail the same way, so this indicts the method and not the predictions. The inputs to this one are gitignored, so it is sourced and not recomputable from a clone |
 | The completed screen and the shortlist (`results/full2201/candidates.csv`) | **2,201 of 2,201** screened, **905** rankable, **36** selected across 36 mechanism classes and 36 scaffolds | the 1,296 (59%) that move too few signature genes to rank are a statement about reach and not a score of zero. Only 17 of the 36 oppose the signature at all |
 | How much of the shortlist is the selector and how much the data (`results/full2201/README.md`) | 8 of the submitted 36 survive the full run; holding the compound pool fixed and changing only the code keeps **22 of 36** | the turnover splits about evenly, so neither explains it alone. The selector records no reason for the 869 it rejected, and the 22 is read back from a cluster run, the one figure here a clone cannot recompute |
 | Literature verdicts on the 36, and their stability (`results/full2201/evidence.json`, `experiments/model_verifier/STAGE1_RESULTS.md`) | **6 strong, 13 plausible, 6 weak, 11 with essentially nothing**, zero fabricated citations | the keyword relevance rule disagrees with itself on 2 to 5 of these compounds between identical runs, so smaller changes are noise. A verdict counts citations and cannot read which way they point |
@@ -71,15 +80,17 @@ two lists.
 What has always limited the method is the catalogue and not the idea. A drug can
 only be compared against a cell line somebody physically treated and sequenced,
 and most drugs have never been through that in the cell line that matters here.
-This repository measures the shortfall instead of quoting it. Of the 2,427
+This repository measures the shortfall and does not merely assert it. Of the 2,427
 launched drugs in the Broad Institute's Drug Repurposing Hub, 49% have any
 profile at all in A549, the lung adenocarcinoma line used throughout this
 project, within the Connectivity Map's L1000 collection of measured drug
 responses, and only 19% have one that passes the Connectivity Map's own quality
 control. Counted from the other side, 806 of this project's 2,201 approved small
-molecules appear in neither L1000 nor the single-cell dataset used here as ground
-truth. Four fifths of the pharmacopoeia is invisible to the standard method for a
-reason that has nothing to do with biology.
+molecules have no structural match in the LINCS compound table at all, and that
+is an upper bound on how many are genuinely new to the model, since two further
+training datasets could not be reached from the container that built the library
+and so have not been subtracted. Four fifths of the pharmacopoeia is invisible to
+the standard method for a reason that has nothing to do with biology.
 
 So the hard problem is not scoring drugs. It is deciding which drugs to measure
 before anything about them is known, when a wrong choice costs weeks of bench
@@ -110,16 +121,18 @@ of the library. CellGemma is prompted with real untreated A549 cells and one
 drug at a time, and returns the gene-expression changes it expects. Those
 predictions are scored against the disease signature and against several other
 properties. A shortlist is then selected from the scored compounds, spread
-deliberately across mechanisms instead of taken from the top of a ranking. Each
+deliberately across mechanisms, not taken from the top of a ranking. Each
 shortlisted compound finally goes to a literature agent, a small program that
 searches published papers and judges what it finds.
 
 Everything downstream of the cached predictions is ordinary arithmetic and runs
 on a laptop in minutes. The band underneath the six stages is the part that
-decides whether any of it means anything: two baselines the method has to beat,
-being classical reversal over real measured profiles and a predictor that ignores
-the drug entirely, and two controls that ask whether the predictions carry
-drug-specific biology. `python scripts/make_concept_figures.py` redraws this
+decides whether any of it means anything: two baselines the method is measured
+against, being classical reversal over real measured profiles and a predictor
+that ignores the drug entirely, and two controls that ask whether the predictions
+carry drug-specific biology. The word measured is doing real work there. The
+method does not beat either baseline in the way the setup suggests it should,
+which is most of what section 4 reports. `python3 scripts/make_concept_figures.py` redraws this
 figure.
 
 ## 3. The method in detail
@@ -143,8 +156,8 @@ CellGemma is prompted with a set of real untreated A549 cells, one drug as a
 SMILES string, and a dose of 0.5 micromolar, which is one of the three
 concentrations the ground-truth dataset uses, so predictions and measurements can
 be compared directly. Each compound is predicted 30 times, from ten different
-control cells sampled three times each, and the draws are aggregated instead of
-trusted individually. Which control cells can be used is not a free choice: the
+control cells sampled three times each, and the draws are aggregated, never
+trusted one at a time. Which control cells can be used is not a free choice: the
 model requires a context of exactly 1,000 expressed genes and most sequenced
 cells do not reach that depth, so 66 of 86 candidate cells were rejected and the
 screen runs on the deepest-sequenced quarter of the pool. Those are the most
@@ -174,7 +187,7 @@ it is in `scripts/32_agnostic_baseline.py`. That predictor reaches 0.835.
 
 Two further caveats belong here. CellGemma was fine-tuned on Tahoe-100M, so the
 benchmark is measured inside the model's training distribution and shows faithful
-recall of a real corpus instead of generalisation to an experiment nobody has
+recall of a real corpus and not generalisation to an experiment nobody has
 run. The compound library is split by whether the model has seen the chemistry,
 giving 1,171 compounds whose structure is in LINCS, 224 near matches and 806 that
 are absent, and the shortlist is drawn almost entirely from the last group, but
@@ -190,13 +203,23 @@ scored on identical gene sets, which is set out with the margin in
 Taking the top of the ranking is the obvious move and this project's own
 measurements say it does not work, so the shortlist is built differently.
 Candidates are taken round-robin across mechanism classes, with at most one
-compound per chemical scaffold, and the predicted reversal score is one input
-among four and not the sort order. The weight on reversal is capped in code so it
-cannot grow back into the dominant term.
+compound per chemical scaffold, meaning its core ring structure, so that two
+compounds built on the same chemistry cannot both be picked.
+
+Within a class, compounds are ordered by a weighted score over four inputs, and
+the reversal score is only one of them. Pathway coherence carries the most weight
+at 40% and asks whether the predicted response looks like the pathway the drug's
+known target sits in. The genotype delta carries 25% and asks whether the
+response changes with the KRAS mutation the cell line carries. Stability carries
+20% and asks whether the prediction survives resampling the 30 draws, since an
+unstable prediction is not evidence of anything. Reversal carries 15% and is
+capped at 0.25 in code, with `select()` refusing any caller that passes more,
+precisely so that a statistic measured as near-random cannot grow back into the
+term that decides the shortlist.
 
 Not every compound can be scored. If a compound moves too few of the signature's
 genes, the statistic has nothing to work with, and the compound is recorded as
-unrankable instead of scored at zero. That happened to 1,296 of the 2,201, which
+unrankable, not scored at zero. That happened to 1,296 of the 2,201, which
 is 59%, and the rate was 58% when only 1,000 compounds had been screened, so it
 is stable. Much of the library is non-oncology medicine that barely moves these
 genes, which is a finding about how far the method reaches.
@@ -206,8 +229,10 @@ genes, which is a finding about how far the method reaches.
 ![Evidence agent architecture](docs/agent_architecture.svg)
 
 Each shortlisted compound then goes to an agent that asks whether published work
-supports the mechanism being plausible in lung adenocarcinoma. It is a loop with
-explicit state, in the ReAct shape taught in class: plan a search query, retrieve
+supports the mechanism being plausible in lung adenocarcinoma. It is built with LangGraph, a library for
+writing an agent as a graph of named steps with a state object passed between
+them, and it follows the ReAct pattern, in which a model alternates between
+reasoning about what it needs and acting through a tool: plan a search query, retrieve
 papers from PubMed or Europe PMC, verify that each retrieved paper genuinely
 names the compound or its target before the paper is allowed to count, assess
 what survived, criticise that assessment, and either stop or search again, up to
@@ -222,8 +247,15 @@ awkward question in the first place, because a genuine repurposing candidate is
 by definition one nobody has written about, so the question rewards drugs already
 in trials. The agent was therefore measured against a single pass over the same
 literature, on a panel of 54 drugs whose labels were fixed before anything ran.
-The loop came out the worse classifier, with a pooled AUROC of 0.903 against
-0.933 for the single pass at 2.44 retrieval rounds per drug against 1.00. It was
+The loop came out the worse classifier, measured by AUROC, the probability that
+a randomly chosen positive is scored above a randomly chosen decoy, where 0.5 is
+a coin flip and 1.0 is perfect. The loop scored a pooled 0.903 against
+0.933 for the single pass at 2.44 retrieval rounds per drug against 1.00. That
+pair is a like-for-like comparison of two systems and not a measure of either
+one's discrimination, because a deterministic verifier settles 10 of the 30
+decoys with no model call at all and no positive gets that free win. Over the 44
+drugs the model actually judged, the single pass scores 0.900, which is the
+figure to quote for the model's own accuracy. The loop was
 still used for the shortlist, because classification and recall are different
 jobs: for a compound nobody has studied, missing the one real paper costs more
 than reading three extra ones. The panel detail is in
@@ -255,7 +287,7 @@ figure the paired margin is computed from. What has to be stated beside it
 is that the two sides were not scored on identical gene sets. The benchmark
 scores CellGemma on the genes each generation emitted that also moved
 significantly, a median of about 500 per draw, while the baseline is scored on
-every gene that moved significantly, a median of 1,356. The committed benchmark
+every gene that moved significantly, a median of 1,356 over the same 372. The committed benchmark
 table does not record the per-draw intersection, so the main run cannot be
 matched after the fact. `scripts/32b_matched_gene_sets.py` repeats the comparison
 on identical per-draw gene sets using the one run cache available and gets +0.056
@@ -288,7 +320,8 @@ trametinib control exists.
 ### Ranking by reversal is close to random, and the reason is measurable
 
 The predicted reversal ranking correlates with the ranking computed from real
-measurements at a Spearman of +0.161, and the model's top 20 recovers 2 of the 20
+measurements at a Spearman rank correlation, which compares two orderings and
+runs from -1 to +1 with 0 meaning unrelated, of +0.161, and the model's top 20 recovers 2 of the 20
 known lung drugs where chance recovers 3. Running the identical scoring on real
 L1000 measurements instead of predictions fails the same way: against the same
 signature, known lung cancer drugs land at ranks 237 for bortezomib, 511 for
@@ -310,7 +343,7 @@ not a fixed list, since only RPL12 and RPL26 appear in the top 50 of 90% or more
 of compounds, so different drugs draw different members of the same large family.
 And the uniform control ignores that highly expressed genes reach any such list
 more easily, so it shows the lists are not random and bounds the effect from
-below instead of sizing it exactly. The method is in
+below without sizing it exactly. The method is in
 [docs/shared_head.md](docs/shared_head.md).
 
 ### What the 36 are, and what decided them
@@ -318,18 +351,17 @@ below instead of sizing it exactly. The method is in
 The one-per-mechanism rule shapes the list more than the scores do, and three
 independent observations say so. Of the 36 candidates in the completed run, only
 17 oppose the disease signature at all, which is the direction a reversal
-candidate is supposed to have. The best-scoring compound in the whole 905-compound
-pool is pantoprazole and it is not in the shortlist, nor are flosequinan or
-modafinil, all three of which score better than armodafinil, which is. And
+candidate is supposed to have. Three compounds score better on reversal than
+any compound in the shortlist does and none of the three was selected. And
 chloramphenicol was seated with the most positive score in the run, entering as
 the representative of its mechanism class. The first and third of those come
 straight out of `results/full2201/candidates.csv`. The middle one does not: it
 rests on the 905-row table of every scored compound, which lives on the cluster
-and is not in this repository, so it is read back from that run and a clone
-cannot recompute it.
+and is not in this repository, so the three compounds are named in that run's
+report and not in any file here, and a clone cannot check the claim.
 
 How much of the turnover between the submitted shortlist and this one comes from
-the extra screening was settled by experiment instead of argued. Only 8 of the
+the extra screening was settled by experiment and not by argument. Only 8 of the
 submitted 36 survive the full run. Running the current selection code on the
 frozen 418-compound pool, holding the compounds fixed and changing only the code,
 keeps 22 of 36. That rerun also happened on the cluster, so the 22 is read back
@@ -369,7 +401,9 @@ weak verdict rested on 8 records and not one of them survives.
 
 Giving the planner one extra query per compound, aimed at mechanism and target,
 added 271 records of which 70 support the hypothesis, but only 8 of those are
-about the compounds themselves. Not a single verdict moved. That is a clean
+about the compounds themselves. Not a single verdict moved in the headline arm,
+and in the arm that also admits class-level papers 4 moved against a noise floor
+of 3, so that is marginal at best. This is a clean
 negative result about one more keyword query of the kind this planner writes, and
 not a finding that retrieval does not matter, since embedding search with
 reranking is untested here.
@@ -378,11 +412,16 @@ Letting the assessing step read whole abstracts instead of the first 600
 characters moved 6 verdicts, every one upward, on record sets that did not change
 at all. The median abstract in this corpus is 1,703 characters, so the shorter
 setting was removing the end of each abstract, which is usually where results are
-stated. A random effect would move verdicts both ways, so the direction is what
-makes this readable, and it is the largest single effect measured in any of these
-steps. The page size that decides how many records each query returns was tested
-the same way and matters for borderline compounds, which the capecitabine case
-below shows.
+stated. What is distinctive here is the direction and not the size. Measured at
+the same abstract length so that only one thing differs, the relevance change
+moves 5 verdicts and the abstract length moves 6, which are the same size, so
+neither is the larger effect. But the relevance change moves verdicts both ways
+while abstract length moves all six the same way, and a uniform direction is
+systematic in a way that noise is not. It does not establish that the
+longer-abstract verdicts are the right ones, only that the assessing step was
+responding to material it had not been shown before. The page size that decides
+how many records each query returns matters for borderline compounds too, which
+the capecitabine case below shows.
 
 Finally, letting the literature remove candidates changes nothing. The rule is
 deliberately one-directional, since published evidence may only strike a compound
@@ -468,7 +507,10 @@ Four tiers, cheapest first. Tier 0 works from a clone in under a minute with no
 graphics processor, no data download, no API key and no third-party package,
 being pure standard-library Python. It recomputes the benchmark headline from the
 committed per-compound table and redraws its figure from exactly those values, so
-no number in the figure is typed by hand.
+no number in that figure is typed by hand. Read the comments in the block below
+before comparing its output against the findings, because two of the figures it
+prints answer a different question from the ones the findings argue from, and the
+drug-blind baseline that the headline comparison needs lives in Tier 2.
 
 ```bash
 git clone https://github.com/kvaradh/cellgemma-luad-repurposing
@@ -478,8 +520,17 @@ cd cellgemma-luad-repurposing
 python3 scripts/25_summarise.py \
     --benchmark results/benchmark_vs_tahoe.csv \
     --majority  results/majority_baseline.csv
-#   -> N=372  DIRECTION=0.887  AUROC=0.891  SPEARMAN=0.533  TOP100=0.910
-#      MEDIAN_MARGIN=0.251  FAIL_COUNT=50  WORST=-0.546
+#   -> sixteen KEY=VALUE lines, so the next command can eval them. The ones
+#      quoted in this file are:
+#        N=372  DIRECTION=0.887  AUROC=0.891  SPEARMAN=0.533  TOP100=0.910
+#        CHANCE=0.517  MAJORITY=0.594  BEAT_MAJORITY=0.87
+#        FAIL_COUNT=50  WORST=-0.546
+#      Two of the lines are easy to misread. MEDIAN_MARGIN=0.251 is the margin
+#      over the majority-direction baseline and NOT the +0.051 margin this file
+#      argues from, which is over the drug-blind baseline and comes from
+#      scripts/32_agnostic_baseline.py in Tier 2. And MAJORITY and CHANCE are
+#      the two weak baselines, so the figure this redraws is the 0.887 against
+#      0.517 comparison, not the 0.887 against 0.835 one the findings use.
 
 # Redraw the benchmark figure from exactly those values.
 eval "$(python3 scripts/25_summarise.py \
@@ -500,8 +551,14 @@ python3 scripts/make_benchmark_figure.py --n "$N" --n-available "$N" \
 # Redraw the explainer figures, which take no numbers at all.
 python3 scripts/make_concept_figures.py
 
-# Recompute the two evidence arms and the index comparison. No network, no key.
+# Recompute the three evidence arms of the SUBMITTED 36. No network, no key.
 python3 scripts/31_pubmed_arm.py
+#   -> 3/4/3/26 served by Europe PMC, 4/11/2/19 by PubMed, 5/12/5/14 by PubMed
+#      with target-level sources admitted. None of these is the 6/13/6/11 in
+#      the table above, which belongs to a different and later shortlist: these
+#      three arms assess the 36 candidates chosen from the first 1,000
+#      compounds, and 6/13/6/11 is the 36 chosen once all 2,201 had been
+#      screened. Count that one yourself from results/full2201/evidence.json.
 ```
 
 `results/README.md` says what each committed table is and which run produced it.
@@ -520,8 +577,12 @@ Tier 2 rebuilds the inputs or runs the evidence agent, and needs
 the network but no graphics processor. The drug-blind baseline belongs here too,
 since it reads the Tahoe ground-truth tables:
 `python3 scripts/32_agnostic_baseline.py`. The evidence agent is the one step
-that costs money, needs an Anthropic API key, and takes 130 to 160 seconds per
-candidate, so about ninety minutes for 36. Run
+that costs money and needs an Anthropic API key. Budget between thirty-five and
+ninety minutes for 36 candidates, and the spread is not uncertainty: the ninety
+came from a rehearsal against Europe PMC while that service was degraded, at 130
+to 160 seconds a candidate, and the thirty-five from the completed run against
+PubMed when it was healthy. Which index serves the pass, and how it is behaving
+that day, is most of the difference. Run
 `python3 scripts/29_pmc_health.py` first, which costs nothing and reports whether
 the literature service is answering properly.
 
@@ -530,7 +591,7 @@ cluster, and `bash scripts/freeze.sh` afterwards to rescore, reselect and redraw
 from the cache the screen wrote. The commands, the Slurm job files and the
 operating notes are in [docs/running.md](docs/running.md).
 
-## Where things live, and what comes next
+## 7. Where things live, and what comes next
 
 `cellgemma_screen/` is the Python package holding the parts worth testing on
 their own: prompt construction, scoring, candidate selection, chemical identity,
@@ -561,7 +622,7 @@ alone buys. The response to that review, with both criticisms answered in full
 and the places this repository does not escape them, is in
 [docs/response_to_review.md](docs/response_to_review.md).
 
-## Citations and licences
+## 8. Citations and licences
 
 The code is released under the **MIT licence**, in [LICENSE](LICENSE), and
 [CITATION.cff](CITATION.cff) says how to cite it. The data it draws on is not MIT

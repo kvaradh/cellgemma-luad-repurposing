@@ -185,27 +185,30 @@ def pipeline_overview() -> None:
     with the validation arms that license each claim underneath."""
     W = 1020
     X0, BW, GAP, BY, BH = 34, 142, 20, 164, 112
+    STAGE_BODY_LINES = 4
 
     # (title, body, is_learned_model, is_terminal)
     STAGES = [
+        # Each body must wrap to at most STAGE_BODY_LINES lines at width 21,
+        # or it runs out of the box and over the stage number. The assertion
+        # below enforces it, because overflow is invisible until the SVG is
+        # rendered and nobody renders it before committing. Anything that does
+        # not fit lives in the README caption or in the candidate table.
         ("Build prompt",
-         # Shuffle note deliberately NOT here: this box is already at its
-         # five-line budget and anything more overflows it. It lives in the
-         # README caption and in every candidate table instead.
-         "2,201 shuffled approved ChEMBL small molecules x A549 vehicle "
-         "controls from Tahoe, 0.5 uM", False, False),
+         "2,201 ChEMBL approved drugs x A549 vehicle cells from Tahoe, "
+         "0.5 uM", False, False),
         ("CellGemma e4b",
-         "predicts the ranked +/- gene response; 30 stochastic draws "
-         "per compound", True, False),
+         "predicts the ranked +/- gene response; 30 draws per compound",
+         True, False),
         ("Connectivity",
-         "weighted KS vs the TCGA-LUAD signature. At chance for ranking "
-         "on its own, so it is one input and not the order", False, False),
+         "weighted KS vs the TCGA-LUAD signature; one input of four, "
+         "not the order", False, False),
         ("Diversified set",
-         "round-robin over mechanism classes, one per scaffold; the 0.25 "
-         "connectivity cap was bypassed, see section 3", False, False),
+         "round-robin over mechanism classes, one per scaffold",
+         False, False),
         ("Evidence agent",
-         "LangGraph loop over Europe PMC, PubMed on outage; every "
-         "citation re-checked", True, False),
+         "LangGraph loop over PubMed; every citation re-checked",
+         True, False),
         ("Candidates",
          "a mechanism-diverse panel, each with a cited rationale and "
          "stated confounders", False, True),
@@ -215,15 +218,16 @@ def pipeline_overview() -> None:
     # two controls that say whether the prediction means anything.
     CARDS = [
         ("Baseline", "Classical L1000 reversal",
-         "The same screen run by looking up measured A549 profiles instead of "
-         "predicting them. Made fair -- same selectivity panel, configuration "
-         "fixed in advance -- known LUAD drugs land at a median 38th percentile "
-         "of 2,564, where chance is the 50th. And only 19% of launched drugs can "
-         "be scored at all.", S1),
-        ("Baseline", "Single-pass retrieval",
-         "The graph against one non-iterative LLM pass over the same retrieved "
-         "papers, measured as decoy-discrimination AUROC and citation "
-         "hallucination rate. A negative result here is still a result.", S2),
+         "The same screen run by looking up measured A549 profiles rather than "
+         "predicting them. Made fair, on the same selectivity panel with the "
+         "configuration fixed in advance, known LUAD drugs land at a median "
+         "38th percentile of 2,564, where chance is the 50th. And only 19% of "
+         "launched drugs can be scored at all.", S1),
+        ("Baseline", "A predictor that ignores the drug",
+         "For each gene, the majority direction across the other compounds, "
+         "used for every compound. Five-fold, so nothing is scored against its "
+         "own measurement. It reaches 0.835 where CellGemma reaches 0.887, "
+         "which is the comparison that matters.", S2),
         ("Control", "What can be measured, and what cannot",
          "Three classes, never pooled. A, in Tahoe: recall of training data. B, "
          "in LINCS but not Tahoe: the nearest thing to measurable "
@@ -231,9 +235,18 @@ def pipeline_overview() -> None:
          "correlation can ever be reported for it.", S1),
         ("Control", "Is the effect the allele?",
          "Adagrasib binds the G12C cysteine covalently, so it should separate "
-         "NCI-H2030 (G12C) from A549 (G12S). Trametinib acts downstream at MEK "
-         "and should hit both, which also controls the TP53 difference.", S1),
+         "NCI-H1792 and NCI-H2030 (G12C) from A549 (G12S). Trametinib acts "
+         "downstream at MEK and should hit both, which also controls the TP53 "
+         "difference.", S1),
     ]
+
+    for _t, _b, _a, _f in STAGES:
+        _n = len(_wrap(_b, 21))
+        if _n > STAGE_BODY_LINES:
+            raise SystemExit(
+                f"stage box {_t!r} needs {_n} lines and the box holds "
+                f"{STAGE_BODY_LINES}; shorten it or the text runs over the "
+                f"stage number: {_b!r}")
 
     CW, CGAP, CX0 = 480, 22, 34
     CY, CH, CROW = 422, 136, 18
@@ -279,18 +292,18 @@ def pipeline_overview() -> None:
 
     dy = BY + BH + 34
     note = ('Stages 1 and 2 run on GPU, budgeted at 80,910 generations and ~35 '
-            'wall-hours on 8 concurrent GPUs, of which 1,000 compounds are '
+            'wall-hours on 8 concurrent GPUs. All 2,201 compounds are '
             'done. Every compound '
             'is predicted at the depth the benchmark was validated at, so the '
             'benchmark error bars apply to the hits directly. Stages 3 to 5 are '
-            'CPU-only and re-run freely: the disease signature enters at scoring '
+            'CPU-only and re-run freely, and stage 6 is a laptop: the signature enters at scoring '
             'time, never at prompting time, so one cache serves any signature.')
     p += [*[f'<text x="{X0}" y="{dy + k * 18}" font-size="12.5" fill="{MUTED}">'
             f'{ln}</text>' for k, ln in enumerate(_wrap(note, 112))],
           f'<line x1="{X0}" y1="{CY - 44}" x2="{W - 34}" y2="{CY - 44}" '
           f'stroke="{GRID}" stroke-width="1.5"/>',
           f'<text x="{X0}" y="{CY - 18}" font-size="14" font-weight="600" fill="{INK}">'
-          'What licenses the claim: two baselines to beat, two controls</text>']
+          'What licenses the claim: two baselines measured against, two controls</text>']
 
     for i, (kind, title, body, col) in enumerate(CARDS):
         x = CX0 + (i % 2) * (CW + CGAP)

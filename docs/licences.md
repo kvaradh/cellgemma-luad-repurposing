@@ -4,7 +4,7 @@ Every third-party licence here was checked against the model card, dataset page
 or licence page itself on 16 December 2026 and not written from memory. Where a
 source states the citation it wants, that is the one given. The short version,
 covering the three conditions that bear directly on this repository, is in the
-[README](../README.md#citations-and-licences).
+[README](../README.md#8-citations-and-licences).
 
 The code in this repository is released under the **MIT licence**, in
 [LICENSE](../LICENSE), and [CITATION.cff](../CITATION.cff) says how to cite it. Every
