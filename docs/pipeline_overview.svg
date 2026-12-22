@@ -63,7 +63,7 @@
 <text x="34" y="346" font-size="12.5" fill="#666666">error bars apply to the hits directly. Stages 3 to 5 are CPU-only and re-run freely, and stage 6 is a laptop:</text>
 <text x="34" y="364" font-size="12.5" fill="#666666">the signature enters at scoring time, never at prompting time, so one cache serves any signature.</text>
 <line x1="34" y1="378" x2="986" y2="378" stroke="#e6e6e6" stroke-width="1.5"/>
-<text x="34" y="404" font-size="14" font-weight="600" fill="#191919">What licenses the claim: two baselines measured against, two controls</text>
+<text x="34" y="404" font-size="14" font-weight="600" fill="#191919">What licenses the claim: two baselines, one control, and the limit on what can be checked</text>
 <rect x="34" y="422" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
 <rect x="34" y="422" width="4" height="136" rx="2" fill="#257de0"/>
 <text x="52" y="444" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">BASELINE</text>
@@ -83,12 +83,12 @@
 <text x="554" y="535" font-size="11.5" fill="#666666">the comparison that matters.</text>
 <rect x="34" y="576" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
 <rect x="34" y="576" width="4" height="136" rx="2" fill="#257de0"/>
-<text x="52" y="598" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">CONTROL</text>
+<text x="52" y="598" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">SCOPE</text>
 <text x="52" y="618" font-size="13" font-weight="600" fill="#191919">What can be measured, and what cannot</text>
-<text x="52" y="638" font-size="11.5" fill="#666666">Three classes, never pooled. A, in Tahoe: recall of training data. B, in</text>
-<text x="52" y="655" font-size="11.5" fill="#666666">LINCS but not Tahoe: the nearest thing to measurable generalisation. C,</text>
-<text x="52" y="672" font-size="11.5" fill="#666666">in neither: no ground truth exists, so no correlation can ever be</text>
-<text x="52" y="689" font-size="11.5" fill="#666666">reported for it.</text>
+<text x="52" y="638" font-size="11.5" fill="#666666">The benchmark cannot be split seen against unseen: a measured Tahoe</text>
+<text x="52" y="655" font-size="11.5" fill="#666666">profile is what puts a compound in the fine-tuning mix. The library is</text>
+<text x="52" y="672" font-size="11.5" fill="#666666">split by chemistry instead, 1,171 in LINCS, 224 near, 806 absent, and 34</text>
+<text x="52" y="689" font-size="11.5" fill="#666666">of the 36 candidates are absent.</text>
 <rect x="536" y="576" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
 <rect x="536" y="576" width="4" height="136" rx="2" fill="#257de0"/>
 <text x="554" y="598" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">CONTROL</text>

@@ -228,11 +228,11 @@ def pipeline_overview() -> None:
          "used for every compound. Five-fold, so nothing is scored against its "
          "own measurement. It reaches 0.835 where CellGemma reaches 0.887, "
          "which is the comparison that matters.", S2),
-        ("Control", "What can be measured, and what cannot",
-         "Three classes, never pooled. A, in Tahoe: recall of training data. B, "
-         "in LINCS but not Tahoe: the nearest thing to measurable "
-         "generalisation. C, in neither: no ground truth exists, so no "
-         "correlation can ever be reported for it.", S1),
+        ("Scope", "What can be measured, and what cannot",
+         "The benchmark cannot be split seen against unseen: a measured Tahoe "
+         "profile is what puts a compound in the fine-tuning mix. The library "
+         "is split by chemistry instead, 1,171 in LINCS, 224 near, 806 absent, "
+         "and 34 of the 36 candidates are absent.", S1),
         ("Control", "Is the effect the allele?",
          "Adagrasib binds the G12C cysteine covalently, so it should separate "
          "NCI-H1792 and NCI-H2030 (G12C) from A549 (G12S). Trametinib acts "
@@ -303,7 +303,7 @@ def pipeline_overview() -> None:
           f'<line x1="{X0}" y1="{CY - 44}" x2="{W - 34}" y2="{CY - 44}" '
           f'stroke="{GRID}" stroke-width="1.5"/>',
           f'<text x="{X0}" y="{CY - 18}" font-size="14" font-weight="600" fill="{INK}">'
-          'What licenses the claim: two baselines measured against, two controls</text>']
+          'What licenses the claim: two baselines, one control, and the limit on what can be checked</text>']
 
     for i, (kind, title, body, col) in enumerate(CARDS):
         x = CX0 + (i % 2) * (CW + CGAP)

@@ -9,8 +9,9 @@ file quotes a number only where the design cannot be read without it.
 Part 1 is a benchmark. Tahoe-100M, a published single-cell atlas of drug-treated
 cancer lines, holds measured post-perturbation expression in A549, the lung
 adenocarcinoma line used throughout, so predictions are checkable against ground
-truth in the same line, split into chemistry the model saw during fine-tuning and
-chemistry it did not. Part 2 is the screen: the same model over 2,201 approved
+truth in the same line. They cannot be split seen against unseen, since having a
+measured Tahoe profile is what puts a compound in the fine-tuning mix, so the
+benchmark is a floor and not evidence of generalisation. Part 2 is the screen: the same model over 2,201 approved
 compounds, scored against a lung adenocarcinoma signature, with a diversified
 candidate set selected from whatever can be scored.
 
@@ -311,8 +312,13 @@ dressed up.
 
 Neither comparator is independent of the model, since Tahoe-100M and LINCS L1000
 are both in the fine-tuning mix, so every measured accuracy figure here is
-measured against data the model was trained on. How much evidence a compound
-appears to have also depends on which literature index was searched.
+measured against data the model was trained on.
+
+How much evidence a compound appears to have depends on which literature index
+was searched. Over 33 identical queries Europe PMC and PubMed share 41 of the
+identifiers they return, and verification keeps 79 of Europe PMC's 264 records
+against 224 of PubMed's 253, so the count of candidates with nothing behind them
+is partly a property of the retrieval path.
 
 ### Selectivity is missing for most of the screen
 

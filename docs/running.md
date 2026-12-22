@@ -108,5 +108,6 @@ denominator of every "screened N of M" sentence. `freeze.sh` reads that count
 from the file and warns if it cannot, because defaulting to the annotation
 table's size made a 45%-complete screen report 19%.
 
-`freeze.sh` and `22_select_candidates.py` have only ever been run against a
-synthetic run cache, never the real cluster cache.
+`freeze.sh` was re-run on the complete 2,201-compound prediction cache on 20
+December 2026, which is where `results/full2201/` comes from. Before that it and
+`22_select_candidates.py` had only ever been exercised against a synthetic cache.
