@@ -61,7 +61,7 @@ because the first one is easy to break later.
    ChEMBL data has to carry the same licence. No library file is redistributed:
    `.gitignore` excludes `data/`, and `02a_fetch_approved.py` fetches the
    library at run time. One committed file does carry derived values, and it is
-   labelled accordingly: `results/FINAL_candidates.csv`, the frozen shortlist,
+   labelled accordingly: `results/submitted_1000/FINAL_candidates.csv`, the frozen shortlist,
    whose `skeleton` column is computed from the ChEMBL structure. That file is
    **redistributed under CC BY-SA 3.0**, stated in
    [`results/README.md`](../results/README.md), and the condition travels with it

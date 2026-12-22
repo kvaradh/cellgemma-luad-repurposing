@@ -3,8 +3,8 @@
 
 Standard library only, no network, no model calls: this is a Tier 0 check.
 Every number the README and docs/results.md quote about the PubMed robustness
-arm is printed here from `results/FINAL_evidence.json` (the delivered Europe
-PMC pass) and `results/FINAL_evidence_pubmed.json` (the same 36 candidates
+arm is printed here from `results/submitted_1000/FINAL_evidence.json` (the delivered Europe
+PMC pass) and `results/submitted_1000/FINAL_evidence_pubmed.json` (the same 36 candidates
 rerun on PubMed), so none of them has to be taken on trust.
 
     python3 scripts/31_pubmed_arm.py
@@ -101,7 +101,7 @@ def main() -> int:
     }
     rows = {}
     for name, leaf in paths.items():
-        p = os.path.join(HERE, "results", leaf)
+        p = os.path.join(HERE, "results", "submitted_1000", leaf)
         if not os.path.exists(p):
             raise SystemExit(f"missing {p}: run this from a clone of the repo")
         rows[name] = load(p)

@@ -1208,9 +1208,9 @@ against the delivered run. The result changes how the 26 should be read.
 | Europe PMC, delivered | 508 | 26 | **5.1%** | 2 | 3 / 4 / 3 / 26 |
 | PubMed, robustness arm | 495 | 102 | **20.6%** | 0 | 4 / 11 / 2 / 19 |
 
-Both arms are committed, `results/FINAL_evidence.json` and
-`results/FINAL_evidence_pubmed.json`, with the dossiers beside them and a
-per-candidate table in `results/pubmed_arm_table.md`. Every figure in this
+Both arms are committed, `results/submitted_1000/FINAL_evidence.json` and
+`results/submitted_1000/FINAL_evidence_pubmed.json`, with the dossiers beside them and a
+per-candidate table in `results/submitted_1000/pubmed_arm_table.md`. Every figure in this
 section, the eleven upward moves included, comes back out of those two files with
 `python3 scripts/31_pubmed_arm.py`, which is standard library only and runs from
 a clone. Retrieved is kept plus rejected, because the verifier is shown every

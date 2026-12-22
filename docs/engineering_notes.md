@@ -2,13 +2,10 @@
 
 Moved out of the README, which a reader arriving cold does not need these to
 follow. Each one would cost somebody else an evening, and each generalises past
-this repository. The practices this repository was built to follow, with their
-sources, are in [publishing-checklist.md](publishing-checklist.md).
+this repository.
 
 A handful of things that would cost someone else an evening, kept because they
-generalise beyond this repository. The practices this repository was built to
-follow, with their sources, are collected separately in
-[docs/publishing-checklist.md](publishing-checklist.md).
+generalise beyond this repository.
 
 **A score that is quietly zero is worse than one that crashes.** The coherence
 input carried 40% of the selection weight and returned 0.0000 for every

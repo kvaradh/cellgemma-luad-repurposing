@@ -668,7 +668,6 @@ docs/cap-sweep-design.md  whether more rounds would help, and the free
 docs/judge_variance.md    how much of the label movement is the judge: all 54
                      panel drugs assessed three times on byte-identical
                      evidence, superseding the ten-drug pilot
-docs/publishing-checklist.md  the repository practices used here, with sources
 docs/shared_head.md  why ranking by reversal is near chance: the top of the
                      predicted response is 42% shared between unrelated drugs
 docs/candidate_case.md  the case for bazedoxifene and saquinavir, with the
@@ -764,8 +763,6 @@ scripts/   -- measure whether any of it means anything
                                0.594. The shuffled baseline does not catch that
                                attack, because shuffling preserves the model's
                                own sign mix
-  refresh_for_comparison.sh    cuts the cached rankings into JSONL batches for
-                               the comparison arm
   25_summarise.py              result tables -> shell variables, so no number is typed
   26_rounds_summary.py         what the agent's stopping rule did: rounds per
                                drug, cap hits, citations bought per round, and
@@ -807,7 +804,6 @@ slurm/
   calibrate.sbatch  measure real throughput before sizing the array
   screen.sbatch     the screen array
   run_arm.sbatch    one parameterised arm
-  queue_arms.sh     submits the arms in priority order
 ```
 
 **On the numbers in script names.** They are rough stage labels, not a sequence
@@ -1400,7 +1396,7 @@ set** instead (`cellgemma_screen/selection.py`,
   hand check that found IL6ST down in 24 of 30 draws and this score are looking
   at different mechanisms, and only the hand check is looking at the relevant
   one.
-- **The 36 were not reselected.** `results/FINAL_candidates.csv` is untouched,
+- **The 36 were not reselected.** `results/submitted_1000/FINAL_candidates.csv` is untouched,
   and whether these scores would have changed the shortlist cannot be known
   without rerunning selection, which belongs on a post-submission branch rather
   than being asserted either way tonight.
@@ -1408,7 +1404,7 @@ set** instead (`cellgemma_screen/selection.py`,
   needs pathway gene sets passed with `--pathways` and the genotype term needs
   `--genotype`; `scripts/freeze.sh` passes neither, so `coherence` is 0.0 and
   `genotype_delta` is empty in all 36 rows of
-  `results/FINAL_candidates.csv`. `_normalise` maps a flat column to 0.5 for
+  `results/submitted_1000/FINAL_candidates.csv`. `_normalise` maps a flat column to 0.5 for
   every compound, which is the right behaviour for an input carrying no
   information in this batch, and the consequence is that 65% of the weight
   entered as the same constant for every candidate. The ordering came from

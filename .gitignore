@@ -31,25 +31,25 @@ results/*
 !results/failure_mode.csv
 !results/comparison_discovery.md
 !results/comparison_profile_agreement.csv
-!results/comparison_disagreements.csv
 !results/evidence_panel_both.json
 !results/judge_variance.json
 !results/judge_variance_full.jsonl
 !results/target_verification.json
-!results/FINAL_candidates.csv
-!results/FINAL_dossier.md
-!results/FINAL_evidence.json
-!results/FINAL_evidence_pubmed.json
-!results/FINAL_dossier_pubmed.md
-!results/pubmed_arm_table.md
-!results/FINAL_evidence_pubmed_targets.json
-!results/FINAL_dossier_pubmed_targets.md
 !results/index_comparison.json
-!results/FINAL_hits.csv
 !results/full2201/
-!results/full2201/*
+results/full2201/*
+!results/full2201/*.md
+!results/full2201/*.csv
+!results/full2201/*.json
+!results/submitted_1000/
+results/submitted_1000/*
+!results/submitted_1000/*.md
+!results/submitted_1000/*.csv
+!results/submitted_1000/*.json
 !results/baselines/
-!results/baselines/*
+results/baselines/*
+!results/baselines/*.md
+!results/baselines/*.csv
 # Keep the committed validation figure (docs/ is tracked)
 !docs/*.svg
 

@@ -7,8 +7,8 @@
 #SBATCH --requeue
 #SBATCH --output=logs/%x_%A_%a.out
 #
-# One parameterised arm. The array size and %throttle are set at submit time by
-# queue_arms.sh, since the QOS caps concurrent GPUs at 8.
+# One parameterised arm. The array size and %throttle are set at submit time
+# with sbatch --array=0-N%8, since the QOS caps concurrent GPUs at 8.
 #
 # Required env: ARM, CELLS, SAMPLES, NSHARDS
 #

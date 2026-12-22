@@ -34,7 +34,7 @@ python3 scripts/29_pmc_health.py                                   # check first
 python3 scripts/05_evidence.py --panel assets/evidence_panel.csv   # the evaluation
 # results/candidates.csv is written by 22_select_candidates.py (Tier 3) and is
 # not committed. From a clone, point this at the frozen snapshot instead:
-#   --candidates results/FINAL_candidates.csv
+#   --candidates results/submitted_1000/FINAL_candidates.csv
 python3 scripts/05_evidence.py --candidates results/candidates.csv \
     --arm graph --use-targets --index europepmc \
     --out results/evidence.json --dossier results/dossier.md

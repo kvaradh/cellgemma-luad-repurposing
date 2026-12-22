@@ -3,8 +3,9 @@
 The submitted run stopped at 1,000 of the 2,201 compounds. The screen finished on
 20 December 2026, all 2,201 compounds, and `scripts/freeze.sh` was re-run on the
 complete prediction cache. These three files are that run's shortlist and its
-literature assessment. The submitted files stay beside them under their
-`FINAL_` names, unchanged, because the submitted result should remain readable.
+literature assessment. The submitted files are in
+[`../submitted_1000/`](../submitted_1000/README.md), unchanged, because the
+submitted result should remain readable.
 
 | File | Rows | What it is |
 |---|---:|---|
@@ -63,6 +64,6 @@ and `skeleton` computed from the ChEMBL structure, which makes those three
 columns an adaptation of Hub metadata (CC BY 4.0) and of ChEMBL (CC BY-SA 3.0).
 So **this file is redistributed under CC BY-SA 3.0** and anyone adapting it
 further inherits that condition. It is the same term that applies to
-`../FINAL_candidates.csv`, set out in full in [`../README.md`](../README.md#the-licence-condition-on-the-frozen-snapshot).
+`../submitted_1000/FINAL_candidates.csv`, set out in full in [`../README.md`](../README.md#the-licence-condition-on-the-frozen-snapshot).
 No structures, no SMILES and no library rows are committed anywhere in this
 repository.
