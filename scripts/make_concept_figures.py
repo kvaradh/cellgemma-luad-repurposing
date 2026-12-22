@@ -207,7 +207,7 @@ def pipeline_overview() -> None:
          "round-robin over mechanism classes, one per scaffold",
          False, False),
         ("Evidence agent",
-         "LangGraph loop over PubMed; every citation re-checked",
+         "LangGraph loop over PubMed or Europe PMC; citations re-checked",
          True, False),
         ("Candidates",
          "a mechanism-diverse panel, each with a cited rationale and "
@@ -219,10 +219,10 @@ def pipeline_overview() -> None:
     CARDS = [
         ("Baseline", "Classical L1000 reversal",
          "The same screen run by looking up measured A549 profiles rather than "
-         "predicting them. Made fair, on the same selectivity panel with the "
-         "configuration fixed in advance, known LUAD drugs land at a median "
-         "38th percentile of 2,564, where chance is the 50th. And only 19% of "
-         "launched drugs can be scored at all.", S1),
+         "predicting them. Made fair, with the configuration fixed in "
+         "advance, known LUAD drugs land at a median 38th percentile of "
+         "2,564, where chance is the 50th. Of launched drugs, 49% have an "
+         "A549 profile and 19% one passing CMap's quality control.", S1),
         ("Baseline", "A predictor that ignores the drug",
          "For each gene, the majority direction across the other compounds, "
          "used for every compound. Five-fold, so nothing is scored against its "
@@ -291,13 +291,13 @@ def pipeline_overview() -> None:
                      f'stroke-width="2" marker-end="url(#pa)"/>')
 
     dy = BY + BH + 34
-    note = ('Stages 1 and 2 run on GPU, budgeted at 80,910 generations and ~35 '
-            'wall-hours on 8 concurrent GPUs. All 2,201 compounds are '
-            'done. Every compound '
-            'is predicted at the depth the benchmark was validated at, so the '
-            'benchmark error bars apply to the hits directly. Stages 3 to 5 are '
-            'CPU-only and re-run freely, and stage 6 is a laptop: the signature enters at scoring '
-            'time, never at prompting time, so one cache serves any signature.')
+    note = ('Stage 2 runs on GPU: 66,030 generations for the screen, 80,910 '
+            'with the benchmark and genotype arms, ~35 wall-hours on 8 '
+            'concurrent GPUs. All 2,201 compounds are done at the depth the '
+            'benchmark was validated at, so its error bars apply to the hits '
+            'directly. Stages 3 to 5 are CPU-only and re-run freely, and the '
+            'signature enters at scoring time, never at prompting time, so one '
+            'cache serves any signature.')
     p += [*[f'<text x="{X0}" y="{dy + k * 18}" font-size="12.5" fill="{MUTED}">'
             f'{ln}</text>' for k, ln in enumerate(_wrap(note, 112))],
           f'<line x1="{X0}" y1="{CY - 44}" x2="{W - 34}" y2="{CY - 44}" '

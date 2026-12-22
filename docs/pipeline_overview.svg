@@ -46,8 +46,8 @@
 <rect x="682" y="164" width="142" height="4" rx="2" fill="#f47230"/>
 <text x="753.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Evidence agent</text>
 <text x="753.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">LangGraph loop over</text>
-<text x="753.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">PubMed; every</text>
-<text x="753.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">citation re-checked</text>
+<text x="753.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">PubMed or Europe PMC;</text>
+<text x="753.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">citations re-checked</text>
 <text x="691" y="267" font-size="10" font-weight="600" fill="#f47230">5</text>
 <line x1="826" y1="220.0" x2="840" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
 <rect x="844" y="164" width="142" height="112" rx="7" fill="#f4f8fd" stroke="#257de0" stroke-width="2"/>
@@ -58,10 +58,10 @@
 <text x="915.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">cited rationale and</text>
 <text x="915.0" y="254" font-size="10.5" text-anchor="middle" fill="#666666">stated confounders</text>
 <text x="853" y="267" font-size="10" font-weight="600" fill="#257de0">6</text>
-<text x="34" y="310" font-size="12.5" fill="#666666">Stages 1 and 2 run on GPU, budgeted at 80,910 generations and ~35 wall-hours on 8 concurrent GPUs. All 2,201</text>
-<text x="34" y="328" font-size="12.5" fill="#666666">compounds are done. Every compound is predicted at the depth the benchmark was validated at, so the benchmark</text>
-<text x="34" y="346" font-size="12.5" fill="#666666">error bars apply to the hits directly. Stages 3 to 5 are CPU-only and re-run freely, and stage 6 is a laptop:</text>
-<text x="34" y="364" font-size="12.5" fill="#666666">the signature enters at scoring time, never at prompting time, so one cache serves any signature.</text>
+<text x="34" y="310" font-size="12.5" fill="#666666">Stage 2 runs on GPU: 66,030 generations for the screen, 80,910 with the benchmark and genotype arms, ~35</text>
+<text x="34" y="328" font-size="12.5" fill="#666666">wall-hours on 8 concurrent GPUs. All 2,201 compounds are done at the depth the benchmark was validated at, so</text>
+<text x="34" y="346" font-size="12.5" fill="#666666">its error bars apply to the hits directly. Stages 3 to 5 are CPU-only and re-run freely, and the signature</text>
+<text x="34" y="364" font-size="12.5" fill="#666666">enters at scoring time, never at prompting time, so one cache serves any signature.</text>
 <line x1="34" y1="378" x2="986" y2="378" stroke="#e6e6e6" stroke-width="1.5"/>
 <text x="34" y="404" font-size="14" font-weight="600" fill="#191919">What licenses the claim: two baselines, one control, and the limit on what can be checked</text>
 <rect x="34" y="422" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
@@ -69,10 +69,10 @@
 <text x="52" y="444" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">BASELINE</text>
 <text x="52" y="464" font-size="13" font-weight="600" fill="#191919">Classical L1000 reversal</text>
 <text x="52" y="484" font-size="11.5" fill="#666666">The same screen run by looking up measured A549 profiles rather than</text>
-<text x="52" y="501" font-size="11.5" fill="#666666">predicting them. Made fair, on the same selectivity panel with the</text>
-<text x="52" y="518" font-size="11.5" fill="#666666">configuration fixed in advance, known LUAD drugs land at a median 38th</text>
-<text x="52" y="535" font-size="11.5" fill="#666666">percentile of 2,564, where chance is the 50th. And only 19% of launched</text>
-<text x="52" y="552" font-size="11.5" fill="#666666">drugs can be scored at all.</text>
+<text x="52" y="501" font-size="11.5" fill="#666666">predicting them. Made fair, with the configuration fixed in advance,</text>
+<text x="52" y="518" font-size="11.5" fill="#666666">known LUAD drugs land at a median 38th percentile of 2,564, where chance</text>
+<text x="52" y="535" font-size="11.5" fill="#666666">is the 50th. Of launched drugs, 49% have an A549 profile and 19% one</text>
+<text x="52" y="552" font-size="11.5" fill="#666666">passing CMap's quality control.</text>
 <rect x="536" y="422" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
 <rect x="536" y="422" width="4" height="136" rx="2" fill="#f47230"/>
 <text x="554" y="444" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#f47230">BASELINE</text>

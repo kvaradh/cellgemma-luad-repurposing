@@ -26,9 +26,10 @@ pattern may nudge sick cells back toward health, so the search becomes a
 comparison of two lists, one of which has to be measured first. The limit has
 never been the idea; it is the catalogue. 806 of this project's 2,201 approved
 small molecules have no structural match in LINCS, the largest public collection
-of measured drug responses, and 806 is an upper bound, since two further training
-datasets could not be reached from the container that built the library, so the
-accurate claim is unseen by LINCS and Tahoe. CellGemma, released on 1 December
+of measured drug responses. That 806 is an upper bound: two further training
+datasets could not be reached from the container that built the library, so what
+the figure supports is unseen by LINCS and Tahoe rather than never measured at
+all. CellGemma, released on 1 December
 2026, predicts a response from chemical structure alone and so can score any of
 them; whether those predictions carry enough drug-specific information to decide
 what goes into a dish is what this project set out to measure, and nobody had
@@ -36,7 +37,7 @@ published an answer.
 
 ## 2. The approach
 
-![The approach: six stages, two baselines and two controls](docs/pipeline_overview.svg)
+![The approach: six stages, with the baselines and controls that license each claim](docs/pipeline_overview.svg)
 
 A disease signature is built from 58 TCGA lung adenocarcinoma patients with
 matched tumour and normal tissue. CellGemma is prompted with real untreated A549
@@ -44,7 +45,8 @@ cells and one drug at a time, 30 predictions per compound, and returns the
 expression changes it expects. Those are scored, a shortlist is chosen across
 mechanisms instead of off the top of a ranking, and each shortlisted compound
 goes to the literature agent. The band underneath is what decides whether any of
-it means anything: two baselines and two controls, set out in
+it means anything: two baselines, one control, and a panel on what cannot
+be checked at all, set out in
 [docs/method.md](docs/method.md).
 
 ## 3. What I measured
@@ -55,7 +57,7 @@ long form is in [docs/results.md](docs/results.md).
 | Result | What travels with it |
 |---|---|
 | Gene-direction agreement against measured Tahoe-100M responses is a median **0.887** over 372 compounds, against **0.835** for a drug-blind predictor; paired, the margin is **+0.051**, interval +0.039 to +0.060 (`scripts/25_summarise.py`, `32_agnostic_baseline.py`) | CellGemma was fine-tuned on Tahoe, so this measures recall of a corpus it was trained on and cannot be split seen against unseen. The margin is also small, it loses outright on 34% of compounds, and the two predictors are not scored on identical gene sets |
-| Predictions track which KRAS mutation a cell line carries, six-fold across three lines against four-fold measured, with the pathway-level control varying by under 7% (`results/genotype_scored.csv`, figure below) | all three lines are in the training data and their TP53 status differs, so this is faithful recall and not generalisation |
+| Predictions track which KRAS mutation a cell line carries, five to six-fold across the two G12C lines against about four-fold measured, with the pathway-level control varying by under 7% (`results/genotype_scored.csv`, figure below) | all three lines are in the training data and their TP53 status differs, so this is faithful recall and not generalisation |
 | Ranking compounds by signature reversal is close to random, Spearman **+0.161** against the measured ranking (`scripts/17_connectivity_vs_measured.py`) | the same scoring on real laboratory measurements fails the same way, which indicts the method and not the model. It is why reversal carries only 15% of the selection score by design, with the code refusing any caller that asks for more than 25% |
 | The screen covers **2,201 of 2,201** compounds, **905** rankable, **36** selected across 36 mechanism classes and 36 scaffolds (`results/full2201/candidates.csv`) | the 1,296 excluded moved too few signature genes to rank and were not scored zero, only 17 of the 36 oppose the signature, and the one-per-mechanism rule shapes the list more than the scores do |
 | The agent returned **175 verified citations** across the 36 with none fabricated, and 20 of 20 sampled identifiers resolve on PubMed (`results/full2201/evidence.json`) | of those same 175 records, a model judging relevance one at a time calls only 98 supporting, **59 irrelevant and 18 opposed** (`experiments/model_verifier/`) |
@@ -103,8 +105,9 @@ python3 scripts/25_summarise.py \
     --benchmark results/benchmark_vs_tahoe.csv \
     --majority  results/majority_baseline.csv
 #   -> N=372  DIRECTION=0.887  CHANCE=0.517  MAJORITY=0.594  AUROC=0.891
-#      SPEARMAN=0.533  FAIL_COUNT=50 ... MEDIAN_MARGIN=0.251 is the margin over
-#      the majority baseline, NOT the +0.051 this file argues from.
+#      SPEARMAN=0.533  FAIL_COUNT=50 ... MEDIAN_MARGIN=0.251 is the margin
+#      over the majority baseline. The +0.051 quoted in section 3 is the
+#      margin over the drug-blind predictor, which needs Tier 2.
 ```
 
 Tier 1 runs the eight test suites after `pip install numpy pandas scipy rdkit
