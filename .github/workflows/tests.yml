@@ -34,6 +34,25 @@ jobs:
           grep -qx 'MEDIAN_MARGIN=0.251' /tmp/summary.txt
           grep -qx 'FAIL_COUNT=50' /tmp/summary.txt
 
+      # The front page quotes the genotype figure's values in its caption, so
+      # check them against the table the figure is drawn from.
+      - name: The genotype figure's values still come out of its table
+        run: |
+          python3 - <<'PY'
+          import csv
+          rows = {(r["line"], r["drug"]): r for r in
+                  csv.DictReader(open("results/genotype_scored.csv"))}
+          pred = lambda line, drug: float(rows[(line, drug)]["pred_genes"])
+          assert pred("A549", "Adagrasib") == 436.5
+          assert pred("NCI-H1792", "Adagrasib") == 2314.5
+          assert pred("NCI-H2030", "Adagrasib") == 2612.5
+          tram = [pred(l, "Trametinib")
+                  for l in ("A549", "NCI-H1792", "NCI-H2030")]
+          spread = (max(tram) - min(tram)) / min(tram)
+          assert spread <= 0.07, spread
+          print("genotype figure values ok, trametinib spread %.3f" % spread)
+          PY
+
       - name: Tier 1, the eight test suites
         run: |
           status=0

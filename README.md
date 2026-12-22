@@ -69,7 +69,7 @@ long form of every row is in [docs/results.md](docs/results.md).
 | Result | What travels with it |
 |---|---|
 | Gene-direction agreement against measured Tahoe-100M responses is a median **0.887** over 372 compounds, against **0.835** for a predictor blind to which drug was applied; paired, the margin is **+0.051** with a 95% interval of +0.039 to +0.060 (`scripts/25_summarise.py`, `32_agnostic_baseline.py`) | the margin is small and CellGemma loses outright on 34% of compounds, and the two predictors are not scored on identical gene sets |
-| Predictions track the KRAS allele: adagrasib moves a mean 436.5 genes in A549, which is G12S, against 2,314.5 and 2,612.5 in two G12C lines, while trametinib acting downstream stays flat to within 6.5% (`results/genotype_scored.csv`) | a drug-blind baseline cannot produce this, but all three lines are in the training data and their TP53 status differs, so it is recall and not generalisation |
+| Predictions track which KRAS mutation a cell line carries, six-fold across the three lines against four-fold measured, with the pathway-level control varying by under 7%; the figure below has the values (`results/genotype_scored.csv`) | all three lines are in the training data and their TP53 status differs, so this is faithful recall of a real corpus and not generalisation |
 | Ranking compounds by signature reversal is close to random, Spearman **+0.161** against the measured ranking (`scripts/17_connectivity_vs_measured.py`) | the identical scoring on real laboratory measurements fails the same way, which indicts the method and not the model, and is why reversal is capped at 15% of the selection score |
 | The screen covers **2,201 of 2,201** compounds, **905** rankable, **36** selected across 36 mechanism classes and 36 chemical scaffolds (`results/full2201/candidates.csv`) | the 1,296 excluded moved too few signature genes to rank and were not scored zero, only 17 of the 36 oppose the signature, and the one-per-mechanism rule shapes the list more than the scores do |
 | The agent returned **175 verified citations** across the 36 with none fabricated, and 20 of 20 sampled identifiers resolve on PubMed (`results/full2201/evidence.json`) | of those same 175 records, a model judging relevance one at a time calls only 98 supporting, **59 irrelevant and 18 opposed** (`experiments/model_verifier/`) |
@@ -86,6 +86,15 @@ transitions are the finding and the marginals are not. The noise floor was
 measured first: on byte-identical records the keyword rule changes its own
 verdict on 2 of 36 compounds, where both model-judged arms agree with themselves
 36 of 36.
+
+![The model reproduces a drug-by-genotype interaction](docs/genotype_control.svg)
+
+Adagrasib binds the cysteine that the G12C mutation adds, and the predictions
+follow: a mean 436.5 genes moved in the G12S line against 2,314.5 and 2,612.5 in
+the two G12C lines, while trametinib, which acts downstream of KRAS, varies by
+under 7% across all three. A predictor blind to the compound has to give both
+drugs the same answer, so this is the one result it cannot imitate. Every value
+is read from `results/genotype_scored.csv`.
 
 ## 4. What this does not establish
 

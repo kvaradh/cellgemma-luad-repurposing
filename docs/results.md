@@ -130,7 +130,7 @@ sits against four-fold measured, and the ratios and not the counts are compared
 because a model's gene list and a DESeq2 contrast are different quantities. The
 control is what makes this a result: trametinib acts on MEK downstream of RAS
 and should not care which allele is present, and its predicted counts are flat
-across the same three lines to within 6.5%, so this is an interaction between
+across the same three lines by under 7%, so this is an interaction between
 drug and genotype and not a line that reacts more to everything. The model also
 declines to invent a response where the drug does nothing, per-gene direction
 agreement for adagrasib being 0.509 in A549, which is chance, against 0.729 and
