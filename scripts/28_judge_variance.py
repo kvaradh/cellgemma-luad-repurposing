@@ -12,7 +12,7 @@ what the pipeline really sees rather than something constructed for this test.
 Written and run on a laptop (api.anthropic.com is blocked from the cluster) and
 committed as the exact version that produced results/judge_variance.json. It is
 numbered 28 rather than 26 only to avoid colliding with 26_rounds_summary.py;
-the numbers are stage labels, not a run order. Write-up: docs/judge_variance.md.
+the numbers are stage labels, not a run order. Write-up: docs/results.md.
 """
 import json, sys, time
 from pathlib import Path

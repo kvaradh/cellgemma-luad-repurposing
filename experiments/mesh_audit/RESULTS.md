@@ -272,7 +272,7 @@ The screened line is A549. Cellosaurus (CVCL_0023) lists KRAS p.Gly12Ser homozyg
 STK11 p.Gln37Ter homozygous, and no reported TP53 variant. It lists **no EGFR, BRAF or ALK variation for the
 parent line**, which is silence rather than a positive statement of
 wild-type status; the EML4-ALK entry in its hierarchy is a separate engineered
-derivative. The project's own `FINDINGS.md` already records A549 as EGFR wild-type and
+derivative. The project's own `docs/archive/lab-notebook.md` already records A549 as EGFR wild-type and
 KRAS G12S.
 
 Indications are from labels on DailyMed, read 20 December 2026. One qualification: the

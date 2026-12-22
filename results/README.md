@@ -39,7 +39,8 @@ The benchmark tables above are one generation: the **complete benchmark arm of 1
 2026**, 376 compounds run and 372 scored. Earlier partial arms (96 and 189
 compounds) are *not* committed, because quoting two generations side by side is
 how a number ends up in a figure that another number contradicts. The 189-column
-comparison that the README quotes is reported in `FINDINGS.md` instead.
+comparison that the README quotes is reported in `docs/archive/lab-notebook.md`
+instead.
 
 ## What is not here, and why
 
