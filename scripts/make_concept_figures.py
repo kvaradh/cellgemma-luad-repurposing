@@ -231,8 +231,9 @@ def pipeline_overview() -> None:
         ("Scope", "What can be measured, and what cannot",
          "The benchmark cannot be split seen against unseen: a measured Tahoe "
          "profile is what puts a compound in the fine-tuning mix. The library "
-         "is split by chemistry instead, 1,171 in LINCS, 224 near, 806 absent, "
-         "and 34 of the 36 candidates are absent.", S1),
+         "is split by chemistry instead, 1,171 in LINCS, 224 near and 806 "
+         "absent, from the library table, which is not committed. 34 of the 36 "
+         "candidates carry the unseen tier in full2201/candidates.csv.", S1),
         ("Control", "Is the effect the allele?",
          "Adagrasib binds the G12C cysteine covalently, so it should separate "
          "NCI-H1792 and NCI-H2030 (G12C) from A549 (G12S). Trametinib acts "
