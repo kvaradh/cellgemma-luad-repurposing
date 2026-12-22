@@ -26,7 +26,7 @@ that is a reportable result, not a failure to hide.
 
 Runs on CPU and needs outbound network, so run it on a LOGIN node, never inside
 the Slurm array. Clinical trial status is deliberately NOT consulted here: it is
-held out as the validation signal (see architecture-review.md section 4).
+held out as the validation signal (see docs/method.md, "The agent layer").
 """
 from __future__ import annotations
 

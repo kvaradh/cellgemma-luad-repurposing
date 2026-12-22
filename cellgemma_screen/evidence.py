@@ -1,6 +1,6 @@
 """Literature evidence retrieval and citation verification.
 
-This is the agent layer's real job (architecture-review.md section 6). The design
+This is the agent layer's real job (see docs/method.md, "The agent layer"). The design
 problem it has to solve: an LLM will write a plausible lung-cancer mechanism for
 essentially any molecule, so a well-written rationale is not evidence that the
 hit is good. Two things fix that.

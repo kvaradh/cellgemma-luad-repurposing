@@ -1,8 +1,8 @@
 """Scoring: CMap-style connectivity, selectivity, and the feasibility gate.
 
 All of this is deterministic arithmetic over cached rankings. None of it needs a
-GPU and none of it needs an LLM. See architecture-review.md section 3: the two
-Validator checks that carry the most weight are computed here, not judged.
+GPU and none of it needs an LLM. See docs/method.md, "What is deliberately not an
+LLM": the two checks that carry the most weight are computed here, not judged.
 """
 
 from __future__ import annotations

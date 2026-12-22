@@ -3,7 +3,8 @@
 Why this is a graph and not a for-loop
 --------------------------------------
 The single-drug screen does not need an agent: every CellGemma prediction is
-precomputed, so a loop over the cache saves nothing (architecture-review.md s3).
+precomputed, so a loop over the cache saves nothing (see docs/method.md, "What is
+deliberately not an LLM").
 Evidence assessment is different. The query space is not enumerable -- you
 cannot precompute every literature search -- so deciding *what to search next
 given what the last search returned* is genuine adaptive sampling. That is the
