@@ -209,7 +209,7 @@ shuffled with seed `20261215`.
 |---|---:|---|
 | screened | 2,201 | the whole library |
 | rankable | 905 | 1,296 excluded (59%), too few signature genes to score |
-| selected | 36 | across 36 mechanism classes and 36 scaffolds |
+| selected | 36 | across 36 mechanism classes |
 
 An excluded compound is never scored as a zero: `connectivity()` returns `NaN`
 and the row is dropped before `select()` can see it. The rate was 58% at 1,000

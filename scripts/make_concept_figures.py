@@ -204,7 +204,7 @@ def pipeline_overview() -> None:
          "weighted KS vs the TCGA-LUAD signature; one input of four, "
          "not the order", False, False),
         ("Diversified set",
-         "round-robin over mechanism classes, one per scaffold",
+         "round-robin over mechanism classes, best of each",
          False, False),
         ("Evidence agent",
          "LangGraph loop over PubMed or Europe PMC; citations re-checked",
@@ -226,8 +226,8 @@ def pipeline_overview() -> None:
         ("Baseline", "A predictor that ignores the drug",
          "For each gene, the majority direction across the other compounds, "
          "used for every compound. Five-fold, so nothing is scored against its "
-         "own measurement. It reaches 0.835 where CellGemma reaches 0.887, "
-         "which is the comparison that matters.", S2),
+         "own measurement. Over the same 372 drugs it reaches 0.837 where "
+         "CellGemma reaches 0.887, the comparison that matters.", S2),
         ("Scope", "What can be measured, and what cannot",
          "The benchmark cannot be split seen against unseen: a measured Tahoe "
          "profile is what puts a compound in the fine-tuning mix. The library "
