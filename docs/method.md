@@ -113,7 +113,11 @@ stability 0.20 and connectivity 0.15, with `select()` raising above
 `CONNECTIVITY_WEIGHT_CAP = 0.25`, so any weighting that makes the reversal score the
 sort key fails with an error naming that result. Coherence asks whether the
 predicted response looks like the compound's curated target pathway, a weak proxy
-since a drug need not move its target's transcript.
+since a drug need not move its target's transcript. The scaffold rule excluded
+nothing in these runs: the annotation table gave a mechanism for 35 of the 36
+picks and a structure for none of them, so the key fell back to the drug name,
+every compound counted as its own scaffold, and the mechanism-class rule shaped
+the shortlist on its own.
 
 Two of those four inputs decided nothing in the submitted run: coherence was
 silently 0.0 everywhere, and `genotype_delta` was empty because `freeze.sh` passes
