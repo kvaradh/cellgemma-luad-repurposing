@@ -39,7 +39,7 @@
 <text x="591.0" y="192" font-size="12.5" font-weight="600" text-anchor="middle" fill="#191919">Diversified set</text>
 <text x="591.0" y="212" font-size="10.5" text-anchor="middle" fill="#666666">round-robin over</text>
 <text x="591.0" y="226" font-size="10.5" text-anchor="middle" fill="#666666">mechanism classes,</text>
-<text x="591.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">one per scaffold</text>
+<text x="591.0" y="240" font-size="10.5" text-anchor="middle" fill="#666666">best of each</text>
 <text x="529" y="267" font-size="10" font-weight="600" fill="#257de0">4</text>
 <line x1="664" y1="220.0" x2="678" y2="220.0" stroke="#c9c9c9" stroke-width="2" marker-end="url(#pa)"/>
 <rect x="682" y="164" width="142" height="112" rx="7" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
@@ -79,8 +79,8 @@
 <text x="554" y="464" font-size="13" font-weight="600" fill="#191919">A predictor that ignores the drug</text>
 <text x="554" y="484" font-size="11.5" fill="#666666">For each gene, the majority direction across the other compounds, used</text>
 <text x="554" y="501" font-size="11.5" fill="#666666">for every compound. Five-fold, so nothing is scored against its own</text>
-<text x="554" y="518" font-size="11.5" fill="#666666">measurement. It reaches 0.835 where CellGemma reaches 0.887, which is</text>
-<text x="554" y="535" font-size="11.5" fill="#666666">the comparison that matters.</text>
+<text x="554" y="518" font-size="11.5" fill="#666666">measurement. Over the same 372 drugs it reaches 0.837 where CellGemma</text>
+<text x="554" y="535" font-size="11.5" fill="#666666">reaches 0.887, the comparison that matters.</text>
 <rect x="34" y="576" width="480" height="136" rx="7" fill="#ffffff" stroke="#e6e6e6" stroke-width="1.5"/>
 <rect x="34" y="576" width="4" height="136" rx="2" fill="#257de0"/>
 <text x="52" y="598" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#257de0">SCOPE</text>
