@@ -2,11 +2,11 @@
 
 I built a computational screen using CellGemma to look for approved drugs worth testing in KRAS-driven lung adenocarcinoma. I screened 2,201 small molecules by predicting how each would change gene expression in an A549 lung cancer cell line. Of those, 905 had enough overlap with the tumor's gene expression signature to score, and I shortlisted 36 compounds across distinct mechanisms, capping the list there to keep literature API costs manageable.
 
-The results were mixed in a specific way. Against measured responses for 372 drugs, the model put a median 0.887 of gene changes in the right direction, against 0.835 for a predictor that ignores which drug was applied, and it loses outright on about a third of compounds. CellGemma was fine-tuned on this dataset, so that is a floor on recall and not evidence it generalizes. In a genotype control, predictions tracked which KRAS mutation a cell line carried: adagrasib, a KRAS G12C drug, moved about five to six times as many genes in the two G12C lines as in G12S (about four times in the measured data), which a drug-blind predictor can't do. All three lines were in CellGemma's training data, so this shows the model recalls real drug biology rather than proving it generalizes to unseen drugs.
+The results were mixed in a specific way. Against measured responses for 372 drugs, the model put a median 0.887 of gene changes in the right direction, against 0.837 for a predictor that ignores which drug was applied, scored over the same 372 drugs, and it loses outright on about a third of them. The two are not scored on identical gene sets, which section 3 sets out. CellGemma was fine-tuned on this dataset, so that is a floor on recall and not evidence it generalizes. In a genotype control, predictions tracked which KRAS mutation a cell line carried: CellGemma predicted that adagrasib, a KRAS G12C drug, would change five to six times as many genes in the two G12C lines as in G12S, where the measured data show about four times, and a drug-blind predictor can't produce that contrast at all. All three lines were in CellGemma's training data, so this shows the model recalls real drug biology rather than proving it generalizes to unseen drugs.
 
-Ranking drugs by how much they reversed the tumor signature is close to random against the measured rankings, and the same scoring ranks known lung cancer drugs poorly even on real lab measurements, so the limit is the method and not the model.
+Ranking drugs by how much they reversed the tumor signature is close to random against the measured rankings, and the same scoring ranks known lung cancer drugs poorly even on real lab measurements, so at least part of the problem is this way of scoring rather than the predictions alone.
 
-I also built a LangGraph agent that searches PubMed and screens papers for the shortlisted drugs, compiled in a [cited dossier](results/full2201/dossier.md). Because a real repurposing candidate may have little published literature, thin evidence triggers a broader search, and "no usable evidence" is reported as a real outcome rather than scored as zero. The finding there was pointed: the six candidates with strong literature support were all already known cancer drugs, four of them already used in lung cancer, so a literature search mostly rewards what people have already studied. With follow-up cell assays and real-world patient (EHR) data, I think this combination could surface candidates worth testing.
+I also built a LangGraph agent that searches PubMed and screens papers for the shortlisted drugs, compiled in a [cited dossier](results/full2201/dossier.md). Because a real repurposing candidate may have little published literature, thin evidence triggers a broader search, and "no usable evidence" is reported as a real outcome rather than scored as zero. The finding there was pointed: the six candidates with strong literature support were all already known cancer drugs, four of them approved for lung cancer, so a literature search mostly rewards what people have already studied. With follow-up cell assays and real-world patient (EHR) data, I think this combination could surface candidates worth testing.
 
 Built with Python, [CellGemma](https://huggingface.co/google/cellgemma-e4b),
 LangGraph and the Anthropic API, RDKit, PubMed and Europe PMC, Claude Code, and
@@ -30,8 +30,8 @@ of measured drug responses. That 806 is an upper bound: two further training
 datasets could not be reached from the container that built the library, so what
 the figure supports is unseen by LINCS and Tahoe rather than never measured at
 all. CellGemma, released on 1 December
-2026, predicts a response from chemical structure alone and so can score any of
-them; whether those predictions carry enough drug-specific information to decide
+2026, predicts a response for a compound it has no measurement for, from its
+structure and a real untreated A549 cell, and so can score any of them; whether those predictions carry enough drug-specific information to decide
 what goes into a dish is what this project set out to measure, and nobody had
 published an answer.
 
@@ -60,7 +60,7 @@ long form is in [docs/results.md](docs/results.md).
 | Predictions track which KRAS mutation a cell line carries, five to six-fold across the two G12C lines against about four-fold measured, with the pathway-level control varying by under 7% (`results/genotype_scored.csv`, figure below) | all three lines are in the training data and their TP53 status differs, so this is faithful recall and not generalisation |
 | Ranking compounds by signature reversal is close to random, Spearman **+0.161** against the measured ranking (`scripts/17_connectivity_vs_measured.py`) | the same scoring on real laboratory measurements fails the same way, which indicts the method and not the model. It is why reversal carries only 15% of the selection score by design, with the code refusing any caller that asks for more than 25% |
 | The screen covers **2,201 of 2,201** compounds, **905** rankable, **36** selected across 36 mechanism classes and 36 scaffolds (`results/full2201/candidates.csv`) | the 1,296 excluded moved too few signature genes to rank and were not scored zero, only 17 of the 36 oppose the signature, and the one-per-mechanism rule shapes the list more than the scores do |
-| The agent returned **175 verified citations** across the 36 with none fabricated, and 20 of 20 sampled identifiers resolve on PubMed (`results/full2201/evidence.json`) | of those same 175 records, a model judging relevance one at a time calls only 98 supporting, **59 irrelevant and 18 opposed** (`experiments/model_verifier/`) |
+| The agent returned **175 citations that passed its keyword check**, meaning the title or abstract names the drug and a lung term, across the 36 with none fabricated, and 20 of 20 sampled identifiers resolve on PubMed (`results/full2201/evidence.json`) | of those same 175 records, a model judging relevance one at a time calls only 98 supporting, **59 irrelevant and 18 opposed** (`experiments/model_verifier/`) |
 
 The committed rule's tiers are 6 strong, 13 plausible, 6 weak and 11 with
 nothing usable, and judging relevance with a model instead moves 6 of 36
@@ -95,8 +95,11 @@ property of the retrieval path.
 
 ## 5. Running it
 
-Tier 0 recomputes every benchmark number from a clone in under a minute, with no
-graphics processor, download, API key or third-party package.
+Tier 0 recomputes the Tahoe benchmark summary from a clone in under a minute, with
+no graphics processor, download, API key or third-party package. Two figures
+quoted above need inputs that are not committed and so are not part of it: the
+drug-blind baseline, which reads the ground-truth tables, and the reversal
+comparison in section 3.
 
 ```bash
 git clone https://github.com/kvaradh/cellgemma-luad-repurposing
